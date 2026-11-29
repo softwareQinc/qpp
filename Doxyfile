@@ -48,7 +48,7 @@ PROJECT_NAME           = Quantum++
 # could be handy for archiving the generated documentation or if some version
 # control system is used.
 
-PROJECT_NUMBER         = v7.1.1
+PROJECT_NUMBER         = v8.0.0
 
 # Using the PROJECT_BRIEF tag one can provide an optional one line description
 # for a project that appears at the top of each page and should give viewers a
@@ -1017,12 +1017,12 @@ WARN_LOGFILE           =
 # spaces. See also FILE_PATTERNS and EXTENSION_MAPPING
 # Note: If this tag is empty the current directory is searched.
 
-INPUT = README.md \
-        INSTALL.md \
-        DISCREPANCIES.md \
-        benchmarks/README.md \
-        pyqpp/README.md \
-        include/
+INPUT                  = README.md \
+                         INSTALL.md \
+                         DISCREPANCIES.md \
+                         benchmarks/README.md \
+                         pyqpp/README.md \
+                         include/
 
 # This tag can be used to specify the character encoding of the source files
 # that Doxygen parses. Internally Doxygen uses the UTF-8 encoding. Doxygen uses

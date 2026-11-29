@@ -1,1 +1,1 @@
-Version 7.1.1 - 16 November 2026
+Version 8.0.0 - 1 December 2026
