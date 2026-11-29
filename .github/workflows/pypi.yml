@@ -2,6 +2,9 @@ name: Build and publish pyqpp
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - dev
   release:
     types: [published]
 
