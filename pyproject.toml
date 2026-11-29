@@ -34,6 +34,9 @@ skip = "*-musllinux_* cp*t-* cp3??t-*"
 test-command = 'python -c "import pyqpp; print(pyqpp.__file__)"'
 test-requires = ["pytest"]
 
+[tool.cibuildwheel.macos]
+archs = ["native"]
+
 [tool.scikit-build]
 cmake.define = { __INTERNAL_PYQPP_SCIKIT_BUILD__ = true }
 install.components = ["python"]
