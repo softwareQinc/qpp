@@ -10,10 +10,10 @@
 #include "qpp/internal/kernels/qudit/syspermute.hpp"
 
 using namespace qpp;
+namespace qudit = qpp::internal::kernels::qudit;
 
 namespace {
 constexpr double tolerance = 1e-12;
-namespace qudit = qpp::internal::kernels::qudit;
 
 struct Case {
     std::vector<idx> dims;
@@ -87,10 +87,15 @@ std::vector<idx> permuted_dims(const Case& c) {
 }
 
 const std::vector<Case> cases{
-    {{3}, {0}}, {{3, 3}, {1, 0}}, {{4, 4}, {1, 0}},
-    {{2, 3, 4}, {0, 1, 2}}, {{2, 3, 4}, {2, 0, 1}},
-    {{2, 3, 4}, {1, 2, 0}}, {{2, 3, 4}, {2, 1, 0}},
-    {{3, 2, 3, 2}, {3, 1, 0, 2}}, {{1}, {0}},
+    {{3}, {0}},
+    {{3, 3}, {1, 0}},
+    {{4, 4}, {1, 0}},
+    {{2, 3, 4}, {0, 1, 2}},
+    {{2, 3, 4}, {2, 0, 1}},
+    {{2, 3, 4}, {1, 2, 0}},
+    {{2, 3, 4}, {2, 1, 0}},
+    {{3, 2, 3, 2}, {3, 1, 0, 2}},
+    {{1}, {0}},
 };
 } // namespace
 
@@ -140,7 +145,8 @@ TEST(qpp_qudit_syspermute_rho_kq, MatrixUnits) {
             cmat A = cmat::Zero(D, D);
             A(i, j) = cplx{0.5, -0.75};
             const cmat expected = P * A * P.adjoint();
-            expect_same(qudit::syspermute_rho_kq(A, c.target, c.dims), expected);
+            expect_same(qudit::syspermute_rho_kq(A, c.target, c.dims),
+                        expected);
         }
     }
 }
@@ -178,7 +184,8 @@ TEST(qpp_qudit_syspermute_psi_kq, InverseAndNorm) {
         for (idx k = 0; k < c.target.size(); ++k) {
             inverse[c.target[k]] = k;
         }
-        expect_same(qudit::syspermute_psi_kq(evolved, inverse, permuted_dims(c)), psi);
+        expect_same(
+            qudit::syspermute_psi_kq(evolved, inverse, permuted_dims(c)), psi);
         EXPECT_NEAR(evolved.norm(), psi.norm(), tolerance);
     }
 }

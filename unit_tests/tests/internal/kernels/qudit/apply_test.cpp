@@ -10,10 +10,10 @@
 #include "qpp/internal/kernels/qudit/apply.hpp"
 
 using namespace qpp;
+namespace qudit = qpp::internal::kernels::qudit;
 
 namespace {
 constexpr double tolerance = 1e-12;
-namespace qudit = qpp::internal::kernels::qudit;
 
 struct Case {
     std::vector<idx> dims;
@@ -47,10 +47,10 @@ cmat complex_gate(idx D) {
     const double pi = std::acos(-1.0);
     for (idx i = 0; i < D; ++i) {
         for (idx j = 0; j < D; ++j) {
-            const double theta = 2 * pi * static_cast<double>(i * j) /
-                                 static_cast<double>(D);
-            A(i, j) = std::exp(cplx{0, theta}) /
-                      std::sqrt(static_cast<double>(D));
+            const double theta =
+                2 * pi * static_cast<double>(i * j) / static_cast<double>(D);
+            A(i, j) =
+                std::exp(cplx{0, theta}) / std::sqrt(static_cast<double>(D));
         }
     }
     return A;
@@ -119,18 +119,10 @@ cmat reference_operator(const cmat& A, const Case& c) {
 }
 
 const std::vector<Case> cases{
-    {{3}, {0}},
-    {{3, 3}, {0}},
-    {{3, 3}, {1}},
-    {{3, 3, 3}, {0, 2}},
-    {{3, 3, 3}, {2, 0}},
-    {{4, 4}, {1}},
-    {{2, 3, 4}, {1}},
-    {{2, 3, 4}, {2, 0}},
-    {{2, 3, 4}, {0, 2}},
-    {{2, 3}, {1, 0}},
-    {{3, 3}, {0, 1}},
-    {{2, 3}, {}},
+    {{3}, {0}},          {{3, 3}, {0}},       {{3, 3}, {1}},
+    {{3, 3, 3}, {0, 2}}, {{3, 3, 3}, {2, 0}}, {{4, 4}, {1}},
+    {{2, 3, 4}, {1}},    {{2, 3, 4}, {2, 0}}, {{2, 3, 4}, {0, 2}},
+    {{2, 3}, {1, 0}},    {{3, 3}, {0, 1}},    {{2, 3}, {}},
 };
 } // namespace
 

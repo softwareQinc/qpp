@@ -13,8 +13,7 @@
 using namespace qpp;
 
 namespace {
-
-constexpr double tolerance = 1e-11;
+constexpr double tolerance = 1e-12;
 
 std::string describe(const std::vector<idx>& target) {
     std::ostringstream out;

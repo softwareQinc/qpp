@@ -13,8 +13,7 @@
 using namespace qpp;
 
 namespace {
-
-constexpr double tolerance = 1e-11;
+constexpr double tolerance = 1e-12;
 
 ket make_state(idx n, idx seed = 1) {
     ket result(idx{1} << n);

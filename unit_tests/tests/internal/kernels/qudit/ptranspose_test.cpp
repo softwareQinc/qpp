@@ -10,10 +10,10 @@
 #include "qpp/internal/kernels/qudit/ptranspose.hpp"
 
 using namespace qpp;
+namespace qudit = qpp::internal::kernels::qudit;
 
 namespace {
 constexpr double tolerance = 1e-12;
-namespace qudit = qpp::internal::kernels::qudit;
 
 struct Case {
     std::vector<idx> dims;
@@ -87,10 +87,19 @@ cmat reference(const cmat& A, const Case& c) {
 }
 
 const std::vector<Case> cases{
-    {{3}, {}}, {{3}, {0}}, {{3, 3}, {0}}, {{3, 3}, {1}},
-    {{4, 4}, {1}}, {{2, 3, 4}, {1}}, {{2, 3, 4}, {2, 0}},
-    {{3, 2, 3, 2}, {3, 1}}, {{2, 3, 4}, {}},
-    {{2, 3, 4}, {2, 0, 1}}, {{1}, {0}}, {{1}, {}}, {{}, {}},
+    {{3}, {}},
+    {{3}, {0}},
+    {{3, 3}, {0}},
+    {{3, 3}, {1}},
+    {{4, 4}, {1}},
+    {{2, 3, 4}, {1}},
+    {{2, 3, 4}, {2, 0}},
+    {{3, 2, 3, 2}, {3, 1}},
+    {{2, 3, 4}, {}},
+    {{2, 3, 4}, {2, 0, 1}},
+    {{1}, {0}},
+    {{1}, {}},
+    {{}, {}},
 };
 } // namespace
 
@@ -138,7 +147,8 @@ TEST(qpp_qudit_ptranspose_rho_kq, MatrixUnits) {
             cmat A = cmat::Zero(D, D);
             A(i, j) = cplx{0.5, -0.75};
             const cmat expected = reference(A, c);
-            expect_same(qudit::ptranspose_rho_kq(A, c.target, c.dims), expected);
+            expect_same(qudit::ptranspose_rho_kq(A, c.target, c.dims),
+                        expected);
         }
     }
 }

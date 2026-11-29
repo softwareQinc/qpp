@@ -1341,7 +1341,7 @@ TEST(qpp_QCircuit_post_selectV, MultipleTargets) {
     EXPECT_EQ(0u, e3.get_dits()[0]);
     EXPECT_NEAR(
         0, norm(e3.get_state() - kron(gt.Fd(3), gt.Fd(3)) * mket({0, 0}, 3)),
-        1e-11);
+        1e-12);
     // qubits
     QCircuit qc{2, 2};
     cmat HH_basis = kron(gt.H, gt.H);
@@ -1393,7 +1393,7 @@ TEST(qpp_QCircuit_QFT, AllQudits) {
     q3.QFT();
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - ket::Ones(9) / 3.), 1e-11);
+    EXPECT_NEAR(0, norm(e3.get_state() - ket::Ones(9) / 3.), 1e-12);
     // qubits
     QCircuit qc(2);
     qc.QFT();
@@ -1415,7 +1415,7 @@ TEST(qpp_QCircuit_QFT, SpecificQudits) {
         0,
         norm(e3.get_state() - kron(kron(gt.Fd(3) * mket({0}, 3), mket({0}, 3)),
                                    gt.Fd(3) * mket({0}, 3))),
-        1e-11);
+        1e-12);
     // qubits
     QCircuit qc(3);
     qc.QFT({0, 2});
@@ -1563,7 +1563,7 @@ TEST(qpp_QCircuit_TFQ, AllQudits) {
     q3.gate(gt.Xd(3), 0).QFT().TFQ();
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 0}, 3)), 1e-11);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 0}, 3)), 1e-12);
     // qubits
     QCircuit qc(2);
     qc.gate(gt.X, 0).gate(gt.X, 1).QFT().TFQ();
@@ -1579,7 +1579,7 @@ TEST(qpp_QCircuit_TFQ, SpecificQudits) {
     q3.gate(gt.Xd(3), 2).QFT({0, 2}).TFQ({0, 2});
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 0, 1}, 3)), 1e-11);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 0, 1}, 3)), 1e-12);
     // qubits
     QCircuit qc(3);
     qc.gate(gt.X, 0).gate(gt.X, 2).QFT({0, 2}).TFQ({0, 2});

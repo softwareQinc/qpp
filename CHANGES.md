@@ -3,14 +3,18 @@
 ## Version 8.0.0 - 1 December 2026
 
 - **pyqpp** is now available on [PyPI](https://pypi.org/)
-- Fixed lifetime management issues in **pyqpp** quantum engines, including
-  noisy engines and their copies
 - Added **pyqpp** regression tests in [pyqpp/tests](pyqpp/tests). Run them from
   the repository root using `python3 -m pytest pyqpp/tests/`.
+- Fixed lifetime management issues in **pyqpp** quantum engines, including
+  noisy engines and their copies
 - Fixed execution of empty quantum circuits in noisy engines
 - Improved engine reset and repeated execution handling
-- Removed the QPP_ENABLE_QUBIT_OPTIMIZATIONS CMake flag; qubit optimizations
+- Removed the `QPP_ENABLE_QUBIT_OPTIMIZATIONS` CMake flag; qubit optimizations
   are now always enabled
+- All high-performance functions now delegate to dedicated, fully unit-tested
+  kernels
+- Quantum++ is now also mirrored on
+  [codeberg](https://codeberg.org/softwareq/qpp)
 
 ## Version 7.1.1 - 16 November 2026
 

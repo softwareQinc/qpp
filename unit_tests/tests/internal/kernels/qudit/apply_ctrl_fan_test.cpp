@@ -10,11 +10,10 @@
 #include "qpp/internal/kernels/qudit/apply_ctrl_fan.hpp"
 
 using namespace qpp;
+namespace qudit = qpp::internal::kernels::qudit;
 
 namespace {
 constexpr double tolerance = 1e-12;
-
-namespace qudit = qpp::internal::kernels::qudit;
 
 struct Case {
     std::vector<idx> dims;
@@ -58,11 +57,10 @@ cmat complex_gate(idx d) {
     for (idx i = 0; i < d; ++i) {
         for (idx j = 0; j < d; ++j) {
             const double theta =
-                2 * pi * static_cast<double>(i * j) /
-                static_cast<double>(d);
+                2 * pi * static_cast<double>(i * j) / static_cast<double>(d);
 
-            A(i, j) = std::exp(cplx{0, theta}) /
-                      std::sqrt(static_cast<double>(d));
+            A(i, j) =
+                std::exp(cplx{0, theta}) / std::sqrt(static_cast<double>(d));
         }
     }
 
@@ -110,8 +108,7 @@ cmat reference_operator(const cmat& A, const Case& test_case) {
     for (idx j = 0; j < D; ++j) {
         const auto input = decode(j, dims);
 
-        const idx r =
-            (input[ctrl[0]] + d - shift[0]) % d;
+        const idx r = (input[ctrl[0]] + d - shift[0]) % d;
 
         bool active = true;
 
@@ -195,8 +192,7 @@ TEST(qpp_qudit_apply_ctrl_fan_psi_worker, Reference) {
         const idx d = test_case.dims[test_case.ctrl[0]];
 
         const ket psi = make_state(D);
-        const cmat A =
-            complex_gate(test_case.dims[test_case.target[0]]);
+        const cmat A = complex_gate(test_case.dims[test_case.target[0]]);
 
         std::vector<cmat> Ak(d);
         Ak[0] = cmat::Identity(A.rows(), A.cols());
@@ -206,11 +202,10 @@ TEST(qpp_qudit_apply_ctrl_fan_psi_worker, Reference) {
         }
 
         const ket actual = qudit::apply_ctrl_fan_psi_worker(
-            psi, Ak, test_case.ctrl, test_case.target,
-            test_case.dims, test_case.shift);
+            psi, Ak, test_case.ctrl, test_case.target, test_case.dims,
+            test_case.shift);
 
-        const ket expected =
-            reference_operator(A, test_case) * psi;
+        const ket expected = reference_operator(A, test_case) * psi;
 
         expect_same(actual, expected);
     }
@@ -228,27 +223,22 @@ TEST(qpp_qudit_apply_ctrl_fan_psi_kq, Reference) {
 
         const idx D = dimension(test_case.dims);
         const ket psi = make_state(D);
-        const cmat A =
-            complex_gate(test_case.dims[test_case.target[0]]);
+        const cmat A = complex_gate(test_case.dims[test_case.target[0]]);
 
-        const ket expected =
-            reference_operator(A, test_case) * psi;
+        const ket expected = reference_operator(A, test_case) * psi;
 
         ket actual = psi;
 
-        qudit::apply_ctrl_fan_psi_kq_inplace(
-            actual, A, test_case.ctrl, test_case.target,
-            test_case.dims, test_case.shift);
+        qudit::apply_ctrl_fan_psi_kq_inplace(actual, A, test_case.ctrl,
+                                             test_case.target, test_case.dims,
+                                             test_case.shift);
 
         expect_same(actual, expected);
     }
 }
 
 TEST(qpp_qudit_apply_ctrl_fan_psi_kq, BasisStates) {
-    const Case test_case{{3, 3, 3, 3},
-                         {2, 0},
-                         {3, 1},
-                         {0, 0}};
+    const Case test_case{{3, 3, 3, 3}, {2, 0}, {3, 1}, {0, 0}};
 
     const idx D = dimension(test_case.dims);
     const cmat A = gt.Xd(3);
@@ -260,9 +250,9 @@ TEST(qpp_qudit_apply_ctrl_fan_psi_kq, BasisStates) {
         ket actual = ket::Zero(D);
         actual(i) = 1;
 
-        qudit::apply_ctrl_fan_psi_kq_inplace(
-            actual, A, test_case.ctrl, test_case.target,
-            test_case.dims, test_case.shift);
+        qudit::apply_ctrl_fan_psi_kq_inplace(actual, A, test_case.ctrl,
+                                             test_case.target, test_case.dims,
+                                             test_case.shift);
 
         expect_same(actual, U.col(i));
     }
@@ -276,8 +266,8 @@ TEST(qpp_qudit_apply_ctrl_fan_psi_kq, InactiveControls) {
     const ket psi = mket({1, 0, 2, 0}, dims);
     ket actual = psi;
 
-    qudit::apply_ctrl_fan_psi_kq_inplace(
-        actual, A, {0, 2}, {1, 3}, dims, {0, 0});
+    qudit::apply_ctrl_fan_psi_kq_inplace(actual, A, {0, 2}, {1, 3}, dims,
+                                         {0, 0});
 
     expect_same(actual, psi);
 }
@@ -289,8 +279,8 @@ TEST(qpp_qudit_apply_ctrl_fan_psi_kq, ZeroControls) {
     const ket psi = mket({0, 1, 0, 2}, dims);
     ket actual = psi;
 
-    qudit::apply_ctrl_fan_psi_kq_inplace(
-        actual, A, {0, 2}, {1, 3}, dims, {0, 0});
+    qudit::apply_ctrl_fan_psi_kq_inplace(actual, A, {0, 2}, {1, 3}, dims,
+                                         {0, 0});
 
     expect_same(actual, psi);
 }
@@ -303,8 +293,8 @@ TEST(qpp_qudit_apply_ctrl_fan_psi_kq, NonzeroControls) {
     ket actual = mket({2, 0, 2, 1}, dims);
     const ket expected = mket({2, 2, 2, 0}, dims);
 
-    qudit::apply_ctrl_fan_psi_kq_inplace(
-        actual, A, {0, 2}, {1, 3}, dims, {0, 0});
+    qudit::apply_ctrl_fan_psi_kq_inplace(actual, A, {0, 2}, {1, 3}, dims,
+                                         {0, 0});
 
     expect_same(actual, expected);
 }
@@ -319,8 +309,8 @@ TEST(qpp_qudit_apply_ctrl_fan_psi_kq, ShiftedControls) {
     ket actual = mket({2, 0, 0, 1}, dims);
     const ket expected = mket({2, 1, 0, 2}, dims);
 
-    qudit::apply_ctrl_fan_psi_kq_inplace(
-        actual, A, {0, 2}, {1, 3}, dims, {1, 2});
+    qudit::apply_ctrl_fan_psi_kq_inplace(actual, A, {0, 2}, {1, 3}, dims,
+                                         {1, 2});
 
     expect_same(actual, expected);
 }
@@ -331,8 +321,8 @@ TEST(qpp_qudit_apply_ctrl_fan_psi_kq, Identity) {
 
     ket actual = psi;
 
-    qudit::apply_ctrl_fan_psi_kq_inplace(
-        actual, A, {2, 0}, {3, 1}, {3, 3, 3, 3}, {1, 2});
+    qudit::apply_ctrl_fan_psi_kq_inplace(actual, A, {2, 0}, {3, 1},
+                                         {3, 3, 3, 3}, {1, 2});
 
     expect_same(actual, psi);
 }
@@ -344,36 +334,31 @@ TEST(qpp_qudit_apply_ctrl_fan_psi_kq, NormPreservation) {
         const auto& test_case = cases[i];
 
         const ket psi = make_state(dimension(test_case.dims));
-        const cmat A =
-            complex_gate(test_case.dims[test_case.target[0]]);
+        const cmat A = complex_gate(test_case.dims[test_case.target[0]]);
 
         ket actual = psi;
 
-        qudit::apply_ctrl_fan_psi_kq_inplace(
-            actual, A, test_case.ctrl, test_case.target,
-            test_case.dims, test_case.shift);
+        qudit::apply_ctrl_fan_psi_kq_inplace(actual, A, test_case.ctrl,
+                                             test_case.target, test_case.dims,
+                                             test_case.shift);
 
         EXPECT_NEAR(actual.norm(), psi.norm(), tolerance);
     }
 }
 
 TEST(qpp_qudit_apply_ctrl_fan_psi_kq, NonUnitaryGate) {
-    const Case test_case{{3, 3, 3},
-                         {1},
-                         {2, 0},
-                         {1}};
+    const Case test_case{{3, 3, 3}, {1}, {2, 0}, {1}};
 
     const ket psi = make_state(27);
     const cmat A = 0.7 * complex_gate(3);
 
-    const ket expected =
-        reference_operator(A, test_case) * psi;
+    const ket expected = reference_operator(A, test_case) * psi;
 
     ket actual = psi;
 
-    qudit::apply_ctrl_fan_psi_kq_inplace(
-        actual, A, test_case.ctrl, test_case.target,
-        test_case.dims, test_case.shift);
+    qudit::apply_ctrl_fan_psi_kq_inplace(actual, A, test_case.ctrl,
+                                         test_case.target, test_case.dims,
+                                         test_case.shift);
 
     expect_same(actual, expected);
 }
@@ -382,8 +367,8 @@ TEST(qpp_qudit_apply_ctrl_fan_psi_kq, ZeroState) {
     ket actual = ket::Zero(27);
     const cmat A = complex_gate(3);
 
-    qudit::apply_ctrl_fan_psi_kq_inplace(
-        actual, A, {0}, {1, 2}, {3, 3, 3}, {1});
+    qudit::apply_ctrl_fan_psi_kq_inplace(actual, A, {0}, {1, 2}, {3, 3, 3},
+                                         {1});
 
     expect_same(actual, ket::Zero(27));
 }
@@ -395,8 +380,7 @@ TEST(qpp_qudit_apply_ctrl_fan_psi_kq, TrivialDimension) {
     const ket expected = actual;
     const cmat A = complex_gate(3);
 
-    qudit::apply_ctrl_fan_psi_kq_inplace(
-        actual, A, {}, {}, {}, {});
+    qudit::apply_ctrl_fan_psi_kq_inplace(actual, A, {}, {}, {}, {});
 
     expect_same(actual, expected);
 }
@@ -413,29 +397,26 @@ TEST(qpp_qudit_apply_ctrl_fan_rho_kq, Reference) {
 
         const idx D = dimension(test_case.dims);
         const ket psi = make_state(D);
-        const cmat A =
-            complex_gate(test_case.dims[test_case.target[0]]);
+        const cmat A = complex_gate(test_case.dims[test_case.target[0]]);
 
         // Mixed state
-        const cmat rho =
-            0.7 * psi * psi.adjoint() +
-            0.3 * cmat::Identity(D, D) / static_cast<double>(D);
+        const cmat rho = 0.7 * psi * psi.adjoint() +
+                         0.3 * cmat::Identity(D, D) / static_cast<double>(D);
 
         const cmat U = reference_operator(A, test_case);
         const cmat expected = U * rho * U.adjoint();
 
         cmat actual = rho;
 
-        qudit::apply_ctrl_fan_rho_kq_inplace(
-            actual, A, test_case.ctrl, test_case.target,
-            test_case.dims, test_case.shift);
+        qudit::apply_ctrl_fan_rho_kq_inplace(actual, A, test_case.ctrl,
+                                             test_case.target, test_case.dims,
+                                             test_case.shift);
 
         expect_same(actual, expected);
     }
 }
 
-TEST(qpp_qudit_apply_ctrl_fan_rho_kq,
-     PureStateConsistencyAndTrace) {
+TEST(qpp_qudit_apply_ctrl_fan_rho_kq, PureStateConsistencyAndTrace) {
     for (idx i = 0; i < cases.size(); ++i) {
         SCOPED_TRACE(i);
 
@@ -444,22 +425,20 @@ TEST(qpp_qudit_apply_ctrl_fan_rho_kq,
         const idx D = dimension(test_case.dims);
         const ket psi = make_state(D);
         const cmat rho = psi * psi.adjoint();
-        const cmat A =
-            complex_gate(test_case.dims[test_case.target[0]]);
+        const cmat A = complex_gate(test_case.dims[test_case.target[0]]);
 
         ket evolved_psi = psi;
         cmat evolved_rho = rho;
 
-        qudit::apply_ctrl_fan_psi_kq_inplace(
-            evolved_psi, A, test_case.ctrl, test_case.target,
-            test_case.dims, test_case.shift);
+        qudit::apply_ctrl_fan_psi_kq_inplace(evolved_psi, A, test_case.ctrl,
+                                             test_case.target, test_case.dims,
+                                             test_case.shift);
 
-        qudit::apply_ctrl_fan_rho_kq_inplace(
-            evolved_rho, A, test_case.ctrl, test_case.target,
-            test_case.dims, test_case.shift);
+        qudit::apply_ctrl_fan_rho_kq_inplace(evolved_rho, A, test_case.ctrl,
+                                             test_case.target, test_case.dims,
+                                             test_case.shift);
 
-        const cmat expected =
-            evolved_psi * evolved_psi.adjoint();
+        const cmat expected = evolved_psi * evolved_psi.adjoint();
 
         expect_same(evolved_rho, expected);
         EXPECT_NEAR(evolved_rho.trace().real(), 1.0, tolerance);
@@ -477,8 +456,8 @@ TEST(qpp_qudit_apply_ctrl_fan_rho_kq, InactiveControls) {
 
     cmat actual = rho;
 
-    qudit::apply_ctrl_fan_rho_kq_inplace(
-        actual, A, {0, 2}, {1, 3}, dims, {0, 0});
+    qudit::apply_ctrl_fan_rho_kq_inplace(actual, A, {0, 2}, {1, 3}, dims,
+                                         {0, 0});
 
     expect_same(actual, rho);
 }
@@ -491,11 +470,10 @@ TEST(qpp_qudit_apply_ctrl_fan_rho_kq, ShiftedControls) {
     const ket expected_psi = mket({2, 1, 0, 2}, dims);
 
     cmat actual = psi * psi.adjoint();
-    const cmat expected =
-        expected_psi * expected_psi.adjoint();
+    const cmat expected = expected_psi * expected_psi.adjoint();
 
-    qudit::apply_ctrl_fan_rho_kq_inplace(
-        actual, A, {0, 2}, {1, 3}, dims, {1, 2});
+    qudit::apply_ctrl_fan_rho_kq_inplace(actual, A, {0, 2}, {1, 3}, dims,
+                                         {1, 2});
 
     expect_same(actual, expected);
 }
@@ -507,32 +485,28 @@ TEST(qpp_qudit_apply_ctrl_fan_rho_kq, Identity) {
 
     cmat actual = rho;
 
-    qudit::apply_ctrl_fan_rho_kq_inplace(
-        actual, A, {0}, {2, 1}, {3, 3, 3}, {2});
+    qudit::apply_ctrl_fan_rho_kq_inplace(actual, A, {0}, {2, 1}, {3, 3, 3},
+                                         {2});
 
     expect_same(actual, rho);
 }
 
 TEST(qpp_qudit_apply_ctrl_fan_rho_kq, MaximallyMixedState) {
     const idx D = 27;
-    const cmat rho =
-        cmat::Identity(D, D) / static_cast<double>(D);
+    const cmat rho = cmat::Identity(D, D) / static_cast<double>(D);
 
     const cmat A = complex_gate(3);
 
     cmat actual = rho;
 
-    qudit::apply_ctrl_fan_rho_kq_inplace(
-        actual, A, {1}, {2, 0}, {3, 3, 3}, {1});
+    qudit::apply_ctrl_fan_rho_kq_inplace(actual, A, {1}, {2, 0}, {3, 3, 3},
+                                         {1});
 
     expect_same(actual, rho);
 }
 
 TEST(qpp_qudit_apply_ctrl_fan_rho_kq, NonUnitaryGate) {
-    const Case test_case{{3, 3, 3},
-                         {1},
-                         {2, 0},
-                         {1}};
+    const Case test_case{{3, 3, 3}, {1}, {2, 0}, {1}};
 
     const ket psi = make_state(27);
     const cmat rho = psi * psi.adjoint();
@@ -543,18 +517,15 @@ TEST(qpp_qudit_apply_ctrl_fan_rho_kq, NonUnitaryGate) {
 
     cmat actual = rho;
 
-    qudit::apply_ctrl_fan_rho_kq_inplace(
-        actual, A, test_case.ctrl, test_case.target,
-        test_case.dims, test_case.shift);
+    qudit::apply_ctrl_fan_rho_kq_inplace(actual, A, test_case.ctrl,
+                                         test_case.target, test_case.dims,
+                                         test_case.shift);
 
     expect_same(actual, expected);
 }
 
 TEST(qpp_qudit_apply_ctrl_fan_rho_kq, NonHermitianOperator) {
-    const Case test_case{{3, 3},
-                         {0},
-                         {1},
-                         {2}};
+    const Case test_case{{3, 3}, {0}, {1}, {2}};
 
     const ket psi = make_state(9);
     const ket phi = mket({2, 1}, test_case.dims);
@@ -567,9 +538,9 @@ TEST(qpp_qudit_apply_ctrl_fan_rho_kq, NonHermitianOperator) {
 
     cmat actual = rho;
 
-    qudit::apply_ctrl_fan_rho_kq_inplace(
-        actual, A, test_case.ctrl, test_case.target,
-        test_case.dims, test_case.shift);
+    qudit::apply_ctrl_fan_rho_kq_inplace(actual, A, test_case.ctrl,
+                                         test_case.target, test_case.dims,
+                                         test_case.shift);
 
     expect_same(actual, expected);
 }
@@ -578,8 +549,8 @@ TEST(qpp_qudit_apply_ctrl_fan_rho_kq, ZeroState) {
     cmat actual = cmat::Zero(27, 27);
     const cmat A = complex_gate(3);
 
-    qudit::apply_ctrl_fan_rho_kq_inplace(
-        actual, A, {0}, {1, 2}, {3, 3, 3}, {1});
+    qudit::apply_ctrl_fan_rho_kq_inplace(actual, A, {0}, {1, 2}, {3, 3, 3},
+                                         {1});
 
     expect_same(actual, cmat::Zero(27, 27));
 }
@@ -591,8 +562,7 @@ TEST(qpp_qudit_apply_ctrl_fan_rho_kq, TrivialDimension) {
     const cmat expected = actual;
     const cmat A = complex_gate(3);
 
-    qudit::apply_ctrl_fan_rho_kq_inplace(
-        actual, A, {}, {}, {}, {});
+    qudit::apply_ctrl_fan_rho_kq_inplace(actual, A, {}, {}, {}, {});
 
     expect_same(actual, expected);
 }

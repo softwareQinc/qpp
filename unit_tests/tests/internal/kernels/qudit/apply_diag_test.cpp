@@ -10,10 +10,10 @@
 #include "qpp/internal/kernels/qudit/apply_diag.hpp"
 
 using namespace qpp;
+namespace qudit = qpp::internal::kernels::qudit;
 
 namespace {
 constexpr double tolerance = 1e-12;
-namespace qudit = qpp::internal::kernels::qudit;
 
 struct Case {
     std::vector<idx> dims;

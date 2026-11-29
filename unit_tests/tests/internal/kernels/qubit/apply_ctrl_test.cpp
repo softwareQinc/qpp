@@ -13,8 +13,7 @@
 using namespace qpp;
 
 namespace {
-
-constexpr double tolerance = 1e-11;
+constexpr double tolerance = 1e-12;
 
 struct Case {
     std::vector<idx> ctrl;

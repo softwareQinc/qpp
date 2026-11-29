@@ -10,10 +10,10 @@
 #include "qpp/internal/kernels/qudit/ptrace.hpp"
 
 using namespace qpp;
+namespace qudit = qpp::internal::kernels::qudit;
 
 namespace {
 constexpr double tolerance = 1e-12;
-namespace qudit = qpp::internal::kernels::qudit;
 
 struct Case {
     std::vector<idx> dims;
@@ -103,10 +103,19 @@ cmat reference(const cmat& A, const Case& c) {
 }
 
 const std::vector<Case> cases{
-    {{3}, {}}, {{3}, {0}}, {{3, 3}, {0}}, {{3, 3}, {1}},
-    {{4, 4}, {1}}, {{2, 3, 4}, {1}}, {{2, 3, 4}, {2, 0}},
-    {{3, 2, 3, 2}, {3, 1}}, {{2, 3, 4}, {}},
-    {{2, 3, 4}, {2, 0, 1}}, {{1}, {0}}, {{1}, {}}, {{}, {}},
+    {{3}, {}},
+    {{3}, {0}},
+    {{3, 3}, {0}},
+    {{3, 3}, {1}},
+    {{4, 4}, {1}},
+    {{2, 3, 4}, {1}},
+    {{2, 3, 4}, {2, 0}},
+    {{3, 2, 3, 2}, {3, 1}},
+    {{2, 3, 4}, {}},
+    {{2, 3, 4}, {2, 0, 1}},
+    {{1}, {0}},
+    {{1}, {}},
+    {{}, {}},
 };
 } // namespace
 

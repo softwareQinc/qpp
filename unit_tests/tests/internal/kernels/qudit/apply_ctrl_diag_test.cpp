@@ -10,10 +10,10 @@
 #include "qpp/internal/kernels/qudit/apply_ctrl_diag.hpp"
 
 using namespace qpp;
+namespace qudit = qpp::internal::kernels::qudit;
 
 namespace {
-
-constexpr double tolerance = 1e-11;
+constexpr double tolerance = 1e-12;
 
 struct TestCase {
     idx d;
@@ -169,8 +169,8 @@ TEST(qpp_qudit_apply_ctrl_psi_1q_diag_inplace, ControlPatternsAndShifts) {
         const auto A = make_diagonal(tc);
         const ket original = make_state(power(tc.d, tc.n));
         ket actual = original;
-        internal::kernels::qudit::apply_ctrl_psi_1q_diag_inplace(
-            actual, A, tc.ctrl, tc.target[0], tc.shift, tc.d, tc.n);
+        qudit::apply_ctrl_psi_1q_diag_inplace(actual, A, tc.ctrl, tc.target[0],
+                                              tc.shift, tc.d, tc.n);
         expect_same(actual, reference_psi(original, A, tc));
     }
 }
@@ -181,9 +181,9 @@ TEST(qpp_qudit_apply_ctrl_psi_2q_diag_inplace, TargetOrderAndShifts) {
         const auto A = make_diagonal(tc);
         const ket original = make_state(power(tc.d, tc.n));
         ket actual = original;
-        internal::kernels::qudit::apply_ctrl_psi_2q_diag_inplace(
-            actual, A, tc.ctrl, tc.target[0], tc.target[1], tc.shift, tc.d,
-            tc.n);
+        qudit::apply_ctrl_psi_2q_diag_inplace(actual, A, tc.ctrl, tc.target[0],
+                                              tc.target[1], tc.shift, tc.d,
+                                              tc.n);
         expect_same(actual, reference_psi(original, A, tc));
     }
 }
@@ -194,8 +194,8 @@ TEST(qpp_qudit_apply_ctrl_psi_kq_diag_inplace, MultipleTargetsAndControls) {
         const auto A = make_diagonal(tc);
         const ket original = make_state(power(tc.d, tc.n));
         ket actual = original;
-        internal::kernels::qudit::apply_ctrl_psi_kq_diag_inplace(
-            actual, A, tc.ctrl, tc.target, tc.shift, tc.d, tc.n);
+        qudit::apply_ctrl_psi_kq_diag_inplace(actual, A, tc.ctrl, tc.target,
+                                              tc.shift, tc.d, tc.n);
         expect_same(actual, reference_psi(original, A, tc));
     }
 }
@@ -206,8 +206,8 @@ TEST(qpp_qudit_apply_ctrl_rho_1q_diag_inplace, ControlPatternsAndShifts) {
         const auto A = make_diagonal(tc);
         const cmat original = make_density(make_state(power(tc.d, tc.n)));
         cmat actual = original;
-        internal::kernels::qudit::apply_ctrl_rho_1q_diag_inplace(
-            actual, A, tc.ctrl, tc.target[0], tc.shift, tc.d, tc.n);
+        qudit::apply_ctrl_rho_1q_diag_inplace(actual, A, tc.ctrl, tc.target[0],
+                                              tc.shift, tc.d, tc.n);
         expect_same(actual, reference_rho(original, A, tc));
     }
 }
@@ -218,9 +218,9 @@ TEST(qpp_qudit_apply_ctrl_rho_2q_diag_inplace, TargetOrderAndShifts) {
         const auto A = make_diagonal(tc);
         const cmat original = make_density(make_state(power(tc.d, tc.n)));
         cmat actual = original;
-        internal::kernels::qudit::apply_ctrl_rho_2q_diag_inplace(
-            actual, A, tc.ctrl, tc.target[0], tc.target[1], tc.shift, tc.d,
-            tc.n);
+        qudit::apply_ctrl_rho_2q_diag_inplace(actual, A, tc.ctrl, tc.target[0],
+                                              tc.target[1], tc.shift, tc.d,
+                                              tc.n);
         expect_same(actual, reference_rho(original, A, tc));
     }
 }
@@ -231,8 +231,8 @@ TEST(qpp_qudit_apply_ctrl_rho_kq_diag_inplace, MultipleTargetsAndControls) {
         const auto A = make_diagonal(tc);
         const cmat original = make_density(make_state(power(tc.d, tc.n)));
         cmat actual = original;
-        internal::kernels::qudit::apply_ctrl_rho_kq_diag_inplace(
-            actual, A, tc.ctrl, tc.target, tc.shift, tc.d, tc.n);
+        qudit::apply_ctrl_rho_kq_diag_inplace(actual, A, tc.ctrl, tc.target,
+                                              tc.shift, tc.d, tc.n);
         expect_same(actual, reference_rho(original, A, tc));
     }
 }
