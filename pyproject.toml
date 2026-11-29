@@ -14,6 +14,11 @@ dependencies = [
 homepage = "https://github.com/softwareQinc/qpp"
 repository = "https://github.com/softwareQinc/qpp.git"
 
+[dependency-groups]
+dev = [
+  "pybind11-stubgen",
+]
+
 [build-system]
 requires = [
   "numpy",
@@ -22,6 +27,12 @@ requires = [
   "wheel",
 ]
 build-backend = "scikit_build_core.build"
+
+[tool.cibuildwheel]
+build = "cp3*-*"
+skip = "*-musllinux_* cp*t-* cp3??t-*"
+test-command = 'python -c "import pyqpp; print(pyqpp.__file__)"'
+test-requires = ["pytest"]
 
 [tool.scikit-build]
 cmake.define = { __INTERNAL_PYQPP_SCIKIT_BUILD__ = true }

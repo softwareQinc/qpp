@@ -8,79 +8,29 @@ import numpy.typing
 import typing
 from . import codes
 from . import gates
-from . import qasm
 from . import random_devices
 from . import states
+from . import qasm
 __all__: list[str] = ['BitCircuit', 'CondWhile', 'DynamicBitset', 'QCircuit', 'QDensityDummyEngine', 'QDensityEngine', 'QDensityNoisyEngine', 'QEngine', 'QFT', 'QFT_inplace', 'QKetDummyEngine', 'QKetEngine', 'QKetNoisyEngine', 'QNoisyEngine', 'QubitAmplitudeDampingNoise', 'QubitBitFlipNoise', 'QubitBitPhaseFlipNoise', 'QubitDepolarizingNoise', 'QubitPhaseDampingNoise', 'QubitPhaseFlipNoise', 'QuditDepolarizingNoise', 'TFQ', 'TFQ_inplace', 'absm', 'abssq', 'adjoint', 'anticomm', 'apply', 'applyCTRL', 'applyCTRL_diag', 'applyCTRL_diag_inplace', 'applyCTRL_fan', 'applyCTRL_fan_inplace', 'applyCTRL_inplace', 'applyQFT', 'applyQFT_inplace', 'applyTFQ', 'applyTFQ_inplace', 'apply_diag', 'apply_diag_inplace', 'apply_inplace', 'as_mutable', 'avg', 'bernoulli', 'bloch2rho', 'choi2kraus', 'choi2super', 'codes', 'comm', 'complement', 'compose_CTRL_circuit', 'compose_circuit', 'compperm', 'concurrence', 'conjugate', 'const_proxy_to_engine_dits', 'contfrac2x', 'convergents', 'cor', 'cosm', 'couple_circuit_left', 'couple_circuit_right', 'cov', 'det', 'dirac', 'dirac_t', 'dirsum', 'dirsumpow', 'discard', 'ee', 'egcd', 'eig', 'entanglement', 'entropy', 'evals', 'evects', 'expect', 'expm', 'factors', 'fidelity', 'funm', 'gates', 'gcd', 'gconcurrence', 'grams', 'hash_eigen', 'heig', 'hevals', 'hevects', 'infty', 'inverse', 'invperm', 'ip', 'isprime', 'kraus2choi', 'kraus2super', 'kron', 'kronpow', 'lcm', 'load_cmat', 'load_rmat', 'logdet', 'logm', 'lognegativity', 'marginalX', 'marginalY', 'measure', 'measure_seq', 'mket', 'modinv', 'modmul', 'modpow', 'mprj', 'multiidx2n', 'n2multiidx', 'negativity', 'norm', 'normalize', 'omega', 'pi', 'powm', 'prj', 'prod', 'proxy_to_engine_dits', 'ptrace', 'ptrace1', 'ptrace2', 'ptranspose', 'purity', 'qRAM', 'qasm', 'qmutualinfo', 'qpe_circuit', 'rand', 'randH', 'randU', 'randV', 'randidx', 'randket', 'randkraus', 'randn', 'random_circuit_count', 'random_circuit_depth', 'random_devices', 'randperm', 'randprime', 'randprob', 'randrho', 'renyi', 'replicate', 'reset', 'reshape', 'rho2bloch', 'rho2pure', 'sample', 'save', 'schatten', 'schmidt', 'schmidtA', 'schmidtB', 'schmidtcoeffs', 'schmidtprobs', 'set_prng_seed', 'sigma', 'sinm', 'spectralpowm', 'sqrtm', 'state_prep_circuit', 'states', 'sum', 'super2choi', 'super2kraus', 'svals', 'svd', 'svdU', 'svdV', 'syspermute', 'trace', 'trace_distance', 'transpose', 'tsallis', 'uniform', 'var', 'x2contfrac', 'zket2dits']
-class BitCircuit(DynamicBitset):
+class dirac_t:
     __hash__: typing.ClassVar[None] = None
-    def CNOT(self, ctrl: typing.SupportsInt | typing.SupportsIndex, target: typing.SupportsInt | typing.SupportsIndex) -> BitCircuit:
-        """
-        Controlled-NOT gate
-        """
-    def FRED(self, i: typing.SupportsInt | typing.SupportsIndex, j: typing.SupportsInt | typing.SupportsIndex, k: typing.SupportsInt | typing.SupportsIndex) -> BitCircuit:
-        """
-         Fredkin gate (Controlled-SWAP)
-        """
-    def NOT(self, i: typing.SupportsInt | typing.SupportsIndex) -> BitCircuit:
-        """
-        NOT gate (bit flip)
-        """
-    def SWAP(self, i: typing.SupportsInt | typing.SupportsIndex, j: typing.SupportsInt | typing.SupportsIndex) -> BitCircuit:
-        """
-        Swap gate
-        """
-    def TOF(self, i: typing.SupportsInt | typing.SupportsIndex, j: typing.SupportsInt | typing.SupportsIndex, k: typing.SupportsInt | typing.SupportsIndex) -> BitCircuit:
-        """
-        Toffoli gate
-        """
-    def X(self, i: typing.SupportsInt | typing.SupportsIndex) -> BitCircuit:
-        """
-        NOT gate (bit flip)
-        """
-    def __copy__(self) -> BitCircuit:
+    def __copy__(self) -> dirac_t:
         ...
-    def __deepcopy__(self, arg0: dict) -> BitCircuit:
+    def __deepcopy__(self, arg0: dict) -> dirac_t:
         ...
-    def __eq__(self, arg0: BitCircuit) -> bool:
+    def __eq__(self, arg0: dirac_t) -> bool:
         ...
-    @typing.overload
-    def __init__(self, n: typing.SupportsInt | typing.SupportsIndex) -> None:
-        ...
-    @typing.overload
-    def __init__(self, str: str, zero: str = '0', one: str = '1') -> None:
-        ...
-    @typing.overload
-    def __init__(self, arg0: DynamicBitset) -> None:
-        ...
-    def __ne__(self, arg0: BitCircuit) -> bool:
+    def __ne__(self, arg0: dirac_t) -> bool:
         ...
     def __repr__(self) -> str:
         ...
-    def get_gate_count(self, name: str | None = None) -> int:
-        """
-        (Total) Bit circuit gate count. Possible names are NOT (X), CNOT, SWAP, TOF, FRED
-        """
-    def get_gate_depth(self, name: str | None = None) -> int:
-        """
-        (Total) Bit circuit gate depth. Possible names are NOT (X), CNOT, SWAP, TOF, FRED
-        """
-    def reset(self) -> BitCircuit:
-        """
-        Resets the circuit to all-zero, clears all gates
-        """
-    def to_JSON(self, enclosed_in_curly_brackets: bool = True) -> str:
-        """
-        Displays the bit circuit in JSON format
-        """
-    def to_string(self, zero: str = '0', one: str = '1') -> str:
-        """
-        String representation
-        """
-class CondWhile:
-    def __enter__(self) -> typing.Any:
+class proxy_to_engine_dits:
+    def __getitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> int:
         ...
-    def __exit__(self, arg0: type | None, arg1: typing.Any | None, arg2: typing.Any | None) -> bool:
+    def __setitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex, arg1: typing.SupportsInt | typing.SupportsIndex) -> None:
+        ...
+class const_proxy_to_engine_dits:
+    def __getitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> int:
         ...
 class DynamicBitset:
     __hash__: typing.ClassVar[None] = None
@@ -176,13 +126,72 @@ class DynamicBitset:
         """
         String representation
         """
+class BitCircuit(DynamicBitset):
+    __hash__: typing.ClassVar[None] = None
+    def CNOT(self, ctrl: typing.SupportsInt | typing.SupportsIndex, target: typing.SupportsInt | typing.SupportsIndex) -> BitCircuit:
+        """
+        Controlled-NOT gate
+        """
+    def FRED(self, i: typing.SupportsInt | typing.SupportsIndex, j: typing.SupportsInt | typing.SupportsIndex, k: typing.SupportsInt | typing.SupportsIndex) -> BitCircuit:
+        """
+         Fredkin gate (Controlled-SWAP)
+        """
+    def NOT(self, i: typing.SupportsInt | typing.SupportsIndex) -> BitCircuit:
+        """
+        NOT gate (bit flip)
+        """
+    def SWAP(self, i: typing.SupportsInt | typing.SupportsIndex, j: typing.SupportsInt | typing.SupportsIndex) -> BitCircuit:
+        """
+        Swap gate
+        """
+    def TOF(self, i: typing.SupportsInt | typing.SupportsIndex, j: typing.SupportsInt | typing.SupportsIndex, k: typing.SupportsInt | typing.SupportsIndex) -> BitCircuit:
+        """
+        Toffoli gate
+        """
+    def X(self, i: typing.SupportsInt | typing.SupportsIndex) -> BitCircuit:
+        """
+        NOT gate (bit flip)
+        """
+    def __copy__(self) -> BitCircuit:
+        ...
+    def __deepcopy__(self, arg0: dict) -> BitCircuit:
+        ...
+    def __eq__(self, arg0: BitCircuit) -> bool:
+        ...
+    @typing.overload
+    def __init__(self, n: typing.SupportsInt | typing.SupportsIndex) -> None:
+        ...
+    @typing.overload
+    def __init__(self, str: str, zero: str = '0', one: str = '1') -> None:
+        ...
+    @typing.overload
+    def __init__(self, arg0: DynamicBitset) -> None:
+        ...
+    def __ne__(self, arg0: BitCircuit) -> bool:
+        ...
+    def __repr__(self) -> str:
+        ...
+    def get_gate_count(self, name: str | None = None) -> int:
+        """
+        (Total) Bit circuit gate count. Possible names are NOT (X), CNOT, SWAP, TOF, FRED
+        """
+    def get_gate_depth(self, name: str | None = None) -> int:
+        """
+        (Total) Bit circuit gate depth. Possible names are NOT (X), CNOT, SWAP, TOF, FRED
+        """
+    def reset(self) -> BitCircuit:
+        """
+        Resets the circuit to all-zero, clears all gates
+        """
+    def to_JSON(self, enclosed_in_curly_brackets: bool = True) -> str:
+        """
+        Displays the bit circuit in JSON format
+        """
+    def to_string(self, zero: str = '0', one: str = '1') -> str:
+        """
+        String representation
+        """
 class QCircuit:
-    class GateStep:
-        pass
-    class MeasurementStep:
-        pass
-    class NOPStep:
-        pass
     class Resources:
         def __repr__(self) -> str:
             ...
@@ -216,7 +225,13 @@ class QCircuit:
         @property
         def total_depth(self) -> int:
             ...
+    class GateStep:
+        pass
+    class MeasurementStep:
+        pass
     class RuntimeStep:
+        pass
+    class NOPStep:
         pass
     __hash__: typing.ClassVar[None] = None
     @staticmethod
@@ -639,205 +654,21 @@ class QCircuit:
         """
         Whether qudit i was already measured non-destructively
         """
-class QubitAmplitudeDampingNoise:
-    def __init__(self, arg0: typing.SupportsFloat | typing.SupportsIndex) -> None:
+class CondWhile:
+    def __enter__(self) -> typing.Any:
         ...
-    def get_Ks(self) -> list[typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]]:
-        """
-        Vector of noise operators
-        """
-    def get_d(self) -> int:
-        """
-        Qudit dimension
-        """
-    def get_last_K(self) -> typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]:
-        """
-        Last occurring noise element
-        """
-    def get_last_idx(self) -> int:
-        """
-        Index of the last occurring noise element
-        """
-    def get_last_p(self) -> float:
-        """
-        Probability of the last occurring noise element
-        """
-    def get_probs(self) -> list[float]:
-        """
-        Vector of probabilities corresponding to each noise operator
-        """
-class QubitBitFlipNoise:
-    def __init__(self, arg0: typing.SupportsFloat | typing.SupportsIndex) -> None:
+    def __exit__(self, arg0: type | None, arg1: typing.Any | None, arg2: typing.Any | None) -> bool:
         ...
-    def get_Ks(self) -> list[typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]]:
-        """
-        Vector of noise operators
-        """
-    def get_d(self) -> int:
-        """
-        Qudit dimension
-        """
-    def get_last_K(self) -> typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]:
-        """
-        Last occurring noise element
-        """
-    def get_last_idx(self) -> int:
-        """
-        Index of the last occurring noise element
-        """
-    def get_last_p(self) -> float:
-        """
-        Probability of the last occurring noise element
-        """
-    def get_probs(self) -> list[float]:
-        """
-        Vector of probabilities corresponding to each noise operator
-        """
-class QubitBitPhaseFlipNoise:
-    def __init__(self, arg0: typing.SupportsFloat | typing.SupportsIndex) -> None:
+class _QKetEngine:
+    def __copy__(self) -> _QKetEngine:
         ...
-    def get_Ks(self) -> list[typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]]:
-        """
-        Vector of noise operators
-        """
-    def get_d(self) -> int:
-        """
-        Qudit dimension
-        """
-    def get_last_K(self) -> typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]:
-        """
-        Last occurring noise element
-        """
-    def get_last_idx(self) -> int:
-        """
-        Index of the last occurring noise element
-        """
-    def get_last_p(self) -> float:
-        """
-        Probability of the last occurring noise element
-        """
-    def get_probs(self) -> list[float]:
-        """
-        Vector of probabilities corresponding to each noise operator
-        """
-class QubitDepolarizingNoise:
-    def __init__(self, arg0: typing.SupportsFloat | typing.SupportsIndex) -> None:
-        ...
-    def get_Ks(self) -> list[typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]]:
-        """
-        Vector of noise operators
-        """
-    def get_d(self) -> int:
-        """
-        Qudit dimension
-        """
-    def get_last_K(self) -> typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]:
-        """
-        Last occurring noise element
-        """
-    def get_last_idx(self) -> int:
-        """
-        Index of the last occurring noise element
-        """
-    def get_last_p(self) -> float:
-        """
-        Probability of the last occurring noise element
-        """
-    def get_probs(self) -> list[float]:
-        """
-        Vector of probabilities corresponding to each noise operator
-        """
-class QubitPhaseDampingNoise:
-    def __init__(self, arg0: typing.SupportsFloat | typing.SupportsIndex) -> None:
-        ...
-    def get_Ks(self) -> list[typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]]:
-        """
-        Vector of noise operators
-        """
-    def get_d(self) -> int:
-        """
-        Qudit dimension
-        """
-    def get_last_K(self) -> typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]:
-        """
-        Last occurring noise element
-        """
-    def get_last_idx(self) -> int:
-        """
-        Index of the last occurring noise element
-        """
-    def get_last_p(self) -> float:
-        """
-        Probability of the last occurring noise element
-        """
-    def get_probs(self) -> list[float]:
-        """
-        Vector of probabilities corresponding to each noise operator
-        """
-class QubitPhaseFlipNoise:
-    def __init__(self, arg0: typing.SupportsFloat | typing.SupportsIndex) -> None:
-        ...
-    def get_Ks(self) -> list[typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]]:
-        """
-        Vector of noise operators
-        """
-    def get_d(self) -> int:
-        """
-        Qudit dimension
-        """
-    def get_last_K(self) -> typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]:
-        """
-        Last occurring noise element
-        """
-    def get_last_idx(self) -> int:
-        """
-        Index of the last occurring noise element
-        """
-    def get_last_p(self) -> float:
-        """
-        Probability of the last occurring noise element
-        """
-    def get_probs(self) -> list[float]:
-        """
-        Vector of probabilities corresponding to each noise operator
-        """
-class QuditDepolarizingNoise:
-    def __init__(self, arg0: typing.SupportsFloat | typing.SupportsIndex, arg1: typing.SupportsInt | typing.SupportsIndex) -> None:
-        ...
-    def get_Ks(self) -> list[typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]]:
-        """
-        Vector of noise operators
-        """
-    def get_d(self) -> int:
-        """
-        Qudit dimension
-        """
-    def get_last_K(self) -> typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]:
-        """
-        Last occurring noise element
-        """
-    def get_last_idx(self) -> int:
-        """
-        Index of the last occurring noise element
-        """
-    def get_last_p(self) -> float:
-        """
-        Probability of the last occurring noise element
-        """
-    def get_probs(self) -> list[float]:
-        """
-        Vector of probabilities corresponding to each noise operator
-        """
-class _QDensityDummyEngine:
-    def __copy__(self) -> _QDensityDummyEngine:
-        ...
-    def __deepcopy__(self, arg0: dict) -> _QDensityDummyEngine:
+    def __deepcopy__(self, arg0: dict) -> _QKetEngine:
         ...
     def __init__(self, arg0: QCircuit) -> None:
         ...
     def __repr__(self) -> str:
         ...
-    def execute(self, reps: typing.SupportsInt | typing.SupportsIndex = 1) -> _QDensityDummyEngine:
+    def execute(self, reps: typing.SupportsInt | typing.SupportsIndex = 1) -> _QKetEngine:
         """
         Executes the entire quantum circuit description
         """
@@ -845,11 +676,75 @@ class _QDensityDummyEngine:
         """
         Underlying quantum circuit description
         """
+    def get_dit(self, i: typing.SupportsInt | typing.SupportsIndex) -> int:
+        """
+        Underlying classical dit at position i
+        """
+    def get_dits(self) -> list[int]:
+        """
+        Underlying classical dits
+        """
+    def get_ensure_post_selection(self) -> bool:
+        """
+        True if post-selection is enforced (must succeed), false otherwise
+        """
+    def get_max_post_selection_reps(self) -> int:
+        """
+        Maximum number of repetitions of a circuit post-selection step until success
+        """
+    def get_measured_d(self) -> list[int]:
+        """
+        Vector of already destructively measured qudit indexes
+        """
+    def get_non_measured_d(self) -> list[int]:
+        """
+        Vector of qudit indexes that were not measured destructively
+        """
+    def get_probs(self) -> list[float]:
+        """
+        Underlying measurement outcome probabilities
+        """
     def get_state(self) -> typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]:
         """
         Underlying quantum state
         """
-    def set_state(self, state: typing.Annotated[numpy.typing.ArrayLike, numpy.complex128, "[m, n]"]) -> _QDensityDummyEngine:
+    def get_stats(self) -> dict[str, int]:
+        """
+        Measurement statistics for multiple runs
+        """
+    def get_stats_to_JSON(self) -> str:
+        """
+        Measurement statistics for multiple runs, JSON format
+        """
+    def post_select_ok(self) -> bool:
+        """
+        True if post-selection was successful (or absent), false otherwise
+        """
+    def reset(self, qstate: typing.Annotated[numpy.typing.ArrayLike, numpy.complex128, "[m, 1]"] | None = None, reset_stats: bool = True) -> _QKetEngine:
+        """
+        Resets the engine
+        """
+    def reset_stats(self) -> _QKetEngine:
+        """
+        Resets the collected measurement statistics hash table
+        """
+    def set_dit(self, i: typing.SupportsInt | typing.SupportsIndex, value: typing.SupportsInt | typing.SupportsIndex) -> _QKetEngine:
+        """
+        Sets the classical dit at position i
+        """
+    def set_dits(self, dits: collections.abc.Sequence[typing.SupportsInt | typing.SupportsIndex]) -> _QKetEngine:
+        """
+        Set the classical dits
+        """
+    def set_ensure_post_selection(self, val: bool) -> _QKetEngine:
+        """
+        Enforces post-selection (must succeed)
+        """
+    def set_max_post_selection_reps(self, max_post_selection_reps: typing.SupportsInt | typing.SupportsIndex) -> _QKetEngine:
+        """
+        Sets the maximum number of repetitions of a circuit post-selection step until success
+        """
+    def set_state(self, state: typing.Annotated[numpy.typing.ArrayLike, numpy.complex128, "[m, 1]"]) -> _QKetEngine:
         """
         Sets the underlying quantum state
         """
@@ -868,6 +763,10 @@ class _QDensityDummyEngine:
     def traits_is_pure(self) -> bool:
         """
         Pure state engine?
+        """
+    def was_measured_d(self, i: typing.SupportsInt | typing.SupportsIndex) -> bool:
+        """
+        Whether qudit i was already measured destructively
         """
 class _QDensityEngine:
     def __copy__(self) -> _QDensityEngine:
@@ -978,83 +877,6 @@ class _QDensityEngine:
         """
         Whether qudit i was already measured destructively
         """
-class _QDensityNoisyEngine_QubitAmplitudeDampingNoise(_QDensityEngine):
-    def __copy__(self) -> _QDensityNoisyEngine_QubitAmplitudeDampingNoise:
-        ...
-    def __deepcopy__(self, arg0: dict) -> _QDensityNoisyEngine_QubitAmplitudeDampingNoise:
-        ...
-    def __init__(self, arg0: QCircuit, arg1: QubitAmplitudeDampingNoise) -> None:
-        ...
-    def get_noise_results(self) -> list[list[int]]:
-        """
-        Vector of noise results obtained before every step in the circuit
-        """
-class _QDensityNoisyEngine_QubitBitFlipNoise(_QDensityEngine):
-    def __copy__(self) -> _QDensityNoisyEngine_QubitBitFlipNoise:
-        ...
-    def __deepcopy__(self, arg0: dict) -> _QDensityNoisyEngine_QubitBitFlipNoise:
-        ...
-    def __init__(self, arg0: QCircuit, arg1: QubitBitFlipNoise) -> None:
-        ...
-    def get_noise_results(self) -> list[list[int]]:
-        """
-        Vector of noise results obtained before every step in the circuit
-        """
-class _QDensityNoisyEngine_QubitBitPhaseFlipNoise(_QDensityEngine):
-    def __copy__(self) -> _QDensityNoisyEngine_QubitBitPhaseFlipNoise:
-        ...
-    def __deepcopy__(self, arg0: dict) -> _QDensityNoisyEngine_QubitBitPhaseFlipNoise:
-        ...
-    def __init__(self, arg0: QCircuit, arg1: QubitBitPhaseFlipNoise) -> None:
-        ...
-    def get_noise_results(self) -> list[list[int]]:
-        """
-        Vector of noise results obtained before every step in the circuit
-        """
-class _QDensityNoisyEngine_QubitDepolarizingNoise(_QDensityEngine):
-    def __copy__(self) -> _QDensityNoisyEngine_QubitDepolarizingNoise:
-        ...
-    def __deepcopy__(self, arg0: dict) -> _QDensityNoisyEngine_QubitDepolarizingNoise:
-        ...
-    def __init__(self, arg0: QCircuit, arg1: QubitDepolarizingNoise) -> None:
-        ...
-    def get_noise_results(self) -> list[list[int]]:
-        """
-        Vector of noise results obtained before every step in the circuit
-        """
-class _QDensityNoisyEngine_QubitPhaseDampingNoise(_QDensityEngine):
-    def __copy__(self) -> _QDensityNoisyEngine_QubitPhaseDampingNoise:
-        ...
-    def __deepcopy__(self, arg0: dict) -> _QDensityNoisyEngine_QubitPhaseDampingNoise:
-        ...
-    def __init__(self, arg0: QCircuit, arg1: QubitPhaseDampingNoise) -> None:
-        ...
-    def get_noise_results(self) -> list[list[int]]:
-        """
-        Vector of noise results obtained before every step in the circuit
-        """
-class _QDensityNoisyEngine_QubitPhaseFlipNoise(_QDensityEngine):
-    def __copy__(self) -> _QDensityNoisyEngine_QubitPhaseFlipNoise:
-        ...
-    def __deepcopy__(self, arg0: dict) -> _QDensityNoisyEngine_QubitPhaseFlipNoise:
-        ...
-    def __init__(self, arg0: QCircuit, arg1: QubitPhaseFlipNoise) -> None:
-        ...
-    def get_noise_results(self) -> list[list[int]]:
-        """
-        Vector of noise results obtained before every step in the circuit
-        """
-class _QDensityNoisyEngine_QuditDepolarizingNoise(_QDensityEngine):
-    def __copy__(self) -> _QDensityNoisyEngine_QuditDepolarizingNoise:
-        ...
-    def __deepcopy__(self, arg0: dict) -> _QDensityNoisyEngine_QuditDepolarizingNoise:
-        ...
-    def __init__(self, arg0: QCircuit, arg1: QuditDepolarizingNoise) -> None:
-        ...
-    def get_noise_results(self) -> list[list[int]]:
-        """
-        Vector of noise results obtained before every step in the circuit
-        """
 class _QKetDummyEngine:
     def __copy__(self) -> _QKetDummyEngine:
         ...
@@ -1096,16 +918,16 @@ class _QKetDummyEngine:
         """
         Pure state engine?
         """
-class _QKetEngine:
-    def __copy__(self) -> _QKetEngine:
+class _QDensityDummyEngine:
+    def __copy__(self) -> _QDensityDummyEngine:
         ...
-    def __deepcopy__(self, arg0: dict) -> _QKetEngine:
+    def __deepcopy__(self, arg0: dict) -> _QDensityDummyEngine:
         ...
     def __init__(self, arg0: QCircuit) -> None:
         ...
     def __repr__(self) -> str:
         ...
-    def execute(self, reps: typing.SupportsInt | typing.SupportsIndex = 1) -> _QKetEngine:
+    def execute(self, reps: typing.SupportsInt | typing.SupportsIndex = 1) -> _QDensityDummyEngine:
         """
         Executes the entire quantum circuit description
         """
@@ -1113,75 +935,11 @@ class _QKetEngine:
         """
         Underlying quantum circuit description
         """
-    def get_dit(self, i: typing.SupportsInt | typing.SupportsIndex) -> int:
-        """
-        Underlying classical dit at position i
-        """
-    def get_dits(self) -> list[int]:
-        """
-        Underlying classical dits
-        """
-    def get_ensure_post_selection(self) -> bool:
-        """
-        True if post-selection is enforced (must succeed), false otherwise
-        """
-    def get_max_post_selection_reps(self) -> int:
-        """
-        Maximum number of repetitions of a circuit post-selection step until success
-        """
-    def get_measured_d(self) -> list[int]:
-        """
-        Vector of already destructively measured qudit indexes
-        """
-    def get_non_measured_d(self) -> list[int]:
-        """
-        Vector of qudit indexes that were not measured destructively
-        """
-    def get_probs(self) -> list[float]:
-        """
-        Underlying measurement outcome probabilities
-        """
     def get_state(self) -> typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]:
         """
         Underlying quantum state
         """
-    def get_stats(self) -> dict[str, int]:
-        """
-        Measurement statistics for multiple runs
-        """
-    def get_stats_to_JSON(self) -> str:
-        """
-        Measurement statistics for multiple runs, JSON format
-        """
-    def post_select_ok(self) -> bool:
-        """
-        True if post-selection was successful (or absent), false otherwise
-        """
-    def reset(self, qstate: typing.Annotated[numpy.typing.ArrayLike, numpy.complex128, "[m, 1]"] | None = None, reset_stats: bool = True) -> _QKetEngine:
-        """
-        Resets the engine
-        """
-    def reset_stats(self) -> _QKetEngine:
-        """
-        Resets the collected measurement statistics hash table
-        """
-    def set_dit(self, i: typing.SupportsInt | typing.SupportsIndex, value: typing.SupportsInt | typing.SupportsIndex) -> _QKetEngine:
-        """
-        Sets the classical dit at position i
-        """
-    def set_dits(self, dits: collections.abc.Sequence[typing.SupportsInt | typing.SupportsIndex]) -> _QKetEngine:
-        """
-        Set the classical dits
-        """
-    def set_ensure_post_selection(self, val: bool) -> _QKetEngine:
-        """
-        Enforces post-selection (must succeed)
-        """
-    def set_max_post_selection_reps(self, max_post_selection_reps: typing.SupportsInt | typing.SupportsIndex) -> _QKetEngine:
-        """
-        Sets the maximum number of repetitions of a circuit post-selection step until success
-        """
-    def set_state(self, state: typing.Annotated[numpy.typing.ArrayLike, numpy.complex128, "[m, 1]"]) -> _QKetEngine:
+    def set_state(self, state: typing.Annotated[numpy.typing.ArrayLike, numpy.complex128, "[m, n]"]) -> _QDensityDummyEngine:
         """
         Sets the underlying quantum state
         """
@@ -1201,20 +959,194 @@ class _QKetEngine:
         """
         Pure state engine?
         """
-    def was_measured_d(self, i: typing.SupportsInt | typing.SupportsIndex) -> bool:
-        """
-        Whether qudit i was already measured destructively
-        """
-class _QKetNoisyEngine_QubitAmplitudeDampingNoise(_QKetEngine):
-    def __copy__(self) -> _QKetNoisyEngine_QubitAmplitudeDampingNoise:
+class QubitBitFlipNoise:
+    def __init__(self, arg0: typing.SupportsFloat | typing.SupportsIndex) -> None:
         ...
-    def __deepcopy__(self, arg0: dict) -> _QKetNoisyEngine_QubitAmplitudeDampingNoise:
-        ...
-    def __init__(self, arg0: QCircuit, arg1: QubitAmplitudeDampingNoise) -> None:
-        ...
-    def get_noise_results(self) -> list[list[int]]:
+    def get_Ks(self) -> list[typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]]:
         """
-        Vector of noise results obtained before every step in the circuit
+        Vector of noise operators
+        """
+    def get_d(self) -> int:
+        """
+        Qudit dimension
+        """
+    def get_last_K(self) -> typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]:
+        """
+        Last occurring noise element
+        """
+    def get_last_idx(self) -> int:
+        """
+        Index of the last occurring noise element
+        """
+    def get_last_p(self) -> float:
+        """
+        Probability of the last occurring noise element
+        """
+    def get_probs(self) -> list[float]:
+        """
+        Vector of probabilities corresponding to each noise operator
+        """
+class QubitPhaseFlipNoise:
+    def __init__(self, arg0: typing.SupportsFloat | typing.SupportsIndex) -> None:
+        ...
+    def get_Ks(self) -> list[typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]]:
+        """
+        Vector of noise operators
+        """
+    def get_d(self) -> int:
+        """
+        Qudit dimension
+        """
+    def get_last_K(self) -> typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]:
+        """
+        Last occurring noise element
+        """
+    def get_last_idx(self) -> int:
+        """
+        Index of the last occurring noise element
+        """
+    def get_last_p(self) -> float:
+        """
+        Probability of the last occurring noise element
+        """
+    def get_probs(self) -> list[float]:
+        """
+        Vector of probabilities corresponding to each noise operator
+        """
+class QubitBitPhaseFlipNoise:
+    def __init__(self, arg0: typing.SupportsFloat | typing.SupportsIndex) -> None:
+        ...
+    def get_Ks(self) -> list[typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]]:
+        """
+        Vector of noise operators
+        """
+    def get_d(self) -> int:
+        """
+        Qudit dimension
+        """
+    def get_last_K(self) -> typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]:
+        """
+        Last occurring noise element
+        """
+    def get_last_idx(self) -> int:
+        """
+        Index of the last occurring noise element
+        """
+    def get_last_p(self) -> float:
+        """
+        Probability of the last occurring noise element
+        """
+    def get_probs(self) -> list[float]:
+        """
+        Vector of probabilities corresponding to each noise operator
+        """
+class QubitDepolarizingNoise:
+    def __init__(self, arg0: typing.SupportsFloat | typing.SupportsIndex) -> None:
+        ...
+    def get_Ks(self) -> list[typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]]:
+        """
+        Vector of noise operators
+        """
+    def get_d(self) -> int:
+        """
+        Qudit dimension
+        """
+    def get_last_K(self) -> typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]:
+        """
+        Last occurring noise element
+        """
+    def get_last_idx(self) -> int:
+        """
+        Index of the last occurring noise element
+        """
+    def get_last_p(self) -> float:
+        """
+        Probability of the last occurring noise element
+        """
+    def get_probs(self) -> list[float]:
+        """
+        Vector of probabilities corresponding to each noise operator
+        """
+class QubitAmplitudeDampingNoise:
+    def __init__(self, arg0: typing.SupportsFloat | typing.SupportsIndex) -> None:
+        ...
+    def get_Ks(self) -> list[typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]]:
+        """
+        Vector of noise operators
+        """
+    def get_d(self) -> int:
+        """
+        Qudit dimension
+        """
+    def get_last_K(self) -> typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]:
+        """
+        Last occurring noise element
+        """
+    def get_last_idx(self) -> int:
+        """
+        Index of the last occurring noise element
+        """
+    def get_last_p(self) -> float:
+        """
+        Probability of the last occurring noise element
+        """
+    def get_probs(self) -> list[float]:
+        """
+        Vector of probabilities corresponding to each noise operator
+        """
+class QubitPhaseDampingNoise:
+    def __init__(self, arg0: typing.SupportsFloat | typing.SupportsIndex) -> None:
+        ...
+    def get_Ks(self) -> list[typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]]:
+        """
+        Vector of noise operators
+        """
+    def get_d(self) -> int:
+        """
+        Qudit dimension
+        """
+    def get_last_K(self) -> typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]:
+        """
+        Last occurring noise element
+        """
+    def get_last_idx(self) -> int:
+        """
+        Index of the last occurring noise element
+        """
+    def get_last_p(self) -> float:
+        """
+        Probability of the last occurring noise element
+        """
+    def get_probs(self) -> list[float]:
+        """
+        Vector of probabilities corresponding to each noise operator
+        """
+class QuditDepolarizingNoise:
+    def __init__(self, arg0: typing.SupportsFloat | typing.SupportsIndex, arg1: typing.SupportsInt | typing.SupportsIndex) -> None:
+        ...
+    def get_Ks(self) -> list[typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]]:
+        """
+        Vector of noise operators
+        """
+    def get_d(self) -> int:
+        """
+        Qudit dimension
+        """
+    def get_last_K(self) -> typing.Annotated[numpy.typing.NDArray[numpy.complex128], "[m, n]"]:
+        """
+        Last occurring noise element
+        """
+    def get_last_idx(self) -> int:
+        """
+        Index of the last occurring noise element
+        """
+    def get_last_p(self) -> float:
+        """
+        Probability of the last occurring noise element
+        """
+    def get_probs(self) -> list[float]:
+        """
+        Vector of probabilities corresponding to each noise operator
         """
 class _QKetNoisyEngine_QubitBitFlipNoise(_QKetEngine):
     def __copy__(self) -> _QKetNoisyEngine_QubitBitFlipNoise:
@@ -1249,23 +1181,34 @@ class _QKetNoisyEngine_QubitDepolarizingNoise(_QKetEngine):
         """
         Vector of noise results obtained before every step in the circuit
         """
-class _QKetNoisyEngine_QubitPhaseDampingNoise(_QKetEngine):
-    def __copy__(self) -> _QKetNoisyEngine_QubitPhaseDampingNoise:
-        ...
-    def __deepcopy__(self, arg0: dict) -> _QKetNoisyEngine_QubitPhaseDampingNoise:
-        ...
-    def __init__(self, arg0: QCircuit, arg1: QubitPhaseDampingNoise) -> None:
-        ...
-    def get_noise_results(self) -> list[list[int]]:
-        """
-        Vector of noise results obtained before every step in the circuit
-        """
 class _QKetNoisyEngine_QubitPhaseFlipNoise(_QKetEngine):
     def __copy__(self) -> _QKetNoisyEngine_QubitPhaseFlipNoise:
         ...
     def __deepcopy__(self, arg0: dict) -> _QKetNoisyEngine_QubitPhaseFlipNoise:
         ...
     def __init__(self, arg0: QCircuit, arg1: QubitPhaseFlipNoise) -> None:
+        ...
+    def get_noise_results(self) -> list[list[int]]:
+        """
+        Vector of noise results obtained before every step in the circuit
+        """
+class _QKetNoisyEngine_QubitAmplitudeDampingNoise(_QKetEngine):
+    def __copy__(self) -> _QKetNoisyEngine_QubitAmplitudeDampingNoise:
+        ...
+    def __deepcopy__(self, arg0: dict) -> _QKetNoisyEngine_QubitAmplitudeDampingNoise:
+        ...
+    def __init__(self, arg0: QCircuit, arg1: QubitAmplitudeDampingNoise) -> None:
+        ...
+    def get_noise_results(self) -> list[list[int]]:
+        """
+        Vector of noise results obtained before every step in the circuit
+        """
+class _QKetNoisyEngine_QubitPhaseDampingNoise(_QKetEngine):
+    def __copy__(self) -> _QKetNoisyEngine_QubitPhaseDampingNoise:
+        ...
+    def __deepcopy__(self, arg0: dict) -> _QKetNoisyEngine_QubitPhaseDampingNoise:
+        ...
+    def __init__(self, arg0: QCircuit, arg1: QubitPhaseDampingNoise) -> None:
         ...
     def get_noise_results(self) -> list[list[int]]:
         """
@@ -1282,26 +1225,83 @@ class _QKetNoisyEngine_QuditDepolarizingNoise(_QKetEngine):
         """
         Vector of noise results obtained before every step in the circuit
         """
-class const_proxy_to_engine_dits:
-    def __getitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> int:
+class _QDensityNoisyEngine_QubitBitFlipNoise(_QDensityEngine):
+    def __copy__(self) -> _QDensityNoisyEngine_QubitBitFlipNoise:
         ...
-class dirac_t:
-    __hash__: typing.ClassVar[None] = None
-    def __copy__(self) -> dirac_t:
+    def __deepcopy__(self, arg0: dict) -> _QDensityNoisyEngine_QubitBitFlipNoise:
         ...
-    def __deepcopy__(self, arg0: dict) -> dirac_t:
+    def __init__(self, arg0: QCircuit, arg1: QubitBitFlipNoise) -> None:
         ...
-    def __eq__(self, arg0: dirac_t) -> bool:
+    def get_noise_results(self) -> list[list[int]]:
+        """
+        Vector of noise results obtained before every step in the circuit
+        """
+class _QDensityNoisyEngine_QubitBitPhaseFlipNoise(_QDensityEngine):
+    def __copy__(self) -> _QDensityNoisyEngine_QubitBitPhaseFlipNoise:
         ...
-    def __ne__(self, arg0: dirac_t) -> bool:
+    def __deepcopy__(self, arg0: dict) -> _QDensityNoisyEngine_QubitBitPhaseFlipNoise:
         ...
-    def __repr__(self) -> str:
+    def __init__(self, arg0: QCircuit, arg1: QubitBitPhaseFlipNoise) -> None:
         ...
-class proxy_to_engine_dits:
-    def __getitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex) -> int:
+    def get_noise_results(self) -> list[list[int]]:
+        """
+        Vector of noise results obtained before every step in the circuit
+        """
+class _QDensityNoisyEngine_QubitDepolarizingNoise(_QDensityEngine):
+    def __copy__(self) -> _QDensityNoisyEngine_QubitDepolarizingNoise:
         ...
-    def __setitem__(self, arg0: typing.SupportsInt | typing.SupportsIndex, arg1: typing.SupportsInt | typing.SupportsIndex) -> None:
+    def __deepcopy__(self, arg0: dict) -> _QDensityNoisyEngine_QubitDepolarizingNoise:
         ...
+    def __init__(self, arg0: QCircuit, arg1: QubitDepolarizingNoise) -> None:
+        ...
+    def get_noise_results(self) -> list[list[int]]:
+        """
+        Vector of noise results obtained before every step in the circuit
+        """
+class _QDensityNoisyEngine_QubitPhaseFlipNoise(_QDensityEngine):
+    def __copy__(self) -> _QDensityNoisyEngine_QubitPhaseFlipNoise:
+        ...
+    def __deepcopy__(self, arg0: dict) -> _QDensityNoisyEngine_QubitPhaseFlipNoise:
+        ...
+    def __init__(self, arg0: QCircuit, arg1: QubitPhaseFlipNoise) -> None:
+        ...
+    def get_noise_results(self) -> list[list[int]]:
+        """
+        Vector of noise results obtained before every step in the circuit
+        """
+class _QDensityNoisyEngine_QubitAmplitudeDampingNoise(_QDensityEngine):
+    def __copy__(self) -> _QDensityNoisyEngine_QubitAmplitudeDampingNoise:
+        ...
+    def __deepcopy__(self, arg0: dict) -> _QDensityNoisyEngine_QubitAmplitudeDampingNoise:
+        ...
+    def __init__(self, arg0: QCircuit, arg1: QubitAmplitudeDampingNoise) -> None:
+        ...
+    def get_noise_results(self) -> list[list[int]]:
+        """
+        Vector of noise results obtained before every step in the circuit
+        """
+class _QDensityNoisyEngine_QubitPhaseDampingNoise(_QDensityEngine):
+    def __copy__(self) -> _QDensityNoisyEngine_QubitPhaseDampingNoise:
+        ...
+    def __deepcopy__(self, arg0: dict) -> _QDensityNoisyEngine_QubitPhaseDampingNoise:
+        ...
+    def __init__(self, arg0: QCircuit, arg1: QubitPhaseDampingNoise) -> None:
+        ...
+    def get_noise_results(self) -> list[list[int]]:
+        """
+        Vector of noise results obtained before every step in the circuit
+        """
+class _QDensityNoisyEngine_QuditDepolarizingNoise(_QDensityEngine):
+    def __copy__(self) -> _QDensityNoisyEngine_QuditDepolarizingNoise:
+        ...
+    def __deepcopy__(self, arg0: dict) -> _QDensityNoisyEngine_QuditDepolarizingNoise:
+        ...
+    def __init__(self, arg0: QCircuit, arg1: QuditDepolarizingNoise) -> None:
+        ...
+    def get_noise_results(self) -> list[list[int]]:
+        """
+        Vector of noise results obtained before every step in the circuit
+        """
 def QDensityDummyEngine(arg0: QCircuit) -> _QDensityDummyEngine:
     ...
 def QDensityNoisyEngine(qc: typing.Any, noise: typing.Any) -> typing.Any:
@@ -2260,9 +2260,9 @@ def zket2dits(psi: typing.Annotated[numpy.typing.ArrayLike, numpy.complex128, "[
     Returns None if psi is not a computational basis state.
     """
 ee: float = 2.718281828459045
-infty: float  # value = inf
+infty: float
 pi: float = 3.141592653589793
+QKetEngine = _QKetEngine
 QDensityEngine = _QDensityEngine
 QEngine = _QKetEngine
-QKetEngine = _QKetEngine
 QNoisyEngine = QKetNoisyEngine

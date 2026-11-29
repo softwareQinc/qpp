@@ -23,11 +23,6 @@ endif()
 # -----------------------------------------------------------------------------
 # Detect Python
 # -----------------------------------------------------------------------------
-# If a virtual environment is active, prefer its interpreter
-if(DEFINED ENV{VIRTUAL_ENV})
-  set(Python3_EXECUTABLE "$ENV{VIRTUAL_ENV}/bin/python")
-endif()
-
 message(STATUS "Detecting Python 3...")
 find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
 

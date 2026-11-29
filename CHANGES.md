@@ -2,6 +2,7 @@
 
 ## Upcoming release
 
+- Added **pyqpp** to [PyPI](https://pypi.org/)
 - Fixed lifetime management issues in **pyqpp** quantum engines, including
   noisy engines and their copies
 - Added **pyqpp** regression tests in [pyqpp/tests](pyqpp/tests). Run them from

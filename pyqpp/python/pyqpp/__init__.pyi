@@ -1,5 +1,4 @@
 """
-
 pyqpp: A Python wrapper for the Quantum++ library.
 """
 from __future__ import annotations
@@ -12,8 +11,8 @@ from pyqpp._pyqpp import QDensityNoisyEngine
 from pyqpp._pyqpp import QFT
 from pyqpp._pyqpp import QFT_inplace
 from pyqpp._pyqpp import QKetDummyEngine
-from pyqpp._pyqpp import QKetNoisyEngine as QNoisyEngine
 from pyqpp._pyqpp import QKetNoisyEngine
+from pyqpp._pyqpp import QKetNoisyEngine as QNoisyEngine
 from pyqpp._pyqpp import QubitAmplitudeDampingNoise
 from pyqpp._pyqpp import QubitBitFlipNoise
 from pyqpp._pyqpp import QubitBitPhaseFlipNoise
@@ -196,5 +195,5 @@ _ext_exports: list = ['BitCircuit', 'CondWhile', 'DynamicBitset', 'QCircuit', 'Q
 _metadata: list = ['__version__', 'QPP_VERSION_STR', 'QPP_VERSION_NUM']
 _submodules: list = ['codes', 'gates', 'qasm', 'random_devices', 'states']
 ee: float = 2.718281828459045
-infty: float  # value = inf
+infty: float
 pi: float = 3.141592653589793

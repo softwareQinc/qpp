@@ -15,7 +15,7 @@ pip install git+https://github.com/softwareQinc/qpp
 
 ## Overview
 
-**pyqpp** is a modern Python 3 interface to the **Quantum++** C++ library. It
+**pyqpp** is a modern Python 3 interface for the **Quantum++** C++ library. It
 provides Python users with complete access to the full **Quantum++** API,
 including quantum computing primitives, circuit construction and manipulation
 tools, high-performance circuit simulation engines, and the full suite of

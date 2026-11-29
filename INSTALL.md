@@ -344,12 +344,21 @@ under `C:\Program Files\MATLAB\R2021a\bin\win64`.
 
 ## Python 3 wrapper
 
-[**pyqpp**](pyqpp) is a Python 3 wrapper for **Quantum++**. **pyqpp** requires
-the same dependencies as **Quantum++**, and can be installed using `pip`
+[**pyqpp**](pyqpp) provides Python 3 bindings for **Quantum++**. It can be
+installed from [PiPY](https://pypi.org/) using `pip`
+
+```shell
+pip install pyqpp
+```
+
+To install the latest development version directly from GitHub, run
 
 ```shell
 pip install git+https://github.com/softwareQinc/qpp
 ```
+
+Building **pyqpp** from source requires the same C++ dependencies as
+**Quantum++**, as well as a Python build environment.
 
 For more details, please see [`pyqpp/README.md`](pyqpp/README.md).
 

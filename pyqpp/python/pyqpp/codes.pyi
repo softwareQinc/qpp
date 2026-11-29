@@ -13,10 +13,10 @@ class Type:
     
       SHOR_NINE_QUBIT
     """
-    FIVE_QUBIT: typing.ClassVar[Type]  # value = <Type.FIVE_QUBIT: 0>
-    SHOR_NINE_QUBIT: typing.ClassVar[Type]  # value = <Type.SHOR_NINE_QUBIT: 2>
-    STEANE_SEVEN_QUBIT: typing.ClassVar[Type]  # value = <Type.STEANE_SEVEN_QUBIT: 1>
-    __members__: typing.ClassVar[dict[str, Type]]  # value = {'FIVE_QUBIT': <Type.FIVE_QUBIT: 0>, 'STEANE_SEVEN_QUBIT': <Type.STEANE_SEVEN_QUBIT: 1>, 'SHOR_NINE_QUBIT': <Type.SHOR_NINE_QUBIT: 2>}
+    FIVE_QUBIT: typing.ClassVar[Type]
+    SHOR_NINE_QUBIT: typing.ClassVar[Type]
+    STEANE_SEVEN_QUBIT: typing.ClassVar[Type]
+    __members__: typing.ClassVar[dict[str, Type]]
     @typing.overload
     def __eq__(self, other: Type) -> bool:
         ...
@@ -55,6 +55,6 @@ def codeword(type: Type, i: typing.SupportsInt | typing.SupportsIndex) -> typing
     """
     Returns the i-th codeword of the specified quantum code type
     """
-FIVE_QUBIT: Type  # value = <Type.FIVE_QUBIT: 0>
-SHOR_NINE_QUBIT: Type  # value = <Type.SHOR_NINE_QUBIT: 2>
-STEANE_SEVEN_QUBIT: Type  # value = <Type.STEANE_SEVEN_QUBIT: 1>
+FIVE_QUBIT: Type
+SHOR_NINE_QUBIT: Type
+STEANE_SEVEN_QUBIT: Type

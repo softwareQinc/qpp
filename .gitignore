@@ -79,6 +79,7 @@ CMakeFiles/
 pyqpp.egg-info/
 __pycache__/
 /uv.lock
+dist/
 
 # Code coverage
 /build-coverage/
