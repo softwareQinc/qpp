@@ -24,7 +24,7 @@ endif()
 # Detect Python
 # -----------------------------------------------------------------------------
 message(STATUS "Detecting Python 3...")
-find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
+find_package(Python3 REQUIRED COMPONENTS Interpreter Development.Module)
 
 # -----------------------------------------------------------------------------
 # Detect pybind11
