@@ -77,8 +77,8 @@ if(TARGET libqpp_internal)
       $<$<AND:$<CXX_COMPILER_ID:GNU>,$<CONFIG:Debug>>:-O0>
       #
       # GCC or Clang warnings
-      $<$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:Clang>>:
-      -pedantic
+      $<$<AND:$<CXX_COMPILER_ID:GNU,Clang>,$<CXX_COMPILER_FRONTEND_VARIANT:GNU>>:
+      -Wpedantic
       -Wall
       -Wextra
       -Weffc++
