@@ -4064,7 +4064,8 @@ class QCircuit : public IDisplay, public IJSON {
             for (idx i = 0;
                  i < std::min(static_cast<idx>(nq_ - pos_qudit), other.nq_);
                  ++i) {
-                if (was_measured_d(pos_qudit + i)) {
+                if (was_measured_d(
+                        static_cast<idx>(pos_qudit + static_cast<bigint>(i)))) {
                     throw exception::QuditAlreadyMeasured(
                         "qpp::QCircuit::compose_circuit()",
                         "Current qpp::QCircuit instance");
@@ -4077,13 +4078,14 @@ class QCircuit : public IDisplay, public IJSON {
         // the to-be-composed circuit
         if (pos_qudit < 0) {
             // add qudits before beginning
-            idx extra_qudits = std::abs(pos_qudit);
+            idx extra_qudits = static_cast<idx>(std::abs(pos_qudit));
             add_qudit(extra_qudits, 0);
             pos_qudit = 0;
         }
         if (pos_qudit >= 0) {
             // add qudits after beginning
-            idx tmp = pos_qudit + other.nq_;
+            idx tmp =
+                static_cast<idx>(pos_qudit + static_cast<bigint>(other.nq_));
             if (tmp > nq_) {
                 idx extra_qudits = tmp - nq_;
                 add_qudit(extra_qudits);
@@ -4104,14 +4106,14 @@ class QCircuit : public IDisplay, public IJSON {
             // update the ctrl indexes
             if (is_CTRL(gate_step) && pos_qudit > 0) {
                 for (idx& pos : gate_step.ctrl_.value()) {
-                    pos += pos_qudit;
+                    pos += static_cast<idx>(pos_qudit);
                 }
             }
 
             // update the target indexes
             if (pos_qudit > 0) {
                 for (idx& pos : gate_step.target_) {
-                    pos += pos_qudit;
+                    pos += static_cast<idx>(pos_qudit);
                 }
             }
         };
@@ -4120,7 +4122,7 @@ class QCircuit : public IDisplay, public IJSON {
                 measurement_step.c_reg_ += pos_dit.value();
                 if (pos_qudit > 0) {
                     for (idx& pos : measurement_step.target_) {
-                        pos += pos_qudit;
+                        pos += static_cast<idx>(pos_qudit);
                     }
                 }
             };
@@ -4152,7 +4154,8 @@ class QCircuit : public IDisplay, public IJSON {
             measured_d_.push_back(measured_d_.back());
             std::copy_if(other.measured_d_.front().begin(),
                          other.measured_d_.front().end(),
-                         std::next(measured_d_.back().begin(), pos_qudit),
+                         std::next(measured_d_.back().begin(),
+                                   static_cast<std::ptrdiff_t>(pos_qudit)),
                          [](bool val) { return val; });
         }
         for (auto& m_d_if_ : other.measured_d_if_stack_) {
@@ -4164,10 +4167,12 @@ class QCircuit : public IDisplay, public IJSON {
                 std::next(measured_d_if_stack_.back().begin(), pos_qudit));
         }
         std::copy_if(other.measured_nd_.begin(), other.measured_nd_.end(),
-                     std::next(measured_nd_.begin(), pos_qudit),
+                     std::next(measured_nd_.begin(),
+                               static_cast<std::ptrdiff_t>(pos_qudit)),
                      [](bool val) { return val; });
         std::copy_if(other.clean_qudits_.begin(), other.clean_qudits_.end(),
-                     std::next(clean_qudits_.begin(), pos_qudit),
+                     std::next(clean_qudits_.begin(),
+                               static_cast<std::ptrdiff_t>(pos_qudit)),
                      [](bool val) { return !val; });
         // update outer_while_pos_
         if (!outer_while_pos_.has_value()) {
@@ -4716,7 +4721,9 @@ class QCircuit : public IDisplay, public IJSON {
         }
         if (pos_qudit >= 0 && static_cast<idx>(pos_qudit) < nq_) {
             for (idx i = 0;
-                 i < std::min(static_cast<idx>(nq_ - pos_qudit), qc_target.nq_);
+                 i < std::min(
+                         static_cast<idx>(static_cast<bigint>(nq_) - pos_qudit),
+                         qc_target.nq_);
                  ++i) {
                 if (was_measured_d(pos_qudit + i)) {
                     throw exception::QuditAlreadyMeasured(
@@ -4748,8 +4755,10 @@ class QCircuit : public IDisplay, public IJSON {
                                         "ctrl");
         }
         // check that ctrl and target do not overlap
-        idx target_begin = pos_qudit;                    // including it
-        idx target_end = pos_qudit + qc_target.get_nq(); // excluding it
+        idx target_begin = static_cast<idx>(pos_qudit); // including it
+        idx target_end = static_cast<idx>(
+            pos_qudit +
+            static_cast<bigint>(qc_target.get_nq())); // excluding it
         for (idx elem : ctrl) {
             if (elem >= target_begin && elem < target_end) {
                 throw exception::OutOfRange(
@@ -6087,8 +6096,10 @@ inline QCircuit compose_circuit(QCircuit qc1, const QCircuit& qc2,
         }
     }
     if (pos_qudit >= 0 && static_cast<idx>(pos_qudit) < qc1.get_nq()) {
-        for (idx i = 0; i < std::min(static_cast<idx>(qc1.get_nq() - pos_qudit),
-                                     qc2.get_nq());
+        for (idx i = 0;
+             i < std::min(static_cast<idx>(static_cast<bigint>(qc1.get_nq()) -
+                                           pos_qudit),
+                          qc2.get_nq());
              ++i) {
             if (qc1.was_measured_d(pos_qudit + i)) {
                 throw exception::QuditAlreadyMeasured("qpp::compose_circuit()",
@@ -6383,8 +6394,9 @@ compose_CTRL_circuit(QCircuit qc_ctrl, const std::vector<idx>& ctrl,
         throw exception::Duplicates("qpp::compose_CTRL_circuit()", "ctrl");
     }
     // check that ctrl and target do not overlap
-    idx target_begin = pos_qudit;                    // including it
-    idx target_end = pos_qudit + qc_target.get_nq(); // excluding it
+    idx target_begin = static_cast<idx>(pos_qudit); // including it
+    idx target_end = static_cast<idx>(
+        pos_qudit + static_cast<bigint>(qc_target.get_nq())); // excluding it
     for (idx elem : ctrl) {
         if (elem >= target_begin && elem < target_end) {
             throw exception::OutOfRange("qpp::compose_CTRL_circuit()",
