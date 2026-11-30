@@ -13,7 +13,7 @@ target_compile_options(
   ${QPP_TARGET}
   INTERFACE
     # MSVC: Disable spurious Eigen warning and enable /bigobj
-    $<$<CXX_COMPILER_ID:MSVC>:-D_SILENCE_CXX17_ADAPTOR_TYPEDEFS_DEPRECATION_WARNING;/bigobj>
+    $<$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>:-D_SILENCE_CXX17_ADAPTOR_TYPEDEFS_DEPRECATION_WARNING;/bigobj>
     #
     # MinGW or Cygwin: Handle issues with large object files
     $<$<AND:$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:Clang>>,$<PLATFORM_ID:Windows>>:-Wa,-mbig-obj>
@@ -85,7 +85,7 @@ if(TARGET libqpp_internal)
       >
       #
       # MSVC warnings
-      $<$<CXX_COMPILER_ID:MSVC>:
+      $<$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>:
       /W3
       >
       #

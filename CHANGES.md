@@ -13,6 +13,7 @@
   are now always enabled
 - All high-performance functions now delegate to dedicated, fully unit-tested
   kernels
+- Bumped the minimum required CMake version to **3.30**
 - Quantum++ is now also mirrored on
   [codeberg](https://codeberg.org/softwareq/qpp)
 

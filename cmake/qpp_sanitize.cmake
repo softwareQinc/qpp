@@ -15,7 +15,8 @@ if(QPP_ENABLE_SANITIZE)
     QPP_ENABLE_SANITIZE_FLAGS
     $<$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>:-fsanitize=undefined>
   )
-  list(APPEND QPP_ENABLE_SANITIZE_FLAGS $<$<CXX_COMPILER_ID:MSVC>:/fsanitize=address>)
+  list(APPEND QPP_ENABLE_SANITIZE_FLAGS
+       $<$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>:/fsanitize=address>)
   target_compile_options(${QPP_TARGET} INTERFACE ${QPP_ENABLE_SANITIZE_FLAGS})
   target_link_options(
     ${QPP_TARGET}

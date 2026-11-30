@@ -1,6 +1,6 @@
 # pyqpp - Python 3 bindings for Quantum++
 
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.30)
 project(pyqpp LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
