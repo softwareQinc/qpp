@@ -34,9 +34,12 @@
 inline void init_pyqpp_specific(py::module_& m) {
     using namespace qpp;
 
+    using PRNG =
+        std::decay_t<decltype(qpp::RandomDevices::get_instance().get_prng())>;
+
     m.def(
         "set_prng_seed",
-        [](std::size_t seed) {
+        [](PRNG::result_type seed) {
             qpp::RandomDevices::get_instance().get_prng().seed(seed);
         },
         "Sets the prng seed to a specific value", py::arg("seed"));
