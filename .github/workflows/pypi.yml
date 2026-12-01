@@ -20,12 +20,14 @@ jobs:
       fail-fast: false
       matrix:
         os:
-          - ubuntu-latest
-          - ubuntu-24.04-arm
-          - macos-15-intel
-          - macos-15
+          # - ubuntu-latest
+          # - ubuntu-24.04-arm
+          # - macos-15-intel
+          # - macos-15
           - windows-latest
           - windows-11-arm
+    env:
+      CIBW_BUILD: "cp311-win_*"
 
     steps:
       - uses: actions/checkout@v4
