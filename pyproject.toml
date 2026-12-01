@@ -29,7 +29,6 @@ requires = [
 build-backend = "scikit_build_core.build"
 
 [tool.cibuildwheel]
-build-verbosity = 1
 archs = ["native"]
 build = "cp3*-*"
 skip = "*-musllinux_* cp*t-* cp3??t-*"
@@ -54,8 +53,6 @@ select = "*-win_arm64"
 repair-wheel-command = '''delvewheel repair --add-path "C:/Windows/System32;C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/Llvm/ARM64/bin" -w {dest_dir} -v {wheel}'''
 
 [tool.scikit-build]
-build.verbose = true
-logging.level = "DEBUG"
 cmake.define = { __INTERNAL_PYQPP_SCIKIT_BUILD__ = true }
 install.components = ["python"]
 wheel.packages = ["pyqpp/python/pyqpp"]
