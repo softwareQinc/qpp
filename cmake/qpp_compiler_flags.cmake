@@ -12,17 +12,18 @@ endif()
 target_compile_options(
   ${QPP_TARGET}
   INTERFACE
-    # MSVC: Disable spurious Eigen warning and enable /bigobj
+    # MSVC and clang-cl: Disable spurious Eigen warning and enable /bigobj
     $<$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>:-D_SILENCE_CXX17_ADAPTOR_TYPEDEFS_DEPRECATION_WARNING;/bigobj>
     #
     # MinGW or Cygwin: Handle issues with large object files
-    $<$<AND:$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:Clang>>,$<PLATFORM_ID:Windows>>:-Wa,-mbig-obj>
+    $<$<AND:$<CXX_COMPILER_ID:GNU>,$<PLATFORM_ID:Windows,CYGWIN>>:-Wa,-mbig-obj>
     #
     # Cygwin: Use std=gnu++ standard for compatibility (Cygwin uses GNU tools)
     $<$<AND:$<CXX_COMPILER_ID:GNU>,$<PLATFORM_ID:CYGWIN>>:-std=gnu++17>
     #
-    # Clang: Force the use of libc++
-    $<$<CXX_COMPILER_ID:Clang>:-stdlib=libc++>)
+    # Clang with GNU-style frontend: Force the use of libc++
+    $<$<AND:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_FRONTEND_VARIANT:GNU>>:-stdlib=libc++>
+)
 
 # Linker options
 target_link_libraries(
@@ -46,15 +47,21 @@ target_compile_definitions(
   INTERFACE $<$<BOOL:${QPP_ENABLE_THREAD_LOCAL}>:QPP_ENABLE_THREAD_LOCAL>)
 
 # Default build type
-if(NOT CMAKE_BUILD_TYPE)
-  set(CMAKE_BUILD_TYPE
-      "Release"
-      CACHE
-        STRING
-        "Choose the type of build: None Debug Release MinSizeRel RelWithDebInfo."
-        FORCE)
+if(CMAKE_CONFIGURATION_TYPES)
+  # Multi-configuration generators
+  message(STATUS "Build configurations: ${CMAKE_CONFIGURATION_TYPES}")
+else()
+  # Single-configuration generators
+  if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE
+        "Release"
+        CACHE
+          STRING
+          "Choose the type of build: None Debug Release MinSizeRel RelWithDebInfo."
+          FORCE)
+  endif()
+  message(STATUS "Build type: ${CMAKE_BUILD_TYPE}")
 endif()
-message(STATUS "Build type: ${CMAKE_BUILD_TYPE}${CMAKE_CONFIGURATION_TYPES}")
 
 # Internal compiler flags/options. This block should remain the final section of
 # the file.
@@ -67,9 +74,9 @@ if(TARGET libqpp_internal)
     INTERFACE # Debug configuration
               $<$<CONFIG:Debug>:DEBUG>
               $<$<AND:$<CXX_COMPILER_ID:GNU>,$<CONFIG:Debug>>:_GLIBCXX_DEBUG>
+              #
               # Non-Debug configurations
               $<$<NOT:$<CONFIG:Debug>>:EIGEN_NO_DEBUG>)
-
   target_compile_options(
     libqpp_internal
     INTERFACE
@@ -85,14 +92,5 @@ if(TARGET libqpp_internal)
       >
       #
       # MSVC warnings
-      $<$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>:
-      /W3
-      >
-      #
-      # Use the "no-weak" debugging flag only when debugging under OS X, as gdb
-      # cannot step in template functions when debugging code produced by g++,
-      # see
-      # https://stackoverflow.com/questions/23330641/gnu-gdb-can-not-step-into-template-functions-os-x-mavericks
-      # $<$<AND:$<CXX_COMPILER_ID:GNU>,$<CONFIG:Debug>,$<PLATFORM_ID:Darwin>>:-fno-weak>
-  )
+      $<$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>:/W3>)
 endif()
