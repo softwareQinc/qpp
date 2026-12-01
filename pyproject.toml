@@ -15,9 +15,7 @@ homepage = "https://github.com/softwareQinc/qpp"
 repository = "https://github.com/softwareQinc/qpp.git"
 
 [dependency-groups]
-dev = [
-  "pybind11-stubgen",
-]
+dev = ["pybind11-stubgen"]
 
 [build-system]
 requires = [
@@ -38,40 +36,15 @@ test-requires = ["pytest"]
 [tool.cibuildwheel.windows]
 environment = { CMAKE_GENERATOR_TOOLSET = "ClangCL" }
 test-requires = ["pytest", "pefile"]
-test-command = 'python -c "import pyqpp; print(pyqpp.__file__)" && python {project}/pyqpp/tools/check_openmp_wheel.py'
+test-command = "python {project}/pyqpp/tools/check_openmp_wheel.py"
 
 [tool.cibuildwheel.windows.config-settings]
 "cmake.define.QPP_ENABLE_OPENMP" = "ON"
 "cmake.define.QPP_REQUIRE_OPENMP" = "ON"
-
-[[tool.cibuildwheel.overrides]]
-select = "*-win_amd64"
-repair-wheel-command = '''delvewheel repair --add-path "C:/Windows/System32;C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/Llvm/x64/bin" -w {dest_dir} -v {wheel}'''
-
-[[tool.cibuildwheel.overrides]]
-select = "*-win_arm64"
-repair-wheel-command = '''delvewheel repair --add-path "C:/Windows/System32;C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/Llvm/ARM64/bin" -w {dest_dir} -v {wheel}'''
+"cmake.define.OpenMP_CXX_FLAGS" = "-Xclang -fopenmp"
 
 [tool.scikit-build]
 cmake.define = { __INTERNAL_PYQPP_SCIKIT_BUILD__ = true }
 install.components = ["python"]
 wheel.packages = ["pyqpp/python/pyqpp"]
 wheel.expand-macos-universal-tags = true
-
-[[tool.scikit-build.overrides]]
-if.platform-system = "^win32"
-if.platform-machine = "^AMD64$"
-if.env.CIBUILDWHEEL = "1"
-inherit.cmake.define = "append"
-cmake.define.OpenMP_CXX_FLAGS = "-Xclang -fopenmp"
-cmake.define.OpenMP_CXX_LIB_NAMES = "libomp"
-cmake.define.OpenMP_libomp_LIBRARY = "C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/Llvm/x64/lib/libomp.lib"
-
-[[tool.scikit-build.overrides]]
-if.platform-system = "^win32"
-if.platform-machine = "^ARM64$"
-if.env.CIBUILDWHEEL = "1"
-inherit.cmake.define = "append"
-cmake.define.OpenMP_CXX_FLAGS = "-Xclang -fopenmp"
-cmake.define.OpenMP_CXX_LIB_NAMES = "libomp"
-cmake.define.OpenMP_libomp_LIBRARY = "C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/Llvm/ARM64/lib/libomp.lib"
