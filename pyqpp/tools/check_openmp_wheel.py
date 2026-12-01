@@ -1,24 +1,27 @@
-import glob
-import os
-import sysconfig
+"""Verify that the Windows pyqpp wheel bundles LLVM OpenMP."""
+
+from pathlib import Path
 
 import pefile
+import pyqpp._pyqpp as extension
 
-plat = sysconfig.get_paths()["platlib"]
-print("platlib:", plat)
+pyd = Path(extension.__file__).resolve()
 
-for pyd in glob.glob(os.path.join(plat, "**", "*.pyd"), recursive=True):
-    pe = pefile.PE(pyd)
-    deps = sorted(e.dll.decode() for e in pe.DIRECTORY_ENTRY_IMPORT)
-    print(pyd, "imports:", deps)
+with pefile.PE(str(pyd)) as pe:
+    imports = [entry.dll.decode().lower() for entry in pe.DIRECTORY_ENTRY_IMPORT]
 
-libs = glob.glob(os.path.join(plat, "pyqpp.libs", "*"))
-print("pyqpp.libs:", libs)
+print(f"Extension: {pyd}")
+print(f"DLL imports: {imports}")
 
-assert any(
-    "libomp" in os.path.basename(p).lower() for p in libs
-), "libomp.dll not bundled"
+openmp_dlls = [
+    dll for dll in imports if dll.startswith("libomp") and dll.endswith(".dll")
+]
 
-import pyqpp
+assert openmp_dlls, "_pyqpp is not linked against LLVM OpenMP"
 
-print(pyqpp.__file__)
+libs_dir = pyd.parent.parent / "pyqpp.libs"
+
+for dll in openmp_dlls:
+    assert (libs_dir / dll).is_file(), f"{dll} not bundled"
+
+print("OpenMP verification passed")
