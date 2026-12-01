@@ -38,8 +38,8 @@ test-requires = ["pytest"]
 
 [tool.cibuildwheel.windows]
 environment = { CMAKE_GENERATOR_TOOLSET = "ClangCL" }
-# Also verifies that libomp was bundled into the wheel
-test-command = '''python -c "import glob,os,sysconfig; d=os.path.join(sysconfig.get_paths()['platlib'],'pyqpp.libs'); m=glob.glob(os.path.join(d,'libomp*.dll')); assert m, 'libomp.dll not bundled'; import pyqpp; print(m, pyqpp.__file__)"'''
+test-requires = ["pytest", "pefile"]
+test-command = "python {project}/tools/check_openmp_wheel.py"
 
 [[tool.cibuildwheel.overrides]]
 select = "*-win_amd64"
@@ -50,6 +50,7 @@ select = "*-win_arm64"
 repair-wheel-command = '''delvewheel repair --add-path "C:/Windows/System32;C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/Llvm/ARM64/bin" -w {dest_dir} -v {wheel}'''
 
 [tool.scikit-build]
+build.verbose = true  # temporary: shows the real compile and link command lines
 logging.level = "DEBUG"
 cmake.define = { __INTERNAL_PYQPP_SCIKIT_BUILD__ = true }
 install.components = ["python"]
