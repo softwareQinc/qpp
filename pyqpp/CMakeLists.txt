@@ -46,6 +46,12 @@ if(NOT pybind11_FOUND)
   message(STATUS "Installed pybind11: ${PYBIND11_INCLUDE_DIRS}")
 endif()
 
+# Disable pybind11's automatic LTO for clang-cl
+if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang"
+   AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+  set(CMAKE_INTERPROCEDURAL_OPTIMIZATION OFF)
+endif()
+
 # -----------------------------------------------------------------------------
 # Build the extension module
 # -----------------------------------------------------------------------------
