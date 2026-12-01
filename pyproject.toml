@@ -39,7 +39,7 @@ test-requires = ["pytest"]
 [tool.cibuildwheel.windows]
 environment = { CMAKE_GENERATOR_TOOLSET = "ClangCL" }
 test-requires = ["pytest", "pefile"]
-test-command = "python {project}/tools/check_openmp_wheel.py"
+test-command = 'python -c "import pyqpp; print(pyqpp.__file__)" && python {project}/pyqpp/tools/check_openmp_wheel.py'
 
 [[tool.cibuildwheel.overrides]]
 select = "*-win_amd64"
@@ -50,7 +50,7 @@ select = "*-win_arm64"
 repair-wheel-command = '''delvewheel repair --add-path "C:/Windows/System32;C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/Llvm/ARM64/bin" -w {dest_dir} -v {wheel}'''
 
 [tool.scikit-build]
-build.verbose = true  # temporary: shows the real compile and link command lines
+build.verbose = true
 logging.level = "DEBUG"
 cmake.define = { __INTERNAL_PYQPP_SCIKIT_BUILD__ = true }
 install.components = ["python"]
@@ -61,6 +61,7 @@ wheel.expand-macos-universal-tags = true
 if.platform-system = "^win32"
 if.platform-machine = "^AMD64$"
 if.env.CIBUILDWHEEL = "1"
+inherit.cmake.define = "append"
 cmake.define.OpenMP_CXX_FLAGS = "-openmp"
 cmake.define.OpenMP_CXX_LIB_NAMES = "libomp"
 cmake.define.OpenMP_libomp_LIBRARY = "C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/Llvm/x64/lib/libomp.lib"
@@ -69,6 +70,7 @@ cmake.define.OpenMP_libomp_LIBRARY = "C:/Program Files/Microsoft Visual Studio/1
 if.platform-system = "^win32"
 if.platform-machine = "^ARM64$"
 if.env.CIBUILDWHEEL = "1"
+inherit.cmake.define = "append"
 cmake.define.OpenMP_CXX_FLAGS = "-openmp"
 cmake.define.OpenMP_CXX_LIB_NAMES = "libomp"
 cmake.define.OpenMP_libomp_LIBRARY = "C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/Llvm/ARM64/lib/libomp.lib"
