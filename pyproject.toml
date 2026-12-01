@@ -31,6 +31,7 @@ archs = ["native"]
 build = "cp3*-*"
 skip = "*-musllinux_* cp*t-* cp3??t-*"
 test-requires = ["pytest"]
+# Require OpenMP support in all built wheels
 test-command = 'python -c "import pyqpp; assert pyqpp.openmp_enabled, \"OpenMP support is disabled\""'
 
 [tool.cibuildwheel.windows]
