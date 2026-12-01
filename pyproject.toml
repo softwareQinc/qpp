@@ -39,7 +39,7 @@ test-requires = ["pytest"]
 [tool.cibuildwheel.windows]
 environment = { CMAKE_GENERATOR_TOOLSET = "ClangCL" }
 test-requires = ["pytest", "pefile"]
-test-command = 'python -c "import pyqpp; print(pyqpp.__file__)" && python {project}/tools/check_openmp_wheel.py'
+test-command = 'python -c "import pyqpp; print(pyqpp.__file__)" && python {project}/pyqpp/tools/check_openmp_wheel.py'
 
 [tool.cibuildwheel.windows.config-settings]
 "cmake.define.QPP_ENABLE_OPENMP" = "ON"
