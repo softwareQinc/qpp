@@ -38,9 +38,6 @@ environment = { CMAKE_GENERATOR_TOOLSET = "ClangCL" }
 test-requires = ["pytest", "pefile"]
 test-command = "python {project}/pyqpp/tools/check_openmp_wheel.py"
 
-[tool.cibuildwheel.windows.config-settings]
-"cmake.define.QPP_ENABLE_OPENMP" = "ON"
-
 [tool.scikit-build]
 cmake.define = { __INTERNAL_PYQPP_SCIKIT_BUILD__ = true }
 install.components = ["python"]
