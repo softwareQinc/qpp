@@ -39,6 +39,14 @@ jobs:
       - name: Install cibuildwheel
         run: python -m pip install cibuildwheel==4.3.5
 
+      - name: Find libomp (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Get-ChildItem "C:\Program Files\LLVM","C:\Program Files\Microsoft Visual Studio" `
+            -Recurse -Include libomp.lib,libomp.dll -ErrorAction SilentlyContinue |
+            Select-Object -ExpandProperty FullName
+
       - name: Build wheels
         run: python -m cibuildwheel --output-dir wheelhouse
 
