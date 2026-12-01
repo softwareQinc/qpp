@@ -1,33 +1,47 @@
-# pyqpp - Python 3 bindings for Quantum++
-
----
-
-## Installation instructions
-
-**pyqpp** shares the same dependencies as **Quantum++** and can be installed
-via `pip`
-
-```shell
-pip install git+https://github.com/softwareQinc/qpp
-```
+# pyqpp - Python bindings for Quantum++
 
 ---
 
 ## Overview
 
-**pyqpp** is a modern Python 3 interface for the **Quantum++** C++ library. It
-provides Python users with complete access to the full **Quantum++** API,
-including quantum computing primitives, circuit construction and manipulation
-tools, high-performance circuit simulation engines, and the full suite of
-utility functions. The interface is implemented using
-[pybind11](https://github.com/pybind/pybind11), offering a clean, intuitive,
-and high-performance Pythonic experience while preserving the power and
-efficiency of the underlying C++ implementation.
+**pyqpp** provides modern Python 3 bindings for the **Quantum++** C++ library,
+offering access to its comprehensive API, including quantum computing
+primitives, circuit construction and manipulation tools, high-performance
+circuit simulation engines, and a wide range of utility functions.
+
+The bindings are implemented using
+[pybind11](https://github.com/pybind/pybind11), providing a clean, intuitive,
+and Pythonic interface while preserving the performance and efficiency of the
+underlying C++ implementation.
 
 The bindings are easy to extend; see the
 <a href="#custom-bindings">Custom bindings</a> section for guidance.
 
-Illustrative examples are provided in [`examples`](examples).
+Illustrative examples are provided in
+[`examples`](https://github.com/softwareQinc/qpp/tree/main/pyqpp/examples).
+
+---
+
+## Installation instructions
+
+**pyqpp** is available on [PyPI](https://pypi.org/project/pyqpp).
+Prebuilt wheels with OpenMP support are provided for Linux, macOS, and Windows
+on both x86-64 and ARM64 architectures.
+
+Install the latest stable release using `pip`
+
+```shell
+pip install pyqpp
+```
+
+Alternatively, install the development version directly from GitHub
+
+```shell
+pip install git+https://github.com/softwareQinc/qpp
+```
+
+Installing from source requires the same build dependencies as
+**Quantum++**, along with the Python-specific build dependencies.
 
 ---
 
@@ -60,7 +74,8 @@ which is wrapped as
 PYBIND11_MODULE(pyqpp, m) {
     ...
 
-    m.def("randU", &qpp::randU, "Generates a random unitary matrix",
+    m.def("randU", &qpp::randU,
+          "Generates a random unitary matrix (Haar measure).",
           py::arg("D") = 2);
 
     ...

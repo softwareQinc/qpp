@@ -85,13 +85,23 @@ under your specific operating system.
 
 ---
 
-## Python 3 wrapper
+## Python bindings
 
-[**pyqpp**](pyqpp) is a Python 3 wrapper for **Quantum++**. **pyqpp** requires
-the same dependencies as **Quantum++**, and can be installed using `pip`
+[**pyqpp**](pyqpp) provides Python 3 bindings for **Quantum++** and is
+available on [PyPI](https://pypi.org/project/pyqpp). Prebuilt wheels are
+provided for Linux, macOS, and Windows on both x86-64 and ARM64 architectures.
+
+Install the latest stable release using `pip`
+
+```shell
+pip install pyqpp
+```
+
+Alternatively, install the development version directly from GitHub
 
 ```shell
 pip install git+https://github.com/softwareQinc/qpp
 ```
 
-For more details, please see the [**pyqpp** documentation](pyqpp/README.md).
+For installation instructions, usage examples, and further details, please
+see the [**pyqpp** documentation](pyqpp/README.md).
