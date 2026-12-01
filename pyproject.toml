@@ -40,8 +40,6 @@ test-command = "python {project}/pyqpp/tools/check_openmp_wheel.py"
 
 [tool.cibuildwheel.windows.config-settings]
 "cmake.define.QPP_ENABLE_OPENMP" = "ON"
-"cmake.define.QPP_REQUIRE_OPENMP" = "ON"
-"cmake.define.OpenMP_CXX_FLAGS" = "-Xclang -fopenmp"
 
 [tool.scikit-build]
 cmake.define = { __INTERNAL_PYQPP_SCIKIT_BUILD__ = true }
