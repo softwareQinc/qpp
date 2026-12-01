@@ -59,6 +59,13 @@ PYBIND11_MODULE(_pyqpp, m) {
     m.doc() =
         "Python 3 bindings for Quantum++ (https://github.com/softwareQinc/qpp)";
 
+    // OpenMP support
+#if defined(QPP_ENABLE_OPENMP) && defined(_OPENMP)
+    m.attr("openmp_enabled") = true;
+#else
+    m.attr("openmp_enabled") = false;
+#endif
+
     init_types(m);
 
     init_constants(m);

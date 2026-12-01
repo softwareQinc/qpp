@@ -30,13 +30,11 @@ build-backend = "scikit_build_core.build"
 archs = ["native"]
 build = "cp3*-*"
 skip = "*-musllinux_* cp*t-* cp3??t-*"
-test-command = 'python -c "import pyqpp; print(pyqpp.__file__)"'
 test-requires = ["pytest"]
+test-command = 'python -c "import pyqpp; assert pyqpp.openmp_enabled, \"OpenMP support is disabled\""'
 
 [tool.cibuildwheel.windows]
 environment = { CMAKE_GENERATOR_TOOLSET = "ClangCL" }
-test-requires = ["pytest", "pefile"]
-test-command = "python {project}/pyqpp/tools/check_openmp_wheel.py"
 
 [tool.scikit-build]
 cmake.define = { __INTERNAL_PYQPP_SCIKIT_BUILD__ = true }
