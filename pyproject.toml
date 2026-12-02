@@ -35,7 +35,7 @@ test-requires = ["pytest"]
 test-command = 'python -c "import pyqpp; assert pyqpp.openmp_enabled, \"OpenMP support is disabled\""'
 
 [tool.cibuildwheel.macos]
-environment = { MACOSX_DEPLOYMENT_TARGET = "14.0" }
+environment = { MACOSX_DEPLOYMENT_TARGET = "15.0" }
 
 [tool.cibuildwheel.windows]
 environment = { CMAKE_GENERATOR_TOOLSET = "ClangCL" }
