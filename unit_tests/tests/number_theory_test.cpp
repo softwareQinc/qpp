@@ -1,4 +1,5 @@
 #include <limits>
+#include <numeric>
 #include <tuple>
 #include <vector>
 
@@ -11,6 +12,25 @@
 using namespace qpp;
 
 // Unit testing "qpp/number_theory.hpp"
+
+namespace {
+
+// Reference modular multiplication for small positive moduli
+bigint modmul_reference(bigint a, bigint b, bigint m) {
+    auto x = static_cast<long long>(a % m);
+    auto y = static_cast<long long>(b % m);
+
+    if (x < 0) {
+        x += m;
+    }
+
+    if (y < 0) {
+        y += m;
+    }
+
+    return static_cast<bigint>((x * y) % m);
+}
+} // namespace
 
 TEST(qpp_compperm, AllTests) {
     std::vector<idx> sigma1{0};
@@ -141,7 +161,8 @@ TEST(qpp_gcd, NonNegativeNumbers) {
     bigint maxbigint = std::numeric_limits<bigint>::max();
     EXPECT_EQ(maxbigint, gcd(maxbigint, maxbigint));
     EXPECT_EQ(1, gcd(maxbigint, maxbigint - 1));
-    EXPECT_EQ(3, gcd(maxbigint - 1, maxbigint - 10));
+    EXPECT_EQ(std::gcd<bigint>(maxbigint - 1, 9),
+              gcd(maxbigint - 1, maxbigint - 10));
 }
 
 TEST(qpp_gcd, MixedNumbers) {
@@ -235,8 +256,11 @@ TEST(qpp_lcm, NonNegativeNumbers) {
     EXPECT_EQ(0, lcm(10, 0));
     EXPECT_EQ(0, lcm(0, 10));
     EXPECT_EQ(1, lcm(1, 1));
-    EXPECT_EQ(33720, lcm(120, 1124));
     EXPECT_EQ(2227, lcm(17, 131));
+
+    if constexpr (std::numeric_limits<bigint>::digits >= 16) {
+        EXPECT_EQ(33720, lcm(120, 1124));
+    }
 }
 
 TEST(qpp_lcm, MixedNumbers) {
@@ -244,14 +268,21 @@ TEST(qpp_lcm, MixedNumbers) {
     EXPECT_EQ(0, lcm(0, -10));
     EXPECT_EQ(1, lcm(1, -1));
     EXPECT_EQ(1, lcm(-1, 1));
-    EXPECT_EQ(33720, lcm(120, -1124));
     EXPECT_EQ(2227, lcm(-17, 131));
+
+    if constexpr (std::numeric_limits<bigint>::digits >= 16) {
+        EXPECT_EQ(33720, lcm(120, -1124));
+    }
 }
 
 TEST(qpp_lcm, NegativeNumbers) {
     EXPECT_EQ(1, lcm(-1, -1));
-    EXPECT_EQ(33720, lcm(-120, -1124));
     EXPECT_EQ(2227, lcm(-17, -131));
+
+    if constexpr (std::numeric_limits<bigint>::digits >= 16) {
+        EXPECT_EQ(33720, lcm(-120, -1124));
+    }
+
     if constexpr (std::numeric_limits<bigint>::digits >= 27) {
         EXPECT_EQ(111467900, lcm(static_cast<bigint>(-170180), -13100));
     }
@@ -264,8 +295,10 @@ TEST(qpp_lcm, ListMixedNumbers) {
     std::vector<bigint> v2{1, 2, 3, 4, 5};
     EXPECT_EQ(60, lcm(v2));
 
-    std::vector<bigint> v3{12500, -1268, 2504, -4};
-    EXPECT_EQ(2480525000, lcm(v3));
+    if constexpr (std::numeric_limits<bigint>::digits >= 32) {
+        std::vector<bigint> v3{12500, -1268, 2504, -4};
+        EXPECT_EQ(2480525000, lcm(v3));
+    }
 }
 
 TEST(qpp_modinv, AllTests) {
@@ -279,59 +312,81 @@ TEST(qpp_modmul, NonNegativeNumbers) {
     EXPECT_EQ(0, modmul(0, 0, 2));
     EXPECT_EQ(0, modmul(1, 0, 2));
     EXPECT_EQ(0, modmul(0, 1, 2));
+
     if constexpr (std::numeric_limits<bigint>::digits >= 17) {
         EXPECT_EQ(2611, modmul(12127, static_cast<bigint>(71623), 12345));
     }
 
-    // test some really large numbers
-    // assumes that bigint is 64 bits
-    bigint maxbigint = std::numeric_limits<bigint>::max();
+    // test extreme values of the configured bigint type
+    constexpr bigint maxbigint = std::numeric_limits<bigint>::max();
 
-    EXPECT_EQ(42, modmul(maxbigint - 1, maxbigint, 123));
-    EXPECT_EQ(49, modmul(maxbigint, maxbigint, 123));
-    EXPECT_EQ(2262, modmul(maxbigint - 189, maxbigint - 2345, 7891));
+    EXPECT_EQ(modmul_reference(maxbigint - 1, maxbigint, 123),
+              modmul(maxbigint - 1, maxbigint, 123));
+
+    EXPECT_EQ(modmul_reference(maxbigint, maxbigint, 123),
+              modmul(maxbigint, maxbigint, 123));
+
+    EXPECT_EQ(modmul_reference(maxbigint - 189, maxbigint - 2345, 7891),
+              modmul(maxbigint - 189, maxbigint - 2345, 7891));
+
     EXPECT_EQ(0, modmul(maxbigint, maxbigint, maxbigint));
+
     EXPECT_EQ(14884, modmul(maxbigint - 1, maxbigint - 1, maxbigint - 123));
 }
 
 TEST(qpp_modmul, MixedNumbers) {
     EXPECT_EQ(0, modmul(-1, 0, 2));
     EXPECT_EQ(0, modmul(0, -1, 2));
+
     if constexpr (std::numeric_limits<bigint>::digits >= 17) {
         EXPECT_EQ(9734, modmul(12127, static_cast<bigint>(-71623), 12345));
         EXPECT_EQ(9734, modmul(-12127, static_cast<bigint>(71623), 12345));
     }
 
-    // test some really large numbers
-    // assumes that bigint is 64 bits
-    bigint minbigint = std::numeric_limits<bigint>::min();
-    bigint maxbigint = std::numeric_limits<bigint>::max();
+    // test extreme values of the configured bigint type
+    constexpr bigint minbigint = std::numeric_limits<bigint>::min();
+    constexpr bigint maxbigint = std::numeric_limits<bigint>::max();
 
-    EXPECT_EQ(1114, modmul(minbigint, maxbigint, 2314));
-    EXPECT_EQ(21, modmul(-maxbigint, maxbigint, 34));
+    EXPECT_EQ(modmul_reference(minbigint, maxbigint, 2314),
+              modmul(minbigint, maxbigint, 2314));
+
+    EXPECT_EQ(modmul_reference(-maxbigint, maxbigint, 34),
+              modmul(-maxbigint, maxbigint, 34));
+
     if constexpr (std::numeric_limits<bigint>::digits >= 31) {
-        EXPECT_EQ(240,
-                  modmul(maxbigint, static_cast<bigint>(-1234567890), 314));
+        EXPECT_EQ(
+            modmul_reference(maxbigint, static_cast<bigint>(-1234567890), 314),
+            modmul(maxbigint, static_cast<bigint>(-1234567890), 314));
     }
-    EXPECT_EQ(219, modmul(maxbigint, (maxbigint - 1) / 2, 1314));
+
+    EXPECT_EQ(modmul_reference(maxbigint, (maxbigint - 1) / 2, 1314),
+              modmul(maxbigint, (maxbigint - 1) / 2, 1314));
 }
 
 TEST(qpp_modmul, NegativeNumbers) {
-    // test some really large numbers
-    // assumes that bigint is 64 bits
-    bigint minbigint = std::numeric_limits<bigint>::min();
-    bigint maxbigint = std::numeric_limits<bigint>::max();
-    EXPECT_EQ(13, modmul(-maxbigint, -maxbigint, 34));
-    EXPECT_EQ(1, modmul(-maxbigint, -maxbigint, maxbigint - 1));
-    if constexpr (std::numeric_limits<bigint>::digits == 63) {
-        EXPECT_EQ(74,
-                  modmul(-maxbigint, static_cast<bigint>(-1234567890), 314));
-    }
-    EXPECT_EQ(1799, modmul(minbigint + 1234, -maxbigint + 2345, 7891));
+    // test extreme values of the configured bigint type
+    constexpr bigint minbigint = std::numeric_limits<bigint>::min();
+    constexpr bigint maxbigint = std::numeric_limits<bigint>::max();
 
-    EXPECT_EQ(64, modmul(minbigint, minbigint, 123));
-    EXPECT_EQ(56, modmul(minbigint + 1, minbigint, 123));
-    EXPECT_EQ(1799, modmul(minbigint + 1234, -maxbigint + 2345, 7891));
+    EXPECT_EQ(modmul_reference(-maxbigint, -maxbigint, 34),
+              modmul(-maxbigint, -maxbigint, 34));
+
+    EXPECT_EQ(1, modmul(-maxbigint, -maxbigint, maxbigint - 1));
+
+    if constexpr (std::numeric_limits<bigint>::digits >= 31) {
+        EXPECT_EQ(
+            modmul_reference(-maxbigint, static_cast<bigint>(-1234567890), 314),
+            modmul(-maxbigint, static_cast<bigint>(-1234567890), 314));
+    }
+
+    EXPECT_EQ(modmul_reference(minbigint, minbigint, 123),
+              modmul(minbigint, minbigint, 123));
+
+    EXPECT_EQ(modmul_reference(minbigint + 1, minbigint, 123),
+              modmul(minbigint + 1, minbigint, 123));
+
+    EXPECT_EQ(modmul_reference(minbigint + 1234, -maxbigint + 2345, 7891),
+              modmul(minbigint + 1234, -maxbigint + 2345, 7891));
 }
 
 TEST(qpp_modpow, PositiveNumbers) {
@@ -344,6 +399,7 @@ TEST(qpp_modpow, PositiveNumbers) {
     EXPECT_EQ(0, modpow(12, 23, 1));
     EXPECT_EQ(0, modpow(2, 3, 4));
     EXPECT_EQ(34, modpow(17, 176, 37));
+
     if constexpr (std::numeric_limits<bigint>::digits >= 24) {
         EXPECT_EQ(4042, modpow(static_cast<bigint>(178373),
                                static_cast<bigint>(9281623), 6217));
@@ -385,8 +441,17 @@ TEST(qpp_randprime, AllTests) {
 TEST(qpp_x2contfrac, AllTests) {
     EXPECT_EQ(std::vector<bigint>({0}), x2contfrac(0, 3));
     EXPECT_EQ(std::vector<bigint>({1}), x2contfrac(1, 3));
-    EXPECT_EQ(std::vector<bigint>({3, 7, 15, 1, 292, 1, 1, 1, 2, 1}),
-              x2contfrac(pi, 10));
+
+    // leading coefficients are reliable even in single precision
+    EXPECT_EQ(std::vector<bigint>({3, 7, 15, 1}), x2contfrac(pi, 4));
+
+    if constexpr (std::numeric_limits<realT>::digits >= 53) {
+        EXPECT_EQ(std::vector<bigint>({3, 7, 15, 1, 292, 1, 1, 1, 2, 1}),
+                  x2contfrac(pi, 10));
+    }
+
+    // verify numerical reconstruction
+    EXPECT_NEAR(pi, contfrac2x(x2contfrac(pi, 10)), tests::tol);
 
     if constexpr (std::numeric_limits<bigint>::digits >= 18 &&
                   std::numeric_limits<idx>::digits >= 20 &&
@@ -397,11 +462,20 @@ TEST(qpp_x2contfrac, AllTests) {
             x2contfrac(realT{-0.123456789}, 6, static_cast<idx>(1000000)));
     }
 
-    EXPECT_EQ(
-        std::vector<bigint>({0, -8, -9, -1}),
-        x2contfrac(-0.123456789, 6)); // cuts the expansion at the 4th term
-    EXPECT_EQ(std::vector<bigint>({0, -1, -80}), x2contfrac(-0.987654321, 10));
+    EXPECT_EQ(std::vector<bigint>({0, -8, -9, -1}),
+              x2contfrac(realT{-0.123456789}, 6));
+
+    if constexpr (std::numeric_limits<realT>::digits >= 53) {
+        EXPECT_EQ(std::vector<bigint>({0, -1, -80}),
+                  x2contfrac(realT{-0.987654321}, 10));
+    }
+
+    // verify numerical reconstruction independently of precision
+    EXPECT_NEAR(realT{-0.987654321},
+                contfrac2x(x2contfrac(realT{-0.987654321}, 10)), tests::tol);
+
     if constexpr (std::numeric_limits<idx>::digits >= 24 &&
+                  std::numeric_limits<bigint>::digits >= 14 &&
                   std::numeric_limits<realT>::digits >= 53) {
         EXPECT_EQ(
             std::vector<bigint>({-1, -4, -3, -1, -3, -1, -13565, -1, -8}),

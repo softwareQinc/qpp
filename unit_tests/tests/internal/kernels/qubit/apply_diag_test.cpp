@@ -1,5 +1,6 @@
 #include <cmath>
 #include <complex>
+#include <limits>
 #include <sstream>
 #include <string>
 #include <type_traits>
@@ -52,7 +53,7 @@ ket diagonal_gate(idx d, idx mode) {
     ket A = ket::Ones(d);
     for (idx j = 0; j < d; ++j) {
         if (mode == 1) {
-            A(j) = std::polar(1.0, 0.19 * static_cast<double>(j));
+            A(j) = std::polar(realT{1}, realT{0.19} * static_cast<realT>(j));
         } else if (mode == 2) {
             A(j) = cplx{realT{0.7} + realT{0.04} * static_cast<realT>(j),
                         realT{0.06} * static_cast<realT>(j + 1)};
@@ -145,6 +146,10 @@ TEST(qpp_qubit_apply_psi_1q_diag_inplace, BigEndianBasisState) {
 }
 
 TEST(qpp_qubit_apply_psi_1q_diag_inplace, LargeStateOpenMPThreshold) {
+    // requires a state dimension of 2^16 representable by idx
+    if constexpr (std::numeric_limits<idx>::digits < 17) {
+        GTEST_SKIP() << "State dimension exceeds the range of idx";
+    }
     const idx n = 16;
     const ket original = make_state(n);
     const ket A = diagonal_gate(2, 2);

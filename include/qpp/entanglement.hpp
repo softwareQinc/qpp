@@ -34,8 +34,11 @@
 
 #include <algorithm>
 #include <cmath>
+#include <complex>
 #include <cstdlib>
+#include <limits>
 #include <tuple>
+#include <type_traits>
 #include <vector>
 
 #include <Eigen/Dense>
@@ -673,7 +676,7 @@ realT concurrence(const Eigen::MatrixBase<Derived>& A) {
     if (!internal::check_nonzero_size(rA)) {
         throw exception::ZeroSize("qpp::concurrence()", "A");
     }
-    // check square matrix vector
+    // check square matrix
     if (!internal::check_square_mat(rA)) {
         throw exception::MatrixNotSquare("qpp::concurrence()", "A");
     }
@@ -683,21 +686,35 @@ realT concurrence(const Eigen::MatrixBase<Derived>& A) {
     }
     // END EXCEPTION CHECKS
 
-    cmat sigmaY = Gates::get_no_thread_local_instance().Y;
-    dyn_col_vect<realT> lambdas =
-        evals(rA * kron(sigmaY, sigmaY) * conjugate(rA) * kron(sigmaY, sigmaY))
-            .real();
+    // use at least double precision internally for numerical stability
+    using work_realT = std::conditional_t<(std::numeric_limits<realT>::digits <
+                                           std::numeric_limits<double>::digits),
+                                          double, realT>;
+    using work_cplx = std::complex<work_realT>;
+    using work_mat = Eigen::Matrix<work_cplx, 4, 4>;
 
-    std::vector<realT> lambdas_sorted(lambdas.data(),
-                                      lambdas.data() + lambdas.size());
+    const work_mat rho = rA.template cast<work_cplx>();
 
-    std::sort(lambdas_sorted.begin(), lambdas_sorted.end(), std::greater<>());
-    std::transform(lambdas_sorted.begin(), lambdas_sorted.end(),
-                   lambdas_sorted.begin(),
-                   [](realT elem) { return std::sqrt(std::abs(elem)); });
+    const work_mat YY = kron(Gates::get_no_thread_local_instance().Y,
+                             Gates::get_no_thread_local_instance().Y)
+                            .template cast<work_cplx>();
 
-    return std::max<realT>(0., lambdas_sorted[0] - lambdas_sorted[1] -
-                                   lambdas_sorted[2] - lambdas_sorted[3]);
+    // factorize rho = V * V.adjoint()
+    Eigen::SelfAdjointEigenSolver<work_mat> es(rho);
+
+    const work_mat V =
+        es.eigenvectors() *
+        es.eigenvalues().cwiseMax(work_realT{0}).cwiseSqrt().asDiagonal();
+
+    // compute the singular values of the spin-flipped overlap matrix
+    const work_mat R = V.adjoint() * YY * V.conjugate();
+    Eigen::JacobiSVD<work_mat> svd(R);
+
+    // singular values are already sorted in decreasing order
+    const auto& s = svd.singularValues();
+
+    return static_cast<realT>(
+        std::max(work_realT{0}, s[0] - s[1] - s[2] - s[3]));
 }
 
 } /* namespace qpp */

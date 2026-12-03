@@ -401,7 +401,7 @@ TEST(qpp_qudit_apply_ctrl_fan_rho_kq, Reference) {
 
         // Mixed state
         const cmat rho = 0.7 * psi * psi.adjoint() +
-                         0.3 * cmat::Identity(D, D) / static_cast<double>(D);
+                         0.3 * cmat::Identity(D, D) / static_cast<realT>(D);
 
         const cmat U = reference_operator(A, test_case);
         const cmat expected = U * rho * U.adjoint();
@@ -493,7 +493,7 @@ TEST(qpp_qudit_apply_ctrl_fan_rho_kq, Identity) {
 
 TEST(qpp_qudit_apply_ctrl_fan_rho_kq, MaximallyMixedState) {
     const idx D = 27;
-    const cmat rho = cmat::Identity(D, D) / static_cast<double>(D);
+    const cmat rho = cmat::Identity(D, D) / static_cast<realT>(D);
 
     const cmat A = complex_gate(3);
 

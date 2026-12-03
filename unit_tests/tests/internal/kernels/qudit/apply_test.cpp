@@ -260,7 +260,7 @@ TEST(qpp_qudit_apply_rho_kq, Reference) {
         const ket psi = make_state(D);
         const cmat A = complex_gate(target_dimension(c));
         const cmat rho = 0.7 * psi * psi.adjoint() +
-                         0.3 * cmat::Identity(D, D) / static_cast<double>(D);
+                         0.3 * cmat::Identity(D, D) / static_cast<realT>(D);
         const cmat U = reference_operator(A, c);
         const cmat expected = U * rho * U.adjoint();
         cmat actual = rho;

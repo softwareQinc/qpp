@@ -60,13 +60,15 @@ cmat make_density(idx n) {
 
 cmat fourier_gate(idx d) {
     cmat result(d, d);
-    const double pi = std::acos(-1.0);
-    const double scale = 1.0 / std::sqrt(static_cast<double>(d));
+    const realT pi = std::acos(realT{-1});
+    const realT scale = realT{1} / std::sqrt(static_cast<realT>(d));
     for (idx r = 0; r < d; ++r) {
         for (idx c = 0; c < d; ++c) {
-            const double angle =
-                2.0 * pi * static_cast<double>(r * c) / static_cast<double>(d) +
-                0.17 * static_cast<double>(r) - 0.23 * static_cast<double>(c);
+            const realT angle = realT{2} * pi * static_cast<realT>(r) *
+                                    static_cast<realT>(c) /
+                                    static_cast<realT>(d) +
+                                realT{0.17L} * static_cast<realT>(r) -
+                                realT{0.23L} * static_cast<realT>(c);
             result(r, c) = std::polar(scale, angle);
         }
     }

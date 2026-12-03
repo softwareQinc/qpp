@@ -189,7 +189,8 @@ inline bigint lcm(bigint a, bigint b) {
     }
     // END EXCEPTION CHECKS
 
-    bigint result = a * b / gcd(a, b);
+    // divide before multiplying to avoid intermediate integer overflow
+    bigint result = (a / gcd(a, b)) * b;
 
     return (result > 0) ? result : -result;
 }

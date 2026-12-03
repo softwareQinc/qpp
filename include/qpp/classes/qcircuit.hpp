@@ -3790,7 +3790,7 @@ class QCircuit : public IDisplay, public IJSON {
         circuit_.emplace_back(internal::QCircuitMeasurementStep{
             internal::QCircuitMeasurementStep::Type::DISCARD,
             std::vector<std::size_t>{m_hash}, std::vector<idx>{target},
-            static_cast<idx>(-1), name});
+            std::numeric_limits<idx>::max(), name});
         //++measurement_count_[m_hash];
 
         clean_qudits_[target] = false;
@@ -3844,8 +3844,8 @@ class QCircuit : public IDisplay, public IJSON {
 
         circuit_.emplace_back(internal::QCircuitMeasurementStep{
             internal::QCircuitMeasurementStep::Type::DISCARD_MANY,
-            std::vector<std::size_t>{m_hash}, target, static_cast<idx>(-1),
-            name});
+            std::vector<std::size_t>{m_hash}, target,
+            std::numeric_limits<idx>::max(), name});
         //++measurement_count_[m_hash];
 
         for (idx elem : target) {
@@ -3900,7 +3900,7 @@ class QCircuit : public IDisplay, public IJSON {
         circuit_.emplace_back(internal::QCircuitMeasurementStep{
             internal::QCircuitMeasurementStep::Type::RESET,
             std::vector<std::size_t>{m_hash}, std::vector<idx>{target},
-            static_cast<idx>(-1), name});
+            std::numeric_limits<idx>::max(), name});
         //++measurement_count_[m_hash];
 
         return *this;
@@ -3945,8 +3945,8 @@ class QCircuit : public IDisplay, public IJSON {
 
         circuit_.emplace_back(internal::QCircuitMeasurementStep{
             internal::QCircuitMeasurementStep::Type::RESET_MANY,
-            std::vector<std::size_t>{m_hash}, target, static_cast<idx>(-1),
-            name});
+            std::vector<std::size_t>{m_hash}, target,
+            std::numeric_limits<idx>::max(), name});
         //++measurement_count_[m_hash];
 
         return *this;
@@ -5575,7 +5575,7 @@ class QCircuitIterator {
     ///< non-owning pointer to the parent const quantum circuit
     ///< description
     const QCircuit* qc_ptr_{nullptr};
-    idx ip_{static_cast<idx>(-1)}; ///< instruction pointer
+    idx ip_{std::numeric_limits<idx>::max()}; ///< instruction pointer
 
   public:
     // iterator traits
@@ -5776,7 +5776,7 @@ inline QCircuit::iterator QCircuit::end() noexcept {
 }
 
 inline QCircuit::const_iterator QCircuit::begin() const noexcept {
-    idx ip = get_step_count() != 0 ? 0 : static_cast<idx>(-1);
+    idx ip = get_step_count() != 0 ? idx{0} : std::numeric_limits<idx>::max();
 
     return const_iterator{this, ip};
 }

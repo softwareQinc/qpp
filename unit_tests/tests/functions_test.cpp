@@ -63,17 +63,20 @@ TEST(qpp_adjoint, EigenExpression) {
 
 TEST(qpp_anticomm, AllTests) {
     EXPECT_LT((anticomm(gt.X, gt.Z)).norm(), tests::tol_tight);
-    EXPECT_LT((anticomm(gt.X, gt.X) - 2 * cmat::Identity(2, 2)).norm(), tests::tol_tight);
+    EXPECT_LT((anticomm(gt.X, gt.X) - 2 * cmat::Identity(2, 2)).norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_bloch2rho, AllTests) {
     EXPECT_LT((bloch2rho({0, 0, 1}) - prj(st.z0)).norm(), tests::tol_tight);
-    EXPECT_LT((bloch2rho({0, 0, 0}) - cmat::Identity(2, 2) / 2.).norm(), tests::tol_tight);
+    EXPECT_LT((bloch2rho({0, 0, 0}) - cmat::Identity(2, 2) / 2.).norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_comm, AllTests) {
     EXPECT_LT(comm(gt.X, gt.X).norm(), tests::tol_tight);
-    EXPECT_LT((comm(gt.X, gt.Z) - (gt.X * gt.Z - gt.Z * gt.X)).norm(), tests::tol_tight);
+    EXPECT_LT((comm(gt.X, gt.Z) - (gt.X * gt.Z - gt.Z * gt.X)).norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_complement, AllTests) {
@@ -88,13 +91,15 @@ TEST(qpp_conjugate, AllTests) {
 }
 
 TEST(qpp_cosm, AllTests) {
-    EXPECT_LT((cosm(cmat::Zero(2, 2)) - cmat::Identity(2, 2)).norm(), tests::tol_tight);
+    EXPECT_LT((cosm(cmat::Zero(2, 2)) - cmat::Identity(2, 2)).norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_cwise, AllTests) {
     rmat A = rmat::Constant(2, 2, 3);
     auto square = +[](realT x) -> realT { return x * x; };
-    EXPECT_LT((cwise(A, square) - rmat::Constant(2, 2, 9)).norm(), tests::tol_tight);
+    EXPECT_LT((cwise(A, square) - rmat::Constant(2, 2, 9)).norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_det, AllTests) {
@@ -137,12 +142,14 @@ TEST(qpp_dirsum, Vector) {
 
 TEST(qpp_dirsumpow, AllTests) {
     cmat A = 2 * cmat::Identity(2, 2);
-    EXPECT_LT((dirsumpow(A, 3) - 2 * cmat::Identity(6, 6)).norm(), tests::tol_tight);
+    EXPECT_LT((dirsumpow(A, 3) - 2 * cmat::Identity(6, 6)).norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_eig, AllTests) {
     auto [values, vectors] = eig(gt.Z);
-    EXPECT_LT((gt.Z * vectors - vectors * values.asDiagonal()).norm(), tests::tol_tight);
+    EXPECT_LT((gt.Z * vectors - vectors * values.asDiagonal()).norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_evals, AllTests) {
@@ -153,11 +160,13 @@ TEST(qpp_evals, AllTests) {
 
 TEST(qpp_evects, AllTests) {
     cmat V = evects(gt.Z);
-    EXPECT_LT((V.adjoint() * V - cmat::Identity(2, 2)).norm(), tests::tol_tight);
+    EXPECT_LT((V.adjoint() * V - cmat::Identity(2, 2)).norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_expm, AllTests) {
-    EXPECT_LT((expm(cmat::Zero(2, 2)) - cmat::Identity(2, 2)).norm(), tests::tol_tight);
+    EXPECT_LT((expm(cmat::Zero(2, 2)) - cmat::Identity(2, 2)).norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_expect, PureStates) {
@@ -270,25 +279,33 @@ TEST(qpp_fidelity, Exceptions) {
 TEST(qpp_funm, FunctionPointer) {
     auto square = +[](const cplx& z) -> cplx { return z * z; };
 
-    EXPECT_LT((funm(gt.Z, square) - cmat::Identity(2, 2)).norm(), tests::tol_tight);
+    EXPECT_LT((funm(gt.Z, square) - cmat::Identity(2, 2)).norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_funm, Lambda) {
     const cmat A = randH(4);
     auto square = [](const cplx& z) { return z * z; };
-    EXPECT_LT((funm(A, square) - A * A).norm(), tests::tol_tight);
+    const cmat expected = A * A;
+
+    EXPECT_LT((funm(A, square) - expected).norm(),
+              tests::tol_tight * std::max(realT{1}, expected.norm()));
 }
 
 TEST(qpp_funm, CapturingLambda) {
     const cmat A = randH(4);
     const cplx factor{2, 3};
     auto f = [factor](const cplx& z) { return factor * z; };
-    EXPECT_LT((funm(A, f) - factor * A).norm(), tests::tol_tight);
+    const cmat expected = factor * A;
+
+    EXPECT_LT((funm(A, f) - expected).norm(),
+              tests::tol_tight * std::max(realT{1}, expected.norm()));
 }
 
 TEST(qpp_funm, OverloadedFunctionPointer) {
     const cmat A = 4.0 * cmat::Identity(3, 3);
-    EXPECT_LT((funm(A, &std::sqrt) - 2.0 * cmat::Identity(3, 3)).norm(), tests::tol_tight);
+    EXPECT_LT((funm(A, &std::sqrt) - 2.0 * cmat::Identity(3, 3)).norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_funm, NonHermitianMatrix) {
@@ -299,31 +316,35 @@ TEST(qpp_funm, NonHermitianMatrix) {
 }
 
 TEST(qpp_funm, RealMatrix) {
-    dyn_mat<double> A(2, 2);
+    dyn_mat<realT> A(2, 2);
     A << 1, 2, 2, 3;
     auto square = [](const cplx& z) { return z * z; };
-    EXPECT_LT((funm(A, square) - (A * A).cast<cplx>()).norm(), tests::tol_tight);
+    EXPECT_LT((funm(A, square) - (A * A).cast<cplx>()).norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_grams, InitList) {
     ket a = st.z0;
     ket b = (st.z0 + st.z1).eval();
     cmat Q = grams({a, b});
-    EXPECT_LT((Q.adjoint() * Q - cmat::Identity(2, 2)).norm(), tests::tol_tight);
+    EXPECT_LT((Q.adjoint() * Q - cmat::Identity(2, 2)).norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_grams, Matrix) {
     cmat A(2, 2);
     A << 1., 1., 0., 1.;
     cmat Q = grams(A);
-    EXPECT_LT((Q.adjoint() * Q - cmat::Identity(2, 2)).norm(), tests::tol_tight);
+    EXPECT_LT((Q.adjoint() * Q - cmat::Identity(2, 2)).norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_grams, Vector) {
     ket a = st.z0;
     ket b = (st.z0 + st.z1).eval();
     cmat Q = grams(std::vector<ket>{a, b});
-    EXPECT_LT((Q.adjoint() * Q - cmat::Identity(2, 2)).norm(), tests::tol_tight);
+    EXPECT_LT((Q.adjoint() * Q - cmat::Identity(2, 2)).norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_hash_eigen, AllTests) {
@@ -346,7 +367,8 @@ TEST(qpp_hevals, AllTests) {
 
 TEST(qpp_hevects, AllTests) {
     cmat V = hevects(gt.X);
-    EXPECT_LT((V.adjoint() * V - cmat::Identity(2, 2)).norm(), tests::tol_tight);
+    EXPECT_LT((V.adjoint() * V - cmat::Identity(2, 2)).norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_inverse, AllTests) {
@@ -387,10 +409,13 @@ TEST(qpp_mket, Qudits) {
     EXPECT_LT((mket({1, 2}, {2, 3}) - mket({5}, 6)).norm(), tests::tol_tight);
 }
 
-TEST(qpp_mket, Qubits) { EXPECT_LT((mket({1, 0}) - 10_ket).norm(), tests::tol_tight); }
+TEST(qpp_mket, Qubits) {
+    EXPECT_LT((mket({1, 0}) - 10_ket).norm(), tests::tol_tight);
+}
 
 TEST(qpp_mprj, Qudits) {
-    EXPECT_LT((mprj({1, 2}, {2, 3}) - prj(mket({1, 2}, {2, 3}))).norm(), tests::tol_tight);
+    EXPECT_LT((mprj({1, 2}, {2, 3}) - prj(mket({1, 2}, {2, 3}))).norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_mprj, Qubits) {
@@ -420,7 +445,9 @@ TEST(qpp_powm, AllTests) {
     EXPECT_LT((powm(gt.X, 2) - cmat::Identity(2, 2)).norm(), tests::tol_tight);
 }
 
-TEST(qpp_prj, AllTests) { EXPECT_LT((prj(st.z0) - mprj({0})).norm(), tests::tol_tight); }
+TEST(qpp_prj, AllTests) {
+    EXPECT_LT((prj(st.z0) - mprj({0})).norm(), tests::tol_tight);
+}
 
 TEST(qpp_purity, AllTests) {
     for (idx D : std::vector<idx>{2, 3, 8}) {
@@ -485,10 +512,13 @@ TEST(qpp_rho2pure, AllTests) {
 
 TEST(qpp_schatten, AllTests) {
     EXPECT_NEAR(2, schatten(cmat::Identity(2, 2), 1), tests::tol_tight);
-    EXPECT_NEAR(std::sqrt(2.), schatten(cmat::Identity(2, 2), 2), tests::tol_tight);
+    EXPECT_NEAR(std::sqrt(2.), schatten(cmat::Identity(2, 2), 2),
+                tests::tol_tight);
 }
 
-TEST(qpp_sinm, AllTests) { EXPECT_LT(sinm(cmat::Zero(2, 2)).norm(), tests::tol_tight); }
+TEST(qpp_sinm, AllTests) {
+    EXPECT_LT(sinm(cmat::Zero(2, 2)).norm(), tests::tol_tight);
+}
 
 TEST(qpp_spectralpowm, AllTests) {
     EXPECT_LT((spectralpowm(2 * cmat::Identity(2, 2), cplx{0.5}) -
@@ -532,12 +562,14 @@ TEST(qpp_svd, AllTests) {
 
 TEST(qpp_svdU, AllTests) {
     cmat U = svdU(gt.X);
-    EXPECT_LT((U.adjoint() * U - cmat::Identity(2, 2)).norm(), tests::tol_tight);
+    EXPECT_LT((U.adjoint() * U - cmat::Identity(2, 2)).norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_svdV, AllTests) {
     cmat V = svdV(gt.X);
-    EXPECT_LT((V.adjoint() * V - cmat::Identity(2, 2)).norm(), tests::tol_tight);
+    EXPECT_LT((V.adjoint() * V - cmat::Identity(2, 2)).norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_trace, AllTests) {

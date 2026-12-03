@@ -34,6 +34,7 @@
 
 #include <cmath>
 #include <functional>
+#include <limits>
 #include <list>
 #include <memory>
 #include <sstream>
@@ -328,17 +329,18 @@ class Context {
      * @return Index of a fresh classical bit
      */
     idx alloc_bit() {
-        if (max_bit_ == std::numeric_limits<idx>::max()) { // safe wrap around
-            max_bit_ = static_cast<idx>(-1);
+        if (max_bit_ == std::numeric_limits<idx>::max()) {
+            max_bit_ = 0;
+        } else {
+            ++max_bit_;
         }
-        idx ret = ++max_bit_;
 
         // check if circuit has enough classical bits
         if (max_bit_ >= circuit_->get_nc()) {
-            circuit_->add_dit(1, ret);
+            circuit_->add_dit(1, max_bit_);
         }
 
-        return ret;
+        return max_bit_;
     }
 
     /**
@@ -347,17 +349,18 @@ class Context {
      * @return Index of a fresh qubit
      */
     idx alloc_qubit() {
-        if (max_qubit_ == std::numeric_limits<idx>::max()) { // safe wrap around
-            max_qubit_ = static_cast<idx>(-1);
+        if (max_qubit_ == std::numeric_limits<idx>::max()) {
+            max_qubit_ = 0;
+        } else {
+            ++max_qubit_;
         }
-        idx ret = ++max_qubit_;
 
         // check if circuit has enough qubits
         if (max_qubit_ >= circuit_->get_nq()) {
-            circuit_->add_qudit(1, ret);
+            circuit_->add_qudit(1, max_qubit_);
         }
 
-        return ret;
+        return max_qubit_;
     }
 
     /*------------------ Environment management --------------*/
