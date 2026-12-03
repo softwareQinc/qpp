@@ -5719,34 +5719,63 @@ class QCircuitIterator {
     value_type operator->() const { return **this; }
 
     /**
-     * @brief Advance the iterator forward
+     * @brief Advances the iterator forward
      *
-     * @param n Number of steps
+     * @param n Non-negative number of steps to advance
      * @return Reference to the current instance
      */
     QCircuitIterator& advance(idx n) {
         // EXCEPTION CHECKS
-        // protects against de-referencing past the last element or
-        // against de-referencing invalid iterators
-        idx num_steps = qc_ptr_->get_step_count();
         if (qc_ptr_ == nullptr) {
             throw exception::InvalidIterator(
                 "qpp::internal::QCircuitIterator::advance()",
                 "No qpp::QCircuit assigned");
         }
+        idx num_steps = qc_ptr_->get_step_count();
         if (num_steps == 0) {
             throw exception::InvalidIterator(
                 "qpp::internal::QCircuitIterator::advance()",
                 "Zero-sized qpp::QCircuit");
         }
-        if (ip_ + n > num_steps) {
+        if (ip_ < 0 || ip_ > num_steps || n < 0 || n > num_steps - ip_) {
             throw exception::InvalidIterator(
                 "qpp::internal::QCircuitIterator::advance()",
-                "Advancing past the end");
+                "Invalid forward displacement");
         }
         // END EXCEPTION CHECKS
 
         ip_ += n;
+
+        return *this;
+    }
+
+    /**
+     * @brief Moves the iterator to an absolute instruction position
+     *
+     * @param ip Non-negative absolute instruction position
+     * @return Reference to the current instance
+     */
+    QCircuitIterator& jump_to(idx ip) {
+        // EXCEPTION CHECKS
+        if (qc_ptr_ == nullptr) {
+            throw exception::InvalidIterator(
+                "qpp::internal::QCircuitIterator::jump_to()",
+                "No qpp::QCircuit assigned");
+        }
+        idx num_steps = qc_ptr_->get_step_count();
+        if (num_steps == 0) {
+            throw exception::InvalidIterator(
+                "qpp::internal::QCircuitIterator::jump_to()",
+                "Zero-sized qpp::QCircuit");
+        }
+        if (ip < 0 || ip > num_steps) {
+            throw exception::InvalidIterator(
+                "qpp::internal::QCircuitIterator::jump_to()",
+                "Invalid instruction position");
+        }
+        // END EXCEPTION CHECKS
+
+        ip_ = ip;
 
         return *this;
     }

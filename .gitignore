@@ -1,17 +1,17 @@
 # Prerequisites
 *.d
 
-# Compiled Object files
+# Compiled object files
 *.slo
 *.lo
 *.o
 *.obj
 
-# Precompiled Headers
+# Precompiled headers
 *.gch
 *.pch
 
-# Compiled Dynamic libraries
+# Compiled dynamic libraries
 *.so
 *.dylib
 *.dll
@@ -20,7 +20,7 @@
 *.mod
 *.smod
 
-# Compiled Static libraries
+# Compiled static libraries
 *.lai
 *.la
 *.a
@@ -52,35 +52,47 @@ CMakeSettings.json
 
 # CLion
 .idea/
-build/
 cmake-build*/
 
-# Documentation source files
-doc/
+# Build
+build/
+/build_numeric_types/
 
-# Misc
-.DS_Store
-.cmake/
-NOTES.txt
-TODO.txt
-Testing/
-examples/_*.cpp
-mat.txt
-out.tmp
-rho.mat
-rho.txt
-test
-test_types_logs
-
-# pyqpp
+# CMake-generated files
 Makefile
 cmake_install.cmake
 CMakeCache.txt
 CMakeFiles/
-pyqpp.egg-info/
+.cmake/
+Testing/
+
+# Numeric type testing
+/numeric_types_logs/
+
+# Generated documentation
+/doc/
+
+# Miscellaneous
+.DS_Store
+NOTES.txt
+TODO.txt
+mat.txt
+out.tmp
+rho.mat
+rho.txt
+/test
+examples/_*.cpp
+
+# Python / pyqpp
+*.egg-info/
 __pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
 /uv.lock
-dist/
+/dist/
+/wheelhouse/
 
 # Code coverage
 /build-coverage/

@@ -865,17 +865,12 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
                 // jump on false
                 if (!is_true) {
                     // jump immediately after ELSE/END on false
-                    idx adv = else_expr.has_value() ? else_expr.value()
-                                                    : end_expr.value();
-                    adv -= start_expr.value().first;
-
-                    it.advance(adv);
+                    it.jump_to(else_expr.has_value() ? else_expr.value()
+                                                     : end_expr.value());
                 }
                 break;
             case Type::ELSE: {
-                idx adv = end_expr.value();
-                adv -= else_expr.value();
-                it.advance(adv);
+                it.jump_to(end_expr.value());
                 break;
             }
             case Type::ENDIF:
@@ -890,10 +885,7 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
                 }
                 // jump back on true
                 if (is_true) {
-                    idx adv = start_expr.value().first;
-                    adv -= end_expr.value();
-                    // adv is a negative value
-                    it.advance(adv);
+                    it.jump_to(start_expr.value().first);
                     break;
                 }
                 break;
