@@ -1,5 +1,7 @@
 #include "gtest/gtest.h"
 
+#include "tests/util.hpp"
+
 #include "qpp/qpp.hpp"
 
 using namespace qpp;
@@ -14,9 +16,9 @@ TEST(qpp_QNoisyEngineT_execute, Iterator) {
     QNoisyEngine engine{qc, noise};
     auto it = qc.begin();
     engine.execute(it);
-    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), tests::tol_tight);
     engine.execute(++it);
-    EXPECT_NEAR(0, norm(engine.get_state() - st.z0), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - st.z0), tests::tol_tight);
 
     // deterministic noise: X before an identity gate
     QCircuit noisy_qc(1);
@@ -25,7 +27,7 @@ TEST(qpp_QNoisyEngineT_execute, Iterator) {
     QNoisyEngine noisy_engine{noisy_qc, always_flip};
     auto noisy_it = noisy_qc.begin();
     noisy_engine.execute(noisy_it);
-    EXPECT_NEAR(0, norm(noisy_engine.get_state() - st.z1), 1e-12);
+    EXPECT_NEAR(0, norm(noisy_engine.get_state() - st.z1), tests::tol_tight);
 
     // qutrits
     QCircuit qc3(1, 0, 3);
@@ -34,9 +36,9 @@ TEST(qpp_QNoisyEngineT_execute, Iterator) {
     QNoisyEngine engine3{qc3, noise3};
     auto it3 = qc3.begin();
     engine3.execute(it3);
-    EXPECT_NEAR(0, norm(engine3.get_state() - mket({1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(engine3.get_state() - mket({1}, 3)), tests::tol_tight);
     engine3.execute(++it3);
-    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2}, 3)), tests::tol_tight);
 }
 
 TEST(qpp_QNoisyEngineT_execute, ValueType) {
@@ -47,10 +49,11 @@ TEST(qpp_QNoisyEngineT_execute, ValueType) {
     QNoisyEngine engine{qc, noise};
     const auto elem = *qc.begin();
     engine.execute(elem);
-    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), tests::tol_tight);
     QDensityNoisyEngine density_engine{qc, noise};
     density_engine.execute(elem);
-    EXPECT_NEAR(0, norm(density_engine.get_state() - prj(st.z1)), 1e-12);
+    EXPECT_NEAR(0, norm(density_engine.get_state() - prj(st.z1)),
+                tests::tol_tight);
 
     // qutrits
     QCircuit qc3(1, 0, 3);
@@ -59,10 +62,11 @@ TEST(qpp_QNoisyEngineT_execute, ValueType) {
     QNoisyEngine engine3{qc3, noise3};
     const auto elem3 = *qc3.begin();
     engine3.execute(elem3);
-    EXPECT_NEAR(0, norm(engine3.get_state() - mket({1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(engine3.get_state() - mket({1}, 3)), tests::tol_tight);
     QDensityNoisyEngine density_engine3{qc3, noise3};
     density_engine3.execute(elem3);
-    EXPECT_NEAR(0, norm(density_engine3.get_state() - mprj({1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(density_engine3.get_state() - mprj({1}, 3)),
+                tests::tol_tight);
 }
 
 TEST(qpp_QNoisyEngineT_execute, AllCircuitWithRepetitions) {
@@ -73,7 +77,7 @@ TEST(qpp_QNoisyEngineT_execute, AllCircuitWithRepetitions) {
     QNoisyEngine engine{qc, noise};
     engine.execute(5);
     EXPECT_EQ((std::vector<idx>{1, 0}), engine.get_dits());
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0})), tests::tol_tight);
     EXPECT_EQ(5u, engine.get_stats().get_num_reps());
     EXPECT_THROW(engine.execute(0), exception::OutOfRange);
 
@@ -84,7 +88,7 @@ TEST(qpp_QNoisyEngineT_execute, AllCircuitWithRepetitions) {
     QNoisyEngine engine3{qc3, noise3};
     engine3.execute(4);
     EXPECT_EQ((std::vector<idx>{2}), engine3.get_dits());
-    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2}, 3)), tests::tol_tight);
     EXPECT_EQ(4u, engine3.get_stats().get_num_reps());
 }
 
@@ -122,7 +126,7 @@ TEST(qpp_QNoisyEngineT_reset, ResetsStateAndStatistics) {
     EXPECT_EQ(3u, engine.get_stats().get_num_reps());
 
     engine.reset();
-    EXPECT_NEAR(0, norm(engine.get_state() - st.z0), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - st.z0), tests::tol_tight);
     EXPECT_EQ((std::vector<idx>{0}), engine.get_dits());
     EXPECT_EQ(0u, engine.get_stats().get_num_reps());
     EXPECT_EQ(qc.get_step_count(), engine.get_noise_results().size());
@@ -131,7 +135,7 @@ TEST(qpp_QNoisyEngineT_reset, ResetsStateAndStatistics) {
     }
 
     engine.reset(st.z1, false);
-    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), tests::tol_tight);
 
     // qutrits
     QCircuit qc3(1, 0, 3);
@@ -142,7 +146,7 @@ TEST(qpp_QNoisyEngineT_reset, ResetsStateAndStatistics) {
     engine3.execute();
     engine3.reset(mket({2}, 3));
 
-    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2}, 3)), tests::tol_tight);
     EXPECT_EQ(qc3.get_step_count(), engine3.get_noise_results().size());
     for (const auto& results : engine3.get_noise_results()) {
         EXPECT_TRUE(results.empty());

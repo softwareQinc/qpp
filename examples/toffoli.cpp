@@ -68,7 +68,7 @@ int main() {
      *  --V-----V_d------V---
      */
     cmat sqrtx{cmat::Zero(2, 2)};
-    auto half = static_cast<realT>(0.5);
+    auto half = realT{0.5};
     sqrtx << half + half * 1_i, half - half * 1_i, half - half * 1_i,
         half + half * 1_i;
     result = applyCTRL(psi_in, sqrtx, {1}, {2});

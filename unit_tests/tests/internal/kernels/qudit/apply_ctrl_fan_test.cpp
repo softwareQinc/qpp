@@ -1,9 +1,12 @@
 #include <cmath>
 #include <complex>
 #include <numeric>
+#include <type_traits>
 #include <vector>
 
 #include "gtest/gtest.h"
+
+#include "tests/util.hpp"
 
 #include "qpp/qpp.hpp"
 
@@ -13,8 +16,6 @@ using namespace qpp;
 namespace qudit = qpp::internal::kernels::qudit;
 
 namespace {
-constexpr double tolerance = 1e-12;
-
 struct Case {
     std::vector<idx> dims;
     std::vector<idx> ctrl;
@@ -30,7 +31,7 @@ idx dimension(const std::vector<idx>& dims) {
 std::vector<idx> decode(idx i, const std::vector<idx>& dims) {
     std::vector<idx> result(dims.size());
 
-    for (idx k = dims.size(); k > 0; --k) {
+    for (std::size_t k = dims.size(); k > 0; --k) {
         result[k - 1] = i % dims[k - 1];
         i /= dims[k - 1];
     }
@@ -42,7 +43,7 @@ ket make_state(idx D) {
     ket psi(D);
 
     for (idx i = 0; i < D; ++i) {
-        const auto x = static_cast<double>(i + 1);
+        const auto x = static_cast<realT>(i + 1);
         psi(i) = cplx{std::sin(x), std::cos(2 * x)};
     }
 
@@ -51,16 +52,15 @@ ket make_state(idx D) {
 
 cmat complex_gate(idx d) {
     cmat A(d, d);
-
-    const double pi = std::acos(-1.0);
+    const realT pi = std::acos(realT{-1});
 
     for (idx i = 0; i < d; ++i) {
         for (idx j = 0; j < d; ++j) {
-            const double theta =
-                2 * pi * static_cast<double>(i * j) / static_cast<double>(d);
+            const realT theta =
+                2 * pi * static_cast<realT>(i * j) / static_cast<realT>(d);
 
             A(i, j) =
-                std::exp(cplx{0, theta}) / std::sqrt(static_cast<double>(d));
+                std::exp(cplx{0, theta}) / std::sqrt(static_cast<realT>(d));
         }
     }
 
@@ -73,7 +73,7 @@ void expect_same(const Eigen::MatrixBase<Derived1>& actual,
     ASSERT_EQ(actual.rows(), expected.rows());
     ASSERT_EQ(actual.cols(), expected.cols());
 
-    EXPECT_NEAR((actual - expected).norm(), 0, tolerance);
+    EXPECT_NEAR((actual - expected).norm(), 0, tests::tol_tight);
 }
 
 // Independent reference implementation.
@@ -112,7 +112,7 @@ cmat reference_operator(const cmat& A, const Case& test_case) {
 
         bool active = true;
 
-        for (idx k = 1; k < ctrl.size(); ++k) {
+        for (idx k = 1; k < static_cast<idx>(ctrl.size()); ++k) {
             if ((input[ctrl[k]] + d - shift[k]) % d != r) {
                 active = false;
                 break;
@@ -129,7 +129,7 @@ cmat reference_operator(const cmat& A, const Case& test_case) {
 
             cplx value{1, 0};
 
-            for (idx k = 0; k < dims.size(); ++k) {
+            for (idx k = 0; k < static_cast<idx>(dims.size()); ++k) {
                 if (is_target[k]) {
                     value *= Ak[r](output[k], input[k]);
                 } else if (output[k] != input[k]) {
@@ -183,7 +183,7 @@ const std::vector<Case> cases{
 // =============================================================================
 
 TEST(qpp_qudit_apply_ctrl_fan_psi_worker, Reference) {
-    for (idx i = 0; i < cases.size(); ++i) {
+    for (std::size_t i = 0; i < cases.size(); ++i) {
         SCOPED_TRACE(i);
 
         const auto& test_case = cases[i];
@@ -216,7 +216,7 @@ TEST(qpp_qudit_apply_ctrl_fan_psi_worker, Reference) {
 // =============================================================================
 
 TEST(qpp_qudit_apply_ctrl_fan_psi_kq, Reference) {
-    for (idx i = 0; i < cases.size(); ++i) {
+    for (std::size_t i = 0; i < cases.size(); ++i) {
         SCOPED_TRACE(i);
 
         const auto& test_case = cases[i];
@@ -328,7 +328,7 @@ TEST(qpp_qudit_apply_ctrl_fan_psi_kq, Identity) {
 }
 
 TEST(qpp_qudit_apply_ctrl_fan_psi_kq, NormPreservation) {
-    for (idx i = 0; i < cases.size(); ++i) {
+    for (std::size_t i = 0; i < cases.size(); ++i) {
         SCOPED_TRACE(i);
 
         const auto& test_case = cases[i];
@@ -342,7 +342,7 @@ TEST(qpp_qudit_apply_ctrl_fan_psi_kq, NormPreservation) {
                                              test_case.target, test_case.dims,
                                              test_case.shift);
 
-        EXPECT_NEAR(actual.norm(), psi.norm(), tolerance);
+        EXPECT_NEAR(actual.norm(), psi.norm(), tests::tol_tight);
     }
 }
 
@@ -390,7 +390,7 @@ TEST(qpp_qudit_apply_ctrl_fan_psi_kq, TrivialDimension) {
 // =============================================================================
 
 TEST(qpp_qudit_apply_ctrl_fan_rho_kq, Reference) {
-    for (idx i = 0; i < cases.size(); ++i) {
+    for (std::size_t i = 0; i < cases.size(); ++i) {
         SCOPED_TRACE(i);
 
         const auto& test_case = cases[i];
@@ -417,7 +417,7 @@ TEST(qpp_qudit_apply_ctrl_fan_rho_kq, Reference) {
 }
 
 TEST(qpp_qudit_apply_ctrl_fan_rho_kq, PureStateConsistencyAndTrace) {
-    for (idx i = 0; i < cases.size(); ++i) {
+    for (std::size_t i = 0; i < cases.size(); ++i) {
         SCOPED_TRACE(i);
 
         const auto& test_case = cases[i];
@@ -441,8 +441,8 @@ TEST(qpp_qudit_apply_ctrl_fan_rho_kq, PureStateConsistencyAndTrace) {
         const cmat expected = evolved_psi * evolved_psi.adjoint();
 
         expect_same(evolved_rho, expected);
-        EXPECT_NEAR(evolved_rho.trace().real(), 1.0, tolerance);
-        EXPECT_NEAR(evolved_rho.trace().imag(), 0.0, tolerance);
+        EXPECT_NEAR(evolved_rho.trace().real(), 1.0, tests::tol_tight);
+        EXPECT_NEAR(evolved_rho.trace().imag(), 0.0, tests::tol_tight);
         expect_same(evolved_rho, evolved_rho.adjoint());
     }
 }

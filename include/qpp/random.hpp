@@ -264,7 +264,7 @@ inline cmat randU(idx D = 2)
     }
     // END EXCEPTION CHECKS
 
-    cmat X = 1 / std::sqrt(static_cast<realT>(2.0)) * randn<cmat>(D, D);
+    cmat X = 1 / std::sqrt(realT{2.0}) * randn<cmat>(D, D);
     Eigen::HouseholderQR<cmat> qr(X);
 
     cmat Q = qr.householderQ();
@@ -379,8 +379,7 @@ inline cmat randH(idx D = 2) {
     }
     // END EXCEPTION CHECKS
 
-    cmat H = 2 * rand<cmat>(D, D) -
-             (static_cast<realT>(1.) + 1_i) * cmat::Ones(D, D);
+    cmat H = 2 * rand<cmat>(D, D) - (realT{1.} + 1_i) * cmat::Ones(D, D);
 
     return H + H.adjoint();
 }

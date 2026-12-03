@@ -4,6 +4,8 @@
 
 #include "gtest/gtest.h"
 
+#include "tests/util.hpp"
+
 #include "qpp/qpp.hpp"
 
 using namespace qpp;
@@ -13,38 +15,38 @@ using namespace qpp;
 TEST(qpp_discard, Qudits) {
     const std::vector<idx> dims{3, 2};
     const ket psi = mket({2, 1}, dims);
-    EXPECT_LT((discard(psi, {0}, dims) - mket({1})).norm(), 1e-12);
-    EXPECT_LT((discard(prj(psi), {0}, dims) - mprj({1})).norm(), 1e-12);
+    EXPECT_LT((discard(psi, {0}, dims) - mket({1})).norm(), tests::tol_tight);
+    EXPECT_LT((discard(prj(psi), {0}, dims) - mprj({1})).norm(), tests::tol_tight);
     EXPECT_THROW(discard(ket{}, {0}, dims), exception::ZeroSize);
 }
 
 TEST(qpp_discard, Qubits) {
     const ket psi = mket({1, 0, 1});
-    EXPECT_LT((discard(psi, {1}) - mket({1, 1})).norm(), 1e-12);
-    EXPECT_LT((discard(prj(psi), {1}) - mprj({1, 1})).norm(), 1e-12);
+    EXPECT_LT((discard(psi, {1}) - mket({1, 1})).norm(), tests::tol_tight);
+    EXPECT_LT((discard(prj(psi), {1}) - mprj({1, 1})).norm(), tests::tol_tight);
 }
 
 TEST(qpp_ip, Qudits) {
     const ket phi = mket({2}, 3);
     const ket psi = mket({2, 1}, std::vector<idx>{3, 2});
-    EXPECT_LT((ip(phi, psi, {0}, {3, 2}) - mket({1})).norm(), 1e-12);
-    EXPECT_NEAR(0, norm(ip(mket({0}, 3), psi, {0}, {3, 2})), 1e-12);
+    EXPECT_LT((ip(phi, psi, {0}, {3, 2}) - mket({1})).norm(), tests::tol_tight);
+    EXPECT_NEAR(0, norm(ip(mket({0}, 3), psi, {0}, {3, 2})), tests::tol_tight);
 }
 
 TEST(qpp_ip, Qubits) {
-    EXPECT_LT((ip(st.z1, mket({1, 0}), {0}) - st.z0).norm(), 1e-12);
-    EXPECT_NEAR(0, norm(ip(st.z0, mket({1, 0}), {0})), 1e-12);
+    EXPECT_LT((ip(st.z1, mket({1, 0}), {0}) - st.z0).norm(), tests::tol_tight);
+    EXPECT_NEAR(0, norm(ip(st.z0, mket({1, 0}), {0})), tests::tol_tight);
 }
 
 TEST(qpp_measure, Orthonormal) {
     auto [m, p, states] = measure(st.z1, gt.Id(2));
     EXPECT_EQ(1u, m);
     EXPECT_EQ((std::vector<realT>{0, 1}), p);
-    EXPECT_LT((states[m] - st.z1).norm(), 1e-12);
+    EXPECT_LT((states[m] - st.z1).norm(), tests::tol_tight);
     auto [mr, pr, post] = measure(mprj({0}), gt.Id(2));
     EXPECT_EQ(0u, mr);
     EXPECT_EQ((std::vector<realT>{1, 0}), pr);
-    EXPECT_LT((post[mr] - mprj({0})).norm(), 1e-12);
+    EXPECT_LT((post[mr] - mprj({0})).norm(), tests::tol_tight);
 }
 
 TEST(qpp_measure, RankOneQudits) {
@@ -52,10 +54,10 @@ TEST(qpp_measure, RankOneQudits) {
     auto [m, p, states] = measure(psi, gt.Id(3), {0}, {3, 2});
     EXPECT_EQ(2u, m);
     EXPECT_EQ((std::vector<realT>{0, 0, 1}), p);
-    EXPECT_LT((states[m] - mket({1})).norm(), 1e-12);
+    EXPECT_LT((states[m] - mket({1})).norm(), tests::tol_tight);
     auto [mn, pn, nondestructive] = measure(psi, gt.Id(3), {0}, {3, 2}, false);
     EXPECT_EQ(2u, mn);
-    EXPECT_LT((nondestructive[mn] - psi).norm(), 1e-12);
+    EXPECT_LT((nondestructive[mn] - psi).norm(), tests::tol_tight);
 }
 
 TEST(qpp_measure, RankOneQubits) {
@@ -63,17 +65,17 @@ TEST(qpp_measure, RankOneQubits) {
     auto [m, p, states] = measure(psi, gt.Id(2), {0});
     EXPECT_EQ(1u, m);
     EXPECT_EQ((std::vector<realT>{0, 1}), p);
-    EXPECT_LT((states[m] - st.z0).norm(), 1e-12);
+    EXPECT_LT((states[m] - st.z0).norm(), tests::tol_tight);
     auto [mn, pn, nondestructive] = measure(psi, gt.Id(2), {0}, 2, false);
     EXPECT_EQ(1u, mn);
-    EXPECT_LT((nondestructive[mn] - psi).norm(), 1e-12);
+    EXPECT_LT((nondestructive[mn] - psi).norm(), tests::tol_tight);
 }
 
 TEST(qpp_measure, KrausInitList) {
     auto [m, p, states] = measure(st.z1, {mprj({0}), mprj({1})});
     EXPECT_EQ(1u, m);
     EXPECT_EQ((std::vector<realT>{0, 1}), p);
-    EXPECT_LT((states[m] - st.z1).norm(), 1e-12);
+    EXPECT_LT((states[m] - st.z1).norm(), tests::tol_tight);
 }
 
 TEST(qpp_measure, SubsysKrausInitList) {
@@ -82,7 +84,7 @@ TEST(qpp_measure, SubsysKrausInitList) {
         psi, {mprj({0}, 3), mprj({1}, 3), mprj({2}, 3)}, {0}, {3, 2}, false);
     EXPECT_EQ(2u, m);
     EXPECT_EQ((std::vector<realT>{0, 0, 1}), p);
-    EXPECT_LT((states[m] - psi).norm(), 1e-12);
+    EXPECT_LT((states[m] - psi).norm(), tests::tol_tight);
 }
 
 TEST(qpp_measure, SubsysKrausInitListQubits) {
@@ -90,7 +92,7 @@ TEST(qpp_measure, SubsysKrausInitListQubits) {
     auto [m, p, states] = measure(psi, {mprj({0}), mprj({1})}, {0}, 2, false);
     EXPECT_EQ(1u, m);
     EXPECT_EQ((std::vector<realT>{0, 1}), p);
-    EXPECT_LT((states[m] - psi).norm(), 1e-12);
+    EXPECT_LT((states[m] - psi).norm(), tests::tol_tight);
 }
 
 TEST(qpp_measure, KrausVector) {
@@ -98,7 +100,7 @@ TEST(qpp_measure, KrausVector) {
     auto [m, p, states] = measure(mprj({1}), Ks);
     EXPECT_EQ(1u, m);
     EXPECT_EQ((std::vector<realT>{0, 1}), p);
-    EXPECT_LT((states[m] - mprj({1})).norm(), 1e-12);
+    EXPECT_LT((states[m] - mprj({1})).norm(), tests::tol_tight);
 }
 
 TEST(qpp_measure, SubsysKrausVector) {
@@ -106,7 +108,7 @@ TEST(qpp_measure, SubsysKrausVector) {
     auto [m, p, states] = measure(mprj({2, 1}, {3, 2}), Ks, {0}, {3, 2});
     EXPECT_EQ(2u, m);
     EXPECT_EQ((std::vector<realT>{0, 0, 1}), p);
-    EXPECT_LT((states[m] - mprj({1})).norm(), 1e-12);
+    EXPECT_LT((states[m] - mprj({1})).norm(), tests::tol_tight);
 }
 
 TEST(qpp_measure, SubsysKrausVectorQubits) {
@@ -115,7 +117,7 @@ TEST(qpp_measure, SubsysKrausVectorQubits) {
     auto [m, p, states] = measure(psi, Ks, {0}, 2, false);
     EXPECT_EQ(1u, m);
     EXPECT_EQ((std::vector<realT>{0, 1}), p);
-    EXPECT_LT((states[m] - psi).norm(), 1e-12);
+    EXPECT_LT((states[m] - psi).norm(), tests::tol_tight);
 }
 
 TEST(qpp_measure_seq, Qubits) {
@@ -123,10 +125,10 @@ TEST(qpp_measure_seq, Qubits) {
     auto [m, p, state] = measure_seq(psi, {2, 0}, 2, true);
     EXPECT_EQ((std::vector<idx>{1, 1}), m);
     EXPECT_EQ((std::vector<realT>{1, 1}), p);
-    EXPECT_LT((state - st.z0).norm(), 1e-12);
+    EXPECT_LT((state - st.z0).norm(), tests::tol_tight);
     auto [mn, pn, unchanged] = measure_seq(psi, {2, 0}, 2, false);
     EXPECT_EQ((std::vector<idx>{1, 1}), mn);
-    EXPECT_LT((unchanged - psi).norm(), 1e-12);
+    EXPECT_LT((unchanged - psi).norm(), tests::tol_tight);
 }
 
 TEST(qpp_measure_seq, Qudits) {
@@ -143,7 +145,7 @@ TEST(qpp_measure_seq, Qudits) {
     ket expected_psi_final_d = mket({1, 0}, {2, 2});
     EXPECT_EQ(expected_ms_d, ms_d);
     EXPECT_EQ(expected_ps_d, ps_d);
-    EXPECT_NEAR(norm(psi_final_d - expected_psi_final_d), 0, 1e-5);
+    EXPECT_NEAR(norm(psi_final_d - expected_psi_final_d), 0, tests::tol);
 
     // destructive, density matrix
     cmat rho_final_d;
@@ -153,7 +155,7 @@ TEST(qpp_measure_seq, Qudits) {
     cmat expected_rho_final_d = mprj({1, 0}, {2, 2});
     EXPECT_EQ(expected_ms_d, ms_d);
     EXPECT_EQ(expected_ps_d, ps_d);
-    EXPECT_NEAR(norm(rho_final_d - expected_rho_final_d), 0, 1e-5);
+    EXPECT_NEAR(norm(rho_final_d - expected_rho_final_d), 0, tests::tol);
 
     // non-destructive, non-repetitive
     auto [ms_nd, ps_nd, psi_final_nd] = measure_seq(psi, target, dims, false);
@@ -162,7 +164,7 @@ TEST(qpp_measure_seq, Qudits) {
     ket expected_psi_final_nd = psi;
     EXPECT_EQ(expected_ms_nd, ms_nd);
     EXPECT_EQ(expected_ps_nd, ps_nd);
-    EXPECT_NEAR(norm(psi_final_nd - expected_psi_final_nd), 0, 1e-5);
+    EXPECT_NEAR(norm(psi_final_nd - expected_psi_final_nd), 0, tests::tol);
 
     // non-destructive, repetitive, same target (different order)
     target = {3, 0, 4, 2};
@@ -173,7 +175,7 @@ TEST(qpp_measure_seq, Qudits) {
     expected_psi_final_nd = psi;
     EXPECT_EQ(expected_ms_nd, ms_nd);
     EXPECT_EQ(expected_ps_nd, ps_nd);
-    EXPECT_NEAR(norm(psi_final_nd - expected_psi_final_nd), 0, 1e-5);
+    EXPECT_NEAR(norm(psi_final_nd - expected_psi_final_nd), 0, tests::tol);
 
     // non-destructive, repetitive, same target (different order), density
     // matrix
@@ -186,37 +188,37 @@ TEST(qpp_measure_seq, Qudits) {
     cmat expected_rho_final_nd = rho;
     EXPECT_EQ(expected_ms_nd, ms_nd);
     EXPECT_EQ(expected_ps_nd, ps_nd);
-    EXPECT_NEAR(norm(rho_final_nd - expected_rho_final_nd), 0, 1e-5);
+    EXPECT_NEAR(norm(rho_final_nd - expected_rho_final_nd), 0, tests::tol);
 }
 
 TEST(qpp_reset, Qudits) {
     const ket psi = mket({2, 1}, std::vector<idx>{3, 2});
-    EXPECT_LT((reset(psi, {0}, {3, 2}) - mket({0, 1}, {3, 2})).norm(), 1e-12);
+    EXPECT_LT((reset(psi, {0}, {3, 2}) - mket({0, 1}, {3, 2})).norm(), tests::tol_tight);
     EXPECT_LT((reset(prj(psi), {0}, {3, 2}) - mprj({0, 1}, {3, 2})).norm(),
-              1e-12);
+              tests::tol_tight);
 }
 
 TEST(qpp_reset, Qubits) {
     const ket psi = mket({1, 1});
-    EXPECT_LT((reset(psi, {1}) - mket({1, 0})).norm(), 1e-12);
-    EXPECT_LT((reset(prj(psi), {1}) - mprj({1, 0})).norm(), 1e-12);
+    EXPECT_LT((reset(psi, {1}) - mket({1, 0})).norm(), tests::tol_tight);
+    EXPECT_LT((reset(prj(psi), {1}) - mprj({1, 0})).norm(), tests::tol_tight);
 }
 
 TEST(qpp_sample, Qudits) {
     const ket psi = mket({2, 1}, std::vector<idx>{3, 2});
     auto [m, p] = sample(psi, {1, 0}, {3, 2});
     EXPECT_EQ((std::vector<idx>{1, 2}), m);
-    EXPECT_NEAR(1, p, 1e-12);
+    EXPECT_NEAR(1, p, tests::tol_tight);
     auto [mr, pr] = sample(prj(psi), {0}, {3, 2});
     EXPECT_EQ((std::vector<idx>{2}), mr);
-    EXPECT_NEAR(1, pr, 1e-12);
+    EXPECT_NEAR(1, pr, tests::tol_tight);
 }
 
 TEST(qpp_sample, Qubits) {
     const ket psi = mket({1, 0, 1});
     auto [m, p] = sample(psi, {2, 0});
     EXPECT_EQ((std::vector<idx>{1, 1}), m);
-    EXPECT_NEAR(1, p, 1e-12);
+    EXPECT_NEAR(1, p, tests::tol_tight);
 }
 
 TEST(qpp_sample, MultipleRunsQudits) {

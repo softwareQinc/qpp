@@ -3,6 +3,8 @@
 
 #include "gtest/gtest.h"
 
+#include "tests/util.hpp"
+
 #include "qpp/qpp.hpp"
 
 using namespace qpp;
@@ -77,7 +79,7 @@ TEST(qpp_QCircuit_adjoint, AllTests) {
     combined.compose_circuit(inverse, 0);
     QEngine engine{combined};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - st.z0), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - st.z0), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_begin, Iterator) {
@@ -125,7 +127,7 @@ TEST(qpp_QCircuit_cCTRL, MultipleCtrlsMultipleTargets) {
     q3.cCTRL(kron(gt.Xd(3), gt.Xd(3)), {0, 1}, std::vector<idx>{1, 2});
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 1, 2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 1, 2}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(3, 2);
     qc.gate(gt.X, 0).gate(gt.X, 1);
@@ -135,7 +137,7 @@ TEST(qpp_QCircuit_cCTRL, MultipleCtrlsMultipleTargets) {
     QEngine engine{qc};
     engine.execute();
     EXPECT_EQ((std::vector<idx>{1, 1}), engine.get_dits());
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_cCTRL, MultipleCtrlsSingleTarget) {
@@ -148,7 +150,7 @@ TEST(qpp_QCircuit_cCTRL, MultipleCtrlsSingleTarget) {
     q3.cCTRL(gt.Xd(3), std::vector<idx>{0, 1}, 1);
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 2}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(2, 2);
     qc.gate(gt.X, 0);
@@ -158,7 +160,7 @@ TEST(qpp_QCircuit_cCTRL, MultipleCtrlsSingleTarget) {
     QEngine engine{qc};
     engine.execute();
     EXPECT_EQ((std::vector<idx>{1, 1}), engine.get_dits());
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_cCTRL, SingleCtrlMultipleTargets) {
@@ -168,7 +170,7 @@ TEST(qpp_QCircuit_cCTRL, SingleCtrlMultipleTargets) {
     q3.cCTRL(kron(gt.Xd(3), gt.Xd(3)), 0, std::vector<idx>{1, 2});
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 2, 2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 2, 2}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(3, 1);
     qc.gate(gt.X, 0).gate(gt.X, 1).measure(0, 0, false);
@@ -177,7 +179,7 @@ TEST(qpp_QCircuit_cCTRL, SingleCtrlMultipleTargets) {
     QEngine engine{qc};
     engine.execute();
     EXPECT_EQ((std::vector<idx>{1}), engine.get_dits());
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_cCTRL, SingleCtrlSingleTarget) {
@@ -189,7 +191,7 @@ TEST(qpp_QCircuit_cCTRL, SingleCtrlSingleTarget) {
         .cCTRL(gt.Xd(3), 0, 1);
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 2}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(2, 1);
     qc.gate(gt.X, 0).measure(0, 0, false).cCTRL(gt.X, 0, 1);
@@ -197,7 +199,7 @@ TEST(qpp_QCircuit_cCTRL, SingleCtrlSingleTarget) {
     QEngine engine{qc};
     engine.execute();
     EXPECT_EQ((std::vector<idx>{1}), engine.get_dits());
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_cCTRL_fan, MultipleCtrlsMultipleTargets) {
@@ -209,7 +211,7 @@ TEST(qpp_QCircuit_cCTRL_fan, MultipleCtrlsMultipleTargets) {
     QEngine engine{qc};
     engine.execute();
     EXPECT_EQ((std::vector<idx>{1, 1}), engine.get_dits());
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1})), tests::tol_tight);
 
     // qutrits: both classical controls are 2, so Xd(3)^2 acts on each target
     QCircuit qc3(3, 2, 3);
@@ -219,7 +221,7 @@ TEST(qpp_QCircuit_cCTRL_fan, MultipleCtrlsMultipleTargets) {
     QEngine engine3{qc3};
     engine3.execute();
     EXPECT_EQ((std::vector<idx>{2, 2}), engine3.get_dits());
-    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2, 2, 2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2, 2, 2}, 3)), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_cCTRL_fan, SingleCtrlMultipleTargets) {
@@ -230,7 +232,7 @@ TEST(qpp_QCircuit_cCTRL_fan, SingleCtrlMultipleTargets) {
     EXPECT_EQ(3u, qc.get_gate_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1})), tests::tol_tight);
 
     // qutrits
     QCircuit qc3(3, 1, 3);
@@ -240,7 +242,7 @@ TEST(qpp_QCircuit_cCTRL_fan, SingleCtrlMultipleTargets) {
     QEngine engine3{qc3};
     engine3.execute();
     EXPECT_EQ((std::vector<idx>{2}), engine3.get_dits());
-    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2, 2, 2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2, 2, 2}, 3)), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_cend, AllTests) {
@@ -263,7 +265,7 @@ TEST(qpp_QCircuit_compose_circuit, AllTests) {
     q3.compose_circuit(o3, 1);
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 1}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(2), other(1);
     other.gate(gt.X, 0);
@@ -272,7 +274,7 @@ TEST(qpp_QCircuit_compose_circuit, AllTests) {
     EXPECT_EQ(1u, qc.get_gate_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_compose_CTRL_circuit, AllTests) {
@@ -283,7 +285,7 @@ TEST(qpp_QCircuit_compose_CTRL_circuit, AllTests) {
     q3.compose_CTRL_circuit({0}, o3, 1);
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 2}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(2), other(1);
     qc.gate(gt.X, 0);
@@ -293,7 +295,7 @@ TEST(qpp_QCircuit_compose_CTRL_circuit, AllTests) {
     EXPECT_EQ(2u, qc.get_gate_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_compress, AllTests) {
@@ -303,7 +305,7 @@ TEST(qpp_QCircuit_compress, AllTests) {
     EXPECT_EQ(1u, q3.get_nq());
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({1}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(3, 2);
     qc.gate(gt.X, 1).compress();
@@ -311,7 +313,7 @@ TEST(qpp_QCircuit_compress, AllTests) {
     EXPECT_EQ(1u, qc.get_gate_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_cond_if, AllTests) {
@@ -323,7 +325,7 @@ TEST(qpp_QCircuit_cond_if, AllTests) {
         .cond_end();
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 1}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(2, 1);
     qc.measure(0, 0, false);
@@ -335,7 +337,7 @@ TEST(qpp_QCircuit_cond_if, AllTests) {
     EXPECT_TRUE(qc.validate_conditionals());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 0})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 0})), tests::tol_tight);
 
     QCircuit true_branch(2, 1);
     true_branch.gate(gt.X, 0).measure(0, 0, false);
@@ -343,7 +345,7 @@ TEST(qpp_QCircuit_cond_if, AllTests) {
     QEngine true_engine{true_branch};
     true_engine.execute();
     EXPECT_EQ((std::vector<idx>{1}), true_engine.get_dits());
-    EXPECT_NEAR(0, norm(true_engine.get_state() - mket({1, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(true_engine.get_state() - mket({1, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_cond_else, AllTests) {
@@ -357,7 +359,7 @@ TEST(qpp_QCircuit_cond_else, AllTests) {
         .cond_end();
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 1}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(3, 1);
     qc.measure(0, 0, false);
@@ -371,7 +373,7 @@ TEST(qpp_QCircuit_cond_else, AllTests) {
     EXPECT_TRUE(qc.validate_conditionals());
     QEngine false_engine{qc};
     false_engine.execute();
-    EXPECT_NEAR(0, norm(false_engine.get_state() - mket({0, 0, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(false_engine.get_state() - mket({0, 0, 1})), tests::tol_tight);
 
     QCircuit true_branch(3, 1);
     true_branch.gate(gt.X, 0).measure(0, 0, false);
@@ -379,7 +381,7 @@ TEST(qpp_QCircuit_cond_else, AllTests) {
     true_branch.cond_else().gate(gt.X, 2).cond_end();
     QEngine true_engine{true_branch};
     true_engine.execute();
-    EXPECT_NEAR(0, norm(true_engine.get_state() - mket({1, 1, 0})), 1e-12);
+    EXPECT_NEAR(0, norm(true_engine.get_state() - mket({1, 1, 0})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_cond_while, AllTests) {
@@ -391,7 +393,7 @@ TEST(qpp_QCircuit_cond_while, AllTests) {
         .cond_end();
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({2}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(2, 2);
     auto pred = [](auto dits) { return !(dits[0] == 1 && dits[1] == 1); };
@@ -410,7 +412,7 @@ TEST(qpp_QCircuit_cond_while, AllTests) {
     QEngine engine{terminating};
     engine.execute();
     EXPECT_EQ((std::vector<idx>{1}), engine.get_dits());
-    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_cond_end, AllTests) {
@@ -432,7 +434,7 @@ TEST(qpp_QCircuit_couple_circuit_left, AllTests) {
     q3.couple_circuit_left(o3, {1});
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 1}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(2), other(1);
     other.gate(gt.X, 0);
@@ -441,7 +443,7 @@ TEST(qpp_QCircuit_couple_circuit_left, AllTests) {
     EXPECT_EQ(1u, qc.get_gate_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_couple_circuit_right, AllTests) {
@@ -451,7 +453,7 @@ TEST(qpp_QCircuit_couple_circuit_right, AllTests) {
     q3.couple_circuit_right(o3, {1});
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 1}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(2), other(1);
     other.gate(gt.X, 0);
@@ -460,7 +462,7 @@ TEST(qpp_QCircuit_couple_circuit_right, AllTests) {
     EXPECT_EQ(1u, qc.get_gate_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_CTRL, MultipleCtrlsMultipleTargets) {
@@ -470,7 +472,7 @@ TEST(qpp_QCircuit_CTRL, MultipleCtrlsMultipleTargets) {
     q3.CTRL(kron(gt.Xd(3), gt.Xd(3)), {0, 1}, std::vector<idx>{2, 3});
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 2, 2, 2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 2, 2, 2}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(4);
     qc.gate(gt.X, 0).gate(gt.X, 1).gate(gt.X, 2);
@@ -478,7 +480,7 @@ TEST(qpp_QCircuit_CTRL, MultipleCtrlsMultipleTargets) {
     EXPECT_EQ(4u, qc.get_gate_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_CTRL, MultipleCtrlsSingleTarget) {
@@ -488,7 +490,7 @@ TEST(qpp_QCircuit_CTRL, MultipleCtrlsSingleTarget) {
     q3.CTRL(gt.Xd(3), std::vector<idx>{0, 1}, 2);
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 2, 2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 2, 2}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(3);
     qc.gate(gt.X, 0).gate(gt.X, 1);
@@ -496,7 +498,7 @@ TEST(qpp_QCircuit_CTRL, MultipleCtrlsSingleTarget) {
     EXPECT_EQ(3u, qc.get_gate_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_CTRL, SingleCtrlMultipleTargets) {
@@ -506,7 +508,7 @@ TEST(qpp_QCircuit_CTRL, SingleCtrlMultipleTargets) {
     q3.CTRL(kron(gt.Xd(3), gt.Xd(3)), 0, std::vector<idx>{1, 2});
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 2, 2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 2, 2}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(3);
     qc.gate(gt.X, 0).gate(gt.X, 1);
@@ -514,7 +516,7 @@ TEST(qpp_QCircuit_CTRL, SingleCtrlMultipleTargets) {
     EXPECT_EQ(3u, qc.get_gate_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_CTRL, SingleCtrlSingleTarget) {
@@ -523,14 +525,14 @@ TEST(qpp_QCircuit_CTRL, SingleCtrlSingleTarget) {
     q3.gate(gt.Xd(3), 0).gate(gt.Xd(3), 0).CTRL(gt.Xd(3), 0, 1);
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 2}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(2);
     qc.gate(gt.X, 0).CTRL(gt.X, 0, 1);
     EXPECT_EQ(2u, qc.get_gate_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_CTRL_fan, MultipleCtrlsMultipleTargets) {
@@ -542,7 +544,7 @@ TEST(qpp_QCircuit_CTRL_fan, MultipleCtrlsMultipleTargets) {
     QEngine engine{qc};
     engine.execute();
     std::cout << disp(dirac(engine.get_state())) << '\n';
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1, 1})), tests::tol_tight);
 
     // qutrits: controls in |2> apply Xd(3)^2 to each target
     QCircuit qc3(4, 0, 3);
@@ -551,7 +553,7 @@ TEST(qpp_QCircuit_CTRL_fan, MultipleCtrlsMultipleTargets) {
     qc3.CTRL_fan(gt.Xd(3), {0, 1}, {2, 3});
     QEngine engine3{qc3};
     engine3.execute();
-    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2, 2, 2, 2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2, 2, 2, 2}, 3)), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_CTRL_fan, SingleCtrlMultipleTargets) {
@@ -562,7 +564,7 @@ TEST(qpp_QCircuit_CTRL_fan, SingleCtrlMultipleTargets) {
     QEngine engine{qc};
     engine.execute();
     std::cout << disp(dirac(engine.get_state())) << '\n';
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1})), tests::tol_tight);
 
     // qutrits
     QCircuit qc3(3, 0, 3);
@@ -570,7 +572,7 @@ TEST(qpp_QCircuit_CTRL_fan, SingleCtrlMultipleTargets) {
     qc3.CTRL_fan(gt.Xd(3), 0, {1, 2});
     QEngine engine3{qc3};
     engine3.execute();
-    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2, 2, 2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2, 2, 2}, 3)), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_discard, MultipleTargets) {
@@ -579,7 +581,7 @@ TEST(qpp_QCircuit_discard, MultipleTargets) {
     q3.gate(gt.Xd(3), 1).discard({0, 2});
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({1}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(3);
     qc.discard({0, 2});
@@ -593,7 +595,7 @@ TEST(qpp_QCircuit_discard, SingleTarget) {
     q3.gate(gt.Xd(3), 0).discard(1);
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({1}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(2);
     qc.gate(gt.X, 0).discard(1);
@@ -601,7 +603,7 @@ TEST(qpp_QCircuit_discard, SingleTarget) {
     EXPECT_EQ(2u, qc.get_step_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_end, Iterator) {
@@ -636,14 +638,14 @@ TEST(qpp_QCircuit_gate, ThreeQudits) {
     q3.gate(cmat::Identity(27, 27), 0, 1, 2);
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 0, 0}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 0, 0}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(3);
     qc.gate(cmat::Identity(8, 8), 0, 1, 2);
     EXPECT_EQ(1u, qc.get_gate_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 0, 0})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 0, 0})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_gate, TwoQudits) {
@@ -652,14 +654,14 @@ TEST(qpp_QCircuit_gate, TwoQudits) {
     q3.gate(kron(gt.Xd(3), gt.Xd(3)), 0, 1);
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 1}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(2);
     qc.gate(gt.X, 0).gate(gt.CNOT, 0, 1);
     EXPECT_EQ(2u, qc.get_gate_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_gate, SingleQudit) {
@@ -668,14 +670,14 @@ TEST(qpp_QCircuit_gate, SingleQudit) {
     q3.gate(gt.Xd(3), 1);
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 1}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(2);
     qc.gate(gt.X, 1);
     EXPECT_EQ(1u, qc.get_gate_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_gate, JointQudits) {
@@ -684,14 +686,14 @@ TEST(qpp_QCircuit_gate, JointQudits) {
     q3.gate(kron(gt.Xd(3), gt.Xd(3)), {0, 2});
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 0, 1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 0, 1}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(3);
     qc.gate(gt.X, 0).gate(gt.CNOT, {0, 2});
     EXPECT_EQ(2u, qc.get_gate_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_gate_fan, SpecificQudits) {
@@ -700,14 +702,14 @@ TEST(qpp_QCircuit_gate_fan, SpecificQudits) {
     q3.gate_fan(gt.Xd(3), {0, 2});
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 0, 1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 0, 1}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(3);
     qc.gate_fan(gt.X, {0, 2});
     EXPECT_EQ(2u, qc.get_gate_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_gate_fan, AllQudits) {
@@ -716,14 +718,14 @@ TEST(qpp_QCircuit_gate_fan, AllQudits) {
     q3.gate_fan(gt.Xd(3));
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 1, 1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 1, 1}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(3);
     qc.gate_fan(gt.X);
     EXPECT_EQ(3u, qc.get_gate_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_get_clean_dits, AllTests) {
@@ -819,7 +821,7 @@ TEST(qpp_QCircuit_get_gate_count, TotalGateCount) {
     EXPECT_EQ(2u, qc.get_gate_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0})), tests::tol_tight);
 }
 TEST(qpp_QCircuit_get_gate_count, SpecificGateCount) {
     // qutrits
@@ -834,7 +836,7 @@ TEST(qpp_QCircuit_get_gate_count, SpecificGateCount) {
     EXPECT_EQ(1u, qc.get_gate_count(gt.Z));
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() + mket({1, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() + mket({1, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_get_gate_depth, TotalGateDepth) {
@@ -1128,7 +1130,7 @@ TEST(qpp_QCircuit_kron, AllTests) {
     q3.kron(o3);
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 1}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(1), other(2);
     qc.gate(gt.X, 0);
@@ -1138,7 +1140,7 @@ TEST(qpp_QCircuit_kron, AllTests) {
     EXPECT_EQ(2u, qc.get_gate_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_measureV, JointMultipleTargets) {
@@ -1148,7 +1150,7 @@ TEST(qpp_QCircuit_measureV, JointMultipleTargets) {
     QEngine e3{q3};
     e3.execute();
     EXPECT_EQ(4u, e3.get_dits()[0]);
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 1}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(2, 2);
     qc.gate_fan(gt.X).measureV(cmat::Identity(4, 4), {0, 1}, 0, false);
@@ -1156,7 +1158,7 @@ TEST(qpp_QCircuit_measureV, JointMultipleTargets) {
     QEngine engine{qc};
     engine.execute();
     EXPECT_EQ(3u, engine.get_dits()[0]);
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_measureV, SingleTarget) {
@@ -1166,7 +1168,7 @@ TEST(qpp_QCircuit_measureV, SingleTarget) {
     QEngine e3{q3};
     e3.execute();
     EXPECT_EQ(0u, e3.get_dits()[0]);
-    EXPECT_NEAR(0, norm(e3.get_state() - gt.Fd(3) * mket({0}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - gt.Fd(3) * mket({0}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(1, 1);
     qc.gate(gt.H, 0).measureV(gt.H, 0, 0, false);
@@ -1174,7 +1176,7 @@ TEST(qpp_QCircuit_measureV, SingleTarget) {
     QEngine engine{qc};
     engine.execute();
     EXPECT_EQ((std::vector<idx>{0}), engine.get_dits());
-    EXPECT_NEAR(0, norm(engine.get_state() - st.x0), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - st.x0), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_measure, MultipleTargets) {
@@ -1184,7 +1186,7 @@ TEST(qpp_QCircuit_measure, MultipleTargets) {
     QEngine e3{q3};
     e3.execute();
     EXPECT_EQ((std::vector<idx>{2, 0}), e3.get_dits());
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 0}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 0}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(2, 2);
     qc.gate(gt.X, 0).measure({0, 1}, 0, false);
@@ -1193,7 +1195,7 @@ TEST(qpp_QCircuit_measure, MultipleTargets) {
     QEngine engine{qc};
     engine.execute();
     EXPECT_EQ((std::vector<idx>{1, 0}), engine.get_dits());
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_measure, SingleTarget) {
@@ -1210,7 +1212,7 @@ TEST(qpp_QCircuit_measure, SingleTarget) {
     QEngine engine{qc};
     engine.execute();
     EXPECT_EQ((std::vector<idx>{1}), engine.get_dits());
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_measure_all, AllTests) {
@@ -1231,7 +1233,7 @@ TEST(qpp_QCircuit_measure_all, AllTests) {
     QEngine engine{qc};
     engine.execute();
     EXPECT_EQ((std::vector<idx>{1, 0, 1}), engine.get_dits());
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_nop, AllTests) {
@@ -1240,7 +1242,7 @@ TEST(qpp_QCircuit_nop, AllTests) {
     q3.nop();
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({0}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({0}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(1);
     qc.nop();
@@ -1283,7 +1285,7 @@ TEST(qpp_QCircuit_post_select, MultipleTargets) {
     QEngine e3{q3};
     e3.execute();
     EXPECT_EQ((std::vector<idx>{2, 1}), e3.get_dits());
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({2, 1}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc{2, 2};
     qc.gate_fan(gt.H, {0, 1});
@@ -1310,7 +1312,7 @@ TEST(qpp_QCircuit_post_select, SingleTarget) {
     QEngine e3{q3};
     e3.execute();
     EXPECT_EQ(2u, e3.get_dits()[0]);
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({2}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc{2, 2};
     qc.gate_fan(gt.H, {0, 1});
@@ -1341,7 +1343,7 @@ TEST(qpp_QCircuit_post_selectV, MultipleTargets) {
     EXPECT_EQ(0u, e3.get_dits()[0]);
     EXPECT_NEAR(
         0, norm(e3.get_state() - kron(gt.Fd(3), gt.Fd(3)) * mket({0, 0}, 3)),
-        1e-12);
+        tests::tol_tight);
     // qubits
     QCircuit qc{2, 2};
     cmat HH_basis = kron(gt.H, gt.H);
@@ -1358,7 +1360,7 @@ TEST(qpp_QCircuit_post_selectV, MultipleTargets) {
     ket expected_state = kron(st.minus(), st.plus());
 
     ASSERT_EQ(dits, expected_dits);
-    ASSERT_NEAR(0, norm(state - expected_state), 1e-5);
+    ASSERT_NEAR(0, norm(state - expected_state), tests::tol);
 }
 
 TEST(qpp_QCircuit_post_selectV, SingleTarget) {
@@ -1384,7 +1386,7 @@ TEST(qpp_QCircuit_post_selectV, SingleTarget) {
     ket expected_state = kron(st.minus(), st.minus());
 
     ASSERT_EQ(dits, expected_dits);
-    ASSERT_NEAR(0, norm(state - expected_state), 1e-5);
+    ASSERT_NEAR(0, norm(state - expected_state), tests::tol);
 }
 
 TEST(qpp_QCircuit_QFT, AllQudits) {
@@ -1393,7 +1395,7 @@ TEST(qpp_QCircuit_QFT, AllQudits) {
     q3.QFT();
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - ket::Ones(9) / 3.), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - ket::Ones(9) / 3.), tests::tol_tight);
     // qubits
     QCircuit qc(2);
     qc.QFT();
@@ -1402,7 +1404,7 @@ TEST(qpp_QCircuit_QFT, AllQudits) {
     QEngine engine{qc};
     engine.execute();
     const ket expected = ket::Ones(4) / 2.;
-    EXPECT_NEAR(0, norm(engine.get_state() - expected), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - expected), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_QFT, SpecificQudits) {
@@ -1415,7 +1417,7 @@ TEST(qpp_QCircuit_QFT, SpecificQudits) {
         0,
         norm(e3.get_state() - kron(kron(gt.Fd(3) * mket({0}, 3), mket({0}, 3)),
                                    gt.Fd(3) * mket({0}, 3))),
-        1e-12);
+        tests::tol_tight);
     // qubits
     QCircuit qc(3);
     qc.QFT({0, 2});
@@ -1424,7 +1426,7 @@ TEST(qpp_QCircuit_QFT, SpecificQudits) {
     QEngine engine{qc};
     engine.execute();
     const ket expected = kron(kron(st.x0, st.z0), st.x0);
-    EXPECT_NEAR(0, norm(engine.get_state() - expected), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - expected), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_remove_clean_dit, AllTests) {
@@ -1489,14 +1491,14 @@ TEST(qpp_QCircuit_replicate, AllTests) {
     q3.gate(gt.Xd(3), 0).replicate(2);
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({2}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(1);
     qc.gate(gt.X, 0).replicate(3);
     EXPECT_EQ(3u, qc.get_gate_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_reset, MultipleTargets) {
@@ -1505,14 +1507,14 @@ TEST(qpp_QCircuit_reset, MultipleTargets) {
     q3.gate_fan(gt.Xd(3)).reset({0, 2});
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 1, 0}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 1, 0}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(3);
     qc.gate_fan(gt.X).reset({0, 2});
     EXPECT_EQ(2u, qc.get_step_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 1, 0})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 1, 0})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_reset, SingleTarget) {
@@ -1521,14 +1523,14 @@ TEST(qpp_QCircuit_reset, SingleTarget) {
     q3.gate_fan(gt.Xd(3)).reset(1);
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 0}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 0}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(2);
     qc.gate_fan(gt.X).reset(1);
     EXPECT_EQ(2u, qc.get_step_count());
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_set_dits_runtime, AllTests) {
@@ -1563,14 +1565,14 @@ TEST(qpp_QCircuit_TFQ, AllQudits) {
     q3.gate(gt.Xd(3), 0).QFT().TFQ();
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 0}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 0}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(2);
     qc.gate(gt.X, 0).gate(gt.X, 1).QFT().TFQ();
     EXPECT_GT(qc.get_gate_count(), 2u);
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_TFQ, SpecificQudits) {
@@ -1579,7 +1581,7 @@ TEST(qpp_QCircuit_TFQ, SpecificQudits) {
     q3.gate(gt.Xd(3), 2).QFT({0, 2}).TFQ({0, 2});
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 0, 1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 0, 1}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(3);
     qc.gate(gt.X, 0).gate(gt.X, 2).QFT({0, 2}).TFQ({0, 2});
@@ -1587,7 +1589,7 @@ TEST(qpp_QCircuit_TFQ, SpecificQudits) {
     EXPECT_TRUE(qc.is_clean_qudit(1));
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0, 1})), tests::tol_tight);
 }
 
 TEST(qpp_QCircuit_to_JSON, AllTests) {
@@ -1662,7 +1664,7 @@ TEST(qpp_compose_circuit, AllTests) {
     auto c3 = qpp::compose_circuit(a3, b3, 1);
     QEngine e3{c3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 1}, 3)), tests::tol_tight);
     // qubits
     QCircuit a(2), b(1);
     b.gate(gt.X, 0);
@@ -1671,7 +1673,7 @@ TEST(qpp_compose_circuit, AllTests) {
     EXPECT_EQ(1u, result.get_gate_count());
     QEngine engine{result};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 1})), tests::tol_tight);
 }
 
 TEST(qpp_compose_CTRL_circuit, AllTests) {
@@ -1743,7 +1745,7 @@ TEST(qpp_couple_circuit_left, AllTests) {
     auto c3 = qpp::couple_circuit_left(a3, b3, {0});
     QEngine e3{c3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({1}, 3)), tests::tol_tight);
     // qubits
     QCircuit a(1), b(1);
     b.gate(gt.X, 0);
@@ -1752,7 +1754,7 @@ TEST(qpp_couple_circuit_left, AllTests) {
     EXPECT_EQ(1u, result.get_gate_count());
     QEngine engine{result};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), tests::tol_tight);
 }
 
 TEST(qpp_couple_circuit_right, AllTests) {
@@ -1762,7 +1764,7 @@ TEST(qpp_couple_circuit_right, AllTests) {
     auto c3 = qpp::couple_circuit_right(a3, b3, {0});
     QEngine e3{c3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({1}, 3)), tests::tol_tight);
     // qubits
     QCircuit a(1), b(1);
     b.gate(gt.X, 0);
@@ -1771,7 +1773,7 @@ TEST(qpp_couple_circuit_right, AllTests) {
     EXPECT_EQ(1u, result.get_gate_count());
     QEngine engine{result};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), tests::tol_tight);
 }
 
 TEST(qpp_kron, QCircuitAllTests) {
@@ -1782,7 +1784,7 @@ TEST(qpp_kron, QCircuitAllTests) {
     auto c3 = qpp::kron(a3, b3);
     QEngine e3{c3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({1, 1}, 3)), tests::tol_tight);
     // qubits
     QCircuit a(1), b(2);
     a.gate(gt.X, 0);
@@ -1792,7 +1794,7 @@ TEST(qpp_kron, QCircuitAllTests) {
     EXPECT_EQ(2u, result.get_gate_count());
     QEngine engine{result};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0, 1})), tests::tol_tight);
 }
 
 TEST(qpp_qpe_circuit, AllTests) {
@@ -1800,14 +1802,14 @@ TEST(qpp_qpe_circuit, AllTests) {
     auto q3 = qpe_circuit(gt.Zd(3), 2, true, 3);
     QEngine e3{q3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 0, 0}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({0, 0, 0}, 3)), tests::tol_tight);
     // qubits
     const auto qc = qpe_circuit(gt.Z, 2);
     EXPECT_EQ(3u, qc.get_nq());
     EXPECT_GT(qc.get_gate_count(), 0u);
     QEngine engine{qc};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 0, 0})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 0, 0})), tests::tol_tight);
 }
 
 TEST(qpp_state_prep_circuit, Qubits) {
@@ -1818,7 +1820,7 @@ TEST(qpp_state_prep_circuit, Qubits) {
         EXPECT_EQ(n, qc.get_nq());
         EXPECT_EQ(0, qc.get_nc());
         ket result = QEngine{qc}.execute().get_state();
-        EXPECT_NEAR(0, norm(result - psi), 1e-5);
+        EXPECT_NEAR(0, norm(result - psi), tests::tol);
     }
 }
 
@@ -1830,14 +1832,14 @@ TEST(qpp_state_prep_circuit, KnownStates) {
     for (auto&& psi : states) {
         QCircuit qc = state_prep_circuit(psi);
         ket result = QEngine{qc}.execute().get_state();
-        EXPECT_NEAR(0, norm(result - psi), 1e-5);
+        EXPECT_NEAR(0, norm(result - psi), tests::tol);
     }
 
     // global phases are reproduced exactly
-    ket psi = std::exp(1_i * 0.7) * st.GHZ;
+    ket psi = std::exp(1_i * realT{0.7}) * st.GHZ;
     QCircuit qc = state_prep_circuit(psi);
     ket result = QEngine{qc}.execute().get_state();
-    EXPECT_NEAR(0, norm(result - psi), 1e-5);
+    EXPECT_NEAR(0, norm(result - psi), tests::tol);
 }
 
 TEST(qpp_state_prep_circuit, RealAmplitudes) {
@@ -1847,7 +1849,7 @@ TEST(qpp_state_prep_circuit, RealAmplitudes) {
         psi.normalize();
         QCircuit qc = state_prep_circuit(psi);
         ket result = QEngine{qc}.execute().get_state();
-        EXPECT_NEAR(0, norm(result - psi), 1e-5);
+        EXPECT_NEAR(0, norm(result - psi), tests::tol);
         EXPECT_LE(qc.get_gate_count(gt.CNOT), D - 2);
         // only RY rotations and CNOTs
         for (auto&& elem : qc) {
@@ -1879,14 +1881,14 @@ TEST(qpp_state_prep_circuit, BasisStates) {
             QCircuit qc = state_prep_circuit(psi);
             EXPECT_EQ(0, qc.get_gate_count(gt.CNOT));
             ket result = QEngine{qc}.execute().get_state();
-            EXPECT_NEAR(0, norm(result - psi), 1e-5);
+            EXPECT_NEAR(0, norm(result - psi), tests::tol);
 
             // with a phase
             psi[x] = 1_i;
             qc = state_prep_circuit(psi);
             EXPECT_EQ(0, qc.get_gate_count(gt.CNOT));
             result = QEngine{qc}.execute().get_state();
-            EXPECT_NEAR(0, norm(result - psi), 1e-5);
+            EXPECT_NEAR(0, norm(result - psi), tests::tol);
         }
     }
 
@@ -1895,7 +1897,7 @@ TEST(qpp_state_prep_circuit, BasisStates) {
     QCircuit qc = state_prep_circuit(psi);
     EXPECT_EQ(0, qc.get_gate_count(gt.CNOT));
     ket result = QEngine{qc}.execute().get_state();
-    EXPECT_NEAR(0, norm(result - psi), 1e-5);
+    EXPECT_NEAR(0, norm(result - psi), tests::tol);
 }
 
 TEST(qpp_state_prep_circuit, DecomposedMatchesJoint) {
@@ -1906,8 +1908,8 @@ TEST(qpp_state_prep_circuit, DecomposedMatchesJoint) {
         QCircuit qc_joint = state_prep_circuit(psi, 2, false);
         ket result_decomposed = QEngine{qc_decomposed}.execute().get_state();
         ket result_joint = QEngine{qc_joint}.execute().get_state();
-        EXPECT_NEAR(0, norm(result_decomposed - result_joint), 1e-5);
-        EXPECT_NEAR(0, norm(result_joint - psi), 1e-5);
+        EXPECT_NEAR(0, norm(result_decomposed - result_joint), tests::tol);
+        EXPECT_NEAR(0, norm(result_joint - psi), tests::tol);
     }
 }
 
@@ -1917,7 +1919,7 @@ TEST(qpp_state_prep_circuit, Adjoint) {
         ket psi = randket(D);
         QCircuit qc = adjoint(state_prep_circuit(psi));
         ket result = QEngine{qc}.reset(psi).execute().get_state();
-        EXPECT_NEAR(0, norm(result - st.zero(n)), 1e-5);
+        EXPECT_NEAR(0, norm(result - st.zero(n)), tests::tol);
     }
 }
 
@@ -1927,7 +1929,7 @@ TEST(qpp_state_prep_circuit, DensityEngine) {
         ket psi = randket(D);
         QCircuit qc = state_prep_circuit(psi);
         cmat result = QDensityEngine{qc}.execute().get_state();
-        EXPECT_NEAR(0, norm(result - prj(psi)), 1e-5);
+        EXPECT_NEAR(0, norm(result - prj(psi)), tests::tol);
     }
 }
 
@@ -1940,28 +1942,33 @@ TEST(qpp_state_prep_circuit, Qudits) {
             EXPECT_EQ(n, qc.get_nq());
             EXPECT_EQ(d, qc.get_d());
             ket result = QEngine{qc}.execute().get_state();
-            EXPECT_NEAR(0, norm(result - psi), 1e-5);
+            EXPECT_NEAR(0, norm(result - psi), tests::tol);
 
             // computational basis state
             ket basis = st.jn(d - 1, n, d);
             qc = state_prep_circuit(basis, d);
             result = QEngine{qc}.execute().get_state();
-            EXPECT_NEAR(0, norm(result - basis), 1e-5);
+            EXPECT_NEAR(0, norm(result - basis), tests::tol);
         }
     }
 }
 
 TEST(qpp_state_prep_circuit, NearBasisStates) {
     // small perturbations of computational basis states are not lost
-    realT tol = 100 * std::numeric_limits<realT>::epsilon();
+    constexpr realT tol = 100 * std::numeric_limits<realT>::epsilon();
+    const realT perturbation = std::sqrt(std::numeric_limits<realT>::epsilon());
+
     for (idx d : std::vector<idx>{2, 3}) {
         idx D = internal::ipow_rounded(d, idx{3});
-        ket psi = st.zero(3, d) + 1e-9 * randket(D);
+        ket psi = st.zero(3, d) + perturbation * randket(D);
         psi.normalize();
+
         QCircuit qc_decomposed = state_prep_circuit(psi, d);
         QCircuit qc_joint = state_prep_circuit(psi, d, false);
+
         ket result_decomposed = QEngine{qc_decomposed}.execute().get_state();
         ket result_joint = QEngine{qc_joint}.execute().get_state();
+
         EXPECT_NEAR(0, norm(result_decomposed - psi), tol);
         EXPECT_NEAR(0, norm(result_joint - psi), tol);
     }
@@ -1987,7 +1994,7 @@ TEST(qpp_replicate, AllTests) {
     auto c3 = qpp::replicate(q3, 2);
     QEngine e3{c3};
     e3.execute();
-    EXPECT_NEAR(0, norm(e3.get_state() - mket({2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(e3.get_state() - mket({2}, 3)), tests::tol_tight);
     // qubits
     QCircuit qc(1);
     qc.gate(gt.X, 0);
@@ -1995,7 +2002,7 @@ TEST(qpp_replicate, AllTests) {
     EXPECT_EQ(4u, repeated.get_gate_count());
     QEngine engine{repeated};
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - st.z0), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - st.z0), tests::tol_tight);
 }
 
 TEST(qpp_random_circuit_count, AllTests) {

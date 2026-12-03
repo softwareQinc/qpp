@@ -1,9 +1,12 @@
 #include <cmath>
 #include <sstream>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include "gtest/gtest.h"
+
+#include "tests/util.hpp"
 
 #include "qpp/qpp.hpp"
 
@@ -12,13 +15,12 @@
 using namespace qpp;
 
 namespace {
-constexpr double tolerance = 1e-12;
-
 ket make_state(idx n, idx seed = 1) {
     ket result(idx{1} << n);
     for (idx i = 0; i < static_cast<idx>(result.size()); ++i) {
-        result(i) = cplx{static_cast<double>((7 * i + 3 * seed) % 19) - 9.0,
-                         static_cast<double>((5 * i + 2 * seed) % 17) - 8.0};
+        result(i) =
+            cplx{static_cast<realT>((7 * i + 3 * seed) % 19) - realT{9},
+                 static_cast<realT>((5 * i + 2 * seed) % 17) - realT{8}};
     }
     result.normalize();
     return result;
@@ -27,7 +29,8 @@ ket make_state(idx n, idx seed = 1) {
 cmat make_density(idx n) {
     const ket psi = make_state(n, 1);
     const ket phi = make_state(n, 3);
-    return 0.35 * (psi * psi.adjoint()) + 0.65 * (phi * phi.adjoint());
+    return realT{0.35} * (psi * psi.adjoint()) +
+           realT{0.65} * (phi * phi.adjoint());
 }
 
 cmat make_general_matrix(idx n) {
@@ -36,7 +39,9 @@ cmat make_general_matrix(idx n) {
     for (idx r = 0; r < D; ++r) {
         for (idx c = 0; c < D; ++c) {
             result(r, c) =
-                cplx{0.03 * (r + 1) - 0.02 * (c + 1), 0.01 * (2 * r + c + 1)};
+                cplx{realT{0.03} * static_cast<realT>(r + 1) -
+                         realT{0.02} * static_cast<realT>(c + 1),
+                     realT{0.01} * static_cast<realT>(2 * r + c + 1)};
         }
     }
     return result;
@@ -45,7 +50,7 @@ cmat make_general_matrix(idx n) {
 std::string describe(const std::vector<idx>& target) {
     std::ostringstream out;
     out << "trace targets={";
-    for (idx i = 0; i < target.size(); ++i) {
+    for (std::size_t i = 0; i < target.size(); ++i) {
         if (i != 0) {
             out << ",";
         }
@@ -101,7 +106,7 @@ void expect_same(const Eigen::MatrixBase<Derived1>& actual,
     ASSERT_EQ(actual.cols(), expected.cols());
     for (Eigen::Index r = 0; r < actual.rows(); ++r) {
         for (Eigen::Index c = 0; c < actual.cols(); ++c) {
-            EXPECT_LE(std::abs(actual(r, c) - expected(r, c)), tolerance)
+            EXPECT_LE(std::abs(actual(r, c) - expected(r, c)), tests::tol_tight)
                 << "Mismatch at (" << r << ", " << c << ")";
         }
     }
@@ -130,16 +135,16 @@ TEST(qpp_qubit_ptrace_psi_kq, FullTraceProducesNormSquared) {
             internal::kernels::qubit::ptrace_psi_kq(psi, target, n);
         ASSERT_EQ(actual.rows(), 1);
         ASSERT_EQ(actual.cols(), 1);
-        EXPECT_NEAR(actual(0, 0).real(), psi.squaredNorm(), tolerance);
-        EXPECT_NEAR(actual(0, 0).imag(), 0.0, tolerance);
+        EXPECT_NEAR(actual(0, 0).real(), psi.squaredNorm(), tests::tol_tight);
+        EXPECT_NEAR(actual(0, 0).imag(), 0.0, tests::tol_tight);
     }
 }
 
 TEST(qpp_qubit_ptrace_psi_kq, BellStateEitherQubit) {
     ket psi = ket::Zero(4);
-    psi(0) = 1.0 / std::sqrt(2.0);
-    psi(3) = 1.0 / std::sqrt(2.0);
-    const cmat expected = 0.5 * cmat::Identity(2, 2);
+    psi(0) = realT{1} / std::sqrt(realT{2});
+    psi(3) = realT{1} / std::sqrt(realT{2});
+    const cmat expected = realT{0.5} * cmat::Identity(2, 2);
 
     for (idx q : {idx{0}, idx{1}}) {
         const cmat actual =
@@ -150,9 +155,9 @@ TEST(qpp_qubit_ptrace_psi_kq, BellStateEitherQubit) {
 
 TEST(qpp_qubit_ptrace_psi_kq, GHZStateTwoQubitsTraced) {
     ket psi = ket::Zero(8);
-    psi(0) = 1.0 / std::sqrt(2.0);
-    psi(7) = 1.0 / std::sqrt(2.0);
-    const cmat expected = 0.5 * cmat::Identity(2, 2);
+    psi(0) = realT{1} / std::sqrt(realT{2});
+    psi(7) = realT{1} / std::sqrt(realT{2});
+    const cmat expected = realT{0.5} * cmat::Identity(2, 2);
     for (const auto& target :
          std::vector<std::vector<idx>>{{0, 1}, {1, 2}, {2, 0}, {2, 1}}) {
         SCOPED_TRACE(describe(target));
@@ -187,7 +192,7 @@ TEST(qpp_qubit_ptrace_psi_kq, BruteForceAllTargetConfigurations) {
             internal::kernels::qubit::ptrace_psi_kq(psi, target, n);
         const cmat expected = reference_ptrace(rho, target, n);
         expect_same(actual, expected);
-        EXPECT_NEAR(actual.trace().real(), 1.0, tolerance);
+        EXPECT_NEAR(actual.trace().real(), 1.0, tests::tol_tight);
         expect_same(psi, before);
     }
 }
@@ -211,8 +216,8 @@ TEST(qpp_qubit_ptrace_psi_kq, ZeroStateAndZeroQubitSystem) {
     const cmat scalar_trace =
         internal::kernels::qubit::ptrace_psi_kq(scalar, {}, 0);
     ASSERT_EQ(scalar_trace.size(), 1);
-    EXPECT_NEAR(scalar_trace(0, 0).real(), 2.5, tolerance);
-    EXPECT_NEAR(scalar_trace(0, 0).imag(), 0.0, tolerance);
+    EXPECT_NEAR(scalar_trace(0, 0).real(), 2.5, tests::tol_tight);
+    EXPECT_NEAR(scalar_trace(0, 0).imag(), 0.0, tests::tol_tight);
 }
 
 TEST(qpp_qubit_ptrace_rho_kq, EmptyTraceReturnsOriginalMatrix) {
@@ -236,7 +241,7 @@ TEST(qpp_qubit_ptrace_rho_kq, FullTraceReturnsScalarTrace) {
             internal::kernels::qubit::ptrace_rho_kq(rho, target, n);
         ASSERT_EQ(actual.rows(), 1);
         ASSERT_EQ(actual.cols(), 1);
-        EXPECT_LE(std::abs(actual(0, 0) - rho.trace()), tolerance);
+        EXPECT_LE(std::abs(actual(0, 0) - rho.trace()), tests::tol_tight);
     }
 }
 
@@ -266,7 +271,7 @@ TEST(qpp_qubit_ptrace_rho_kq, MixedStateAllTargetConfigurations) {
             internal::kernels::qubit::ptrace_rho_kq(rho, target, n);
         const cmat expected = reference_ptrace(rho, target, n);
         expect_same(actual, expected);
-        EXPECT_NEAR(actual.trace().real(), 1.0, tolerance);
+        EXPECT_NEAR(actual.trace().real(), 1.0, tests::tol_tight);
         expect_same(actual, actual.adjoint());
         expect_same(rho, before);
     }

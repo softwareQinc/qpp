@@ -2,9 +2,12 @@
 #include <complex>
 #include <sstream>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include "gtest/gtest.h"
+
+#include "tests/util.hpp"
 
 #include "qpp/qpp.hpp"
 
@@ -13,12 +16,10 @@
 using namespace qpp;
 
 namespace {
-constexpr double tolerance = 1e-12;
-
 std::string describe(const std::vector<idx>& target) {
     std::ostringstream out;
     out << "targets={";
-    for (idx j = 0; j < target.size(); ++j) {
+    for (std::size_t j = 0; j < target.size(); ++j) {
         if (j != 0) {
             out << ",";
         }
@@ -31,8 +32,9 @@ std::string describe(const std::vector<idx>& target) {
 ket make_state(idx n, idx seed = 1) {
     ket result(idx{1} << n);
     for (idx i = 0; i < static_cast<idx>(result.size()); ++i) {
-        result(i) = cplx{static_cast<double>((7 * i + 3 * seed) % 19) - 9.0,
-                         static_cast<double>((5 * i + 2 * seed) % 17) - 8.0};
+        result(i) =
+            cplx{static_cast<realT>((7 * i + 3 * seed) % 19) - realT{9},
+                 static_cast<realT>((5 * i + 2 * seed) % 17) - realT{8}};
     }
     result.normalize();
     return result;
@@ -52,8 +54,8 @@ ket diagonal_gate(idx d, idx mode) {
         if (mode == 1) {
             A(j) = std::polar(1.0, 0.19 * static_cast<double>(j));
         } else if (mode == 2) {
-            A(j) = cplx{0.7 + 0.04 * static_cast<double>(j),
-                        0.06 * static_cast<double>(j + 1)};
+            A(j) = cplx{realT{0.7} + realT{0.04} * static_cast<realT>(j),
+                        realT{0.06} * static_cast<realT>(j + 1)};
         } else if (mode == 3 && j % 3 == 0) {
             A(j) = 0;
         }
@@ -84,7 +86,7 @@ void expect_same(const Eigen::MatrixBase<Derived1>& actual,
     ASSERT_EQ(actual.cols(), expected.cols());
     for (Eigen::Index r = 0; r < actual.rows(); ++r) {
         for (Eigen::Index c = 0; c < actual.cols(); ++c) {
-            EXPECT_LE(std::abs(actual(r, c) - expected(r, c)), tolerance)
+            EXPECT_LE(std::abs(actual(r, c) - expected(r, c)), tests::tol_tight)
                 << "Mismatch at (" << r << ", " << c << ")";
         }
     }

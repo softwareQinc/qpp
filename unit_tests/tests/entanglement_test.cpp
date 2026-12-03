@@ -3,6 +3,8 @@
 
 #include "gtest/gtest.h"
 
+#include "tests/util.hpp"
+
 #include "qpp/qpp.hpp"
 
 using namespace qpp;
@@ -12,22 +14,22 @@ using namespace qpp;
 TEST(qpp_concurrence, AllTests) {
     // random qubit product state
     cmat rho1 = prj(kron(randU(), randU()) * mket({0, 0}));
-    EXPECT_NEAR(0, concurrence(rho1), 1e-3);
+    EXPECT_NEAR(0, concurrence(rho1), tests::tol);
 
     // random maximally entangled 2-qubit state
     cmat rho2 = prj(kron(randU(), randU()) * st.b00);
-    EXPECT_NEAR(1, concurrence(rho2), 1e-3);
+    EXPECT_NEAR(1, concurrence(rho2), tests::tol);
 
     // random 2-qubit state with Schmidt coefficients 0.8 and 0.6
     cmat rho3 =
         prj(kron(randU(), randU()) * (0.8 * mket({0, 0}) + 0.6 * mket({1, 1})));
-    EXPECT_NEAR(2 * 0.8 * 0.6, concurrence(rho3), 1e-3);
+    EXPECT_NEAR(2 * 0.8 * 0.6, concurrence(rho3), tests::tol);
 }
 
 TEST(qpp_entanglement, Qudits) {
     // random qutrit product state
     ket psi1 = kron(randU(3), randU(3)) * mket({0, 0}, 3);
-    EXPECT_NEAR(0, entanglement(psi1, {3, 3}), 1e-5);
+    EXPECT_NEAR(0, entanglement(psi1, {3, 3}), tests::tol);
 
     // random 2-qutrit state with Schmidt coefficients 0.36, 0.09 and 0.01
     ket psi2 =
@@ -35,104 +37,104 @@ TEST(qpp_entanglement, Qudits) {
         (0.6 * mket({0, 0}, 3) + 0.3 * mket({1, 1}, 3) + 0.1 * mket({2, 2}, 3));
     EXPECT_NEAR(-0.36 * std::log2(0.36) - 0.09 * std::log2(0.09) -
                     0.01 * std::log2(0.01),
-                entanglement(psi2, {3, 3}), 1e-5);
+                entanglement(psi2, {3, 3}), tests::tol);
 
     // random maximally entangled 2-qutrit state
     ket psi3 = kron(randU(3), randU(3)) * st.mes(3);
-    EXPECT_NEAR(std::log2(3), entanglement(psi3, {3, 3}), 1e-5);
+    EXPECT_NEAR(std::log2(3), entanglement(psi3, {3, 3}), tests::tol);
 }
 
 TEST(qpp_entanglement, Qubits) {
     // random qubit product state
     ket psi1 = kron(randU(), randU()) * mket({0, 0});
-    EXPECT_NEAR(0, entanglement(psi1), 1e-5);
+    EXPECT_NEAR(0, entanglement(psi1), tests::tol);
 
     // random maximally entangled 2-qubit state
     ket psi2 = kron(randU(), randU()) * st.b00;
-    EXPECT_NEAR(1, entanglement(psi2), 1e-5);
+    EXPECT_NEAR(1, entanglement(psi2), tests::tol);
 
     // random 2-qubit state with Schmidt coefficients 0.8 and 0.6
     ket psi3 =
         kron(randU(), randU()) * (0.8 * mket({0, 0}) + 0.6 * mket({1, 1}));
     EXPECT_NEAR(-0.64 * std::log2(0.64) - 0.36 * std::log2(0.36),
-                entanglement(psi3), 1e-5);
+                entanglement(psi3), tests::tol);
 }
 
 TEST(qpp_gconcurrence, AllTests) {
     // random qubit product state
     ket psi1 = kron(randU(), randU()) * mket({0, 0});
-    EXPECT_NEAR(0, gconcurrence(psi1), 1e-3);
+    EXPECT_NEAR(0, gconcurrence(psi1), tests::tol);
 
     // random maximally entangled 2-qubit state
     ket psi2 = kron(randU(), randU()) * st.b00;
-    EXPECT_NEAR(1, gconcurrence(psi2), 1e-3);
+    EXPECT_NEAR(1, gconcurrence(psi2), tests::tol);
 
     // random 2-qubit state with Schmidt coefficients 0.8 and 0.6
     ket psi3 =
         kron(randU(), randU()) * (0.8 * mket({0, 0}) + 0.6 * mket({1, 1}));
-    EXPECT_NEAR(2 * 0.8 * 0.6, gconcurrence(psi3), 1e-3);
+    EXPECT_NEAR(2 * 0.8 * 0.6, gconcurrence(psi3), tests::tol);
 
     // random maximally entangled 2-qutrit state
     ket psi4 = kron(randU(3), randU(3)) * st.mes(3);
-    EXPECT_NEAR(1, gconcurrence(psi4), 1e-3);
+    EXPECT_NEAR(1, gconcurrence(psi4), tests::tol);
 
     // random 2-qutrit state with Schmidt coefficients 0.36, 0.09 and 0.01
     ket psi5 =
         kron(randU(3), randU(3)) *
         (0.6 * mket({0, 0}, 3) + 0.3 * mket({1, 1}, 3) + 0.1 * mket({2, 2}, 3));
     EXPECT_NEAR(3 * std::pow(0.36 * 0.09 * 0.01, 1. / 3), gconcurrence(psi5),
-                1e-3);
+                tests::tol);
 
     // for qubits, expect the gconcurrence to be the same as concurrence
     ket psi6 = randket(4);
-    EXPECT_NEAR(gconcurrence(psi6), concurrence(prj(psi6)), 1e-3);
+    EXPECT_NEAR(gconcurrence(psi6), concurrence(prj(psi6)), tests::tol);
 }
 
 TEST(qpp_lognegativity, Qudits) {
     // zero on product states (2 qutrits)
     cmat rho = randrho(3);
     cmat sigma = randrho(3);
-    EXPECT_NEAR(0, lognegativity(kron(rho, sigma), {3, 3}), 1e-5);
+    EXPECT_NEAR(0, lognegativity(kron(rho, sigma), {3, 3}), tests::tol);
 
     // additivity (2 ququads)
     rho = randrho(4);
     sigma = randrho(4);
     EXPECT_NEAR(
         lognegativity(syspermute(kron(rho, sigma), {0, 2, 1, 3}), {4, 4}),
-        lognegativity(rho, {2, 2}) + lognegativity(sigma, {2, 2}), 1e-5);
+        lognegativity(rho, {2, 2}) + lognegativity(sigma, {2, 2}), tests::tol);
 
     // random maximally entangled 2-qutrit state
     idx d = 3;
     rho = prj(kron(randU(d), randU(d)) * st.mes(d));
-    EXPECT_NEAR(std::log2(d), lognegativity(rho, {d, d}), 1e-5);
+    EXPECT_NEAR(std::log2(d), lognegativity(rho, {d, d}), tests::tol);
 
     // random maximally entangled 2-ququad state
     d = 4;
     rho = prj(kron(randU(d), randU(d)) * st.mes(d));
-    EXPECT_NEAR(std::log2(d), lognegativity(rho, {d, d}), 1e-5);
+    EXPECT_NEAR(std::log2(d), lognegativity(rho, {d, d}), tests::tol);
 
     // random maximally entangled state (d = 7)
     d = 7;
     rho = prj(kron(randU(d), randU(d)) * st.mes(d));
-    EXPECT_NEAR(std::log2(d), lognegativity(rho, {d, d}), 1e-5);
+    EXPECT_NEAR(std::log2(d), lognegativity(rho, {d, d}), tests::tol);
 }
 
 TEST(qpp_lognegativity, Qubits) {
     // zero on product states (2 qubits)
     cmat rho = randrho();
     cmat sigma = randrho();
-    EXPECT_NEAR(0, lognegativity(kron(rho, sigma)), 1e-5);
+    EXPECT_NEAR(0, lognegativity(kron(rho, sigma)), tests::tol);
 
     // random 2-qubit state with Schmidt coefficients 0.8 and 0.6
     ket psi =
         kron(randU(), randU()) * (0.8 * mket({0, 0}) + 0.6 * mket({1, 1}));
     rho = prj(psi);
-    EXPECT_NEAR(0.9708536, lognegativity(rho), 1e-5);
+    EXPECT_NEAR(0.9708536, lognegativity(rho), tests::tol);
 
     // random maximally entangled 2-qubit state
     idx d = 2;
     rho = prj(kron(randU(d), randU(d)) * st.mes(d));
-    EXPECT_NEAR(std::log2(d), lognegativity(rho), 1e-5);
+    EXPECT_NEAR(std::log2(d), lognegativity(rho), tests::tol);
 }
 
 TEST(qpp_negativity, Qudits) {
@@ -141,7 +143,7 @@ TEST(qpp_negativity, Qudits) {
     // zero on product states (2 qutrits)
     cmat rho = randrho(3);
     cmat sigma = randrho(3);
-    EXPECT_NEAR(0, negativity(kron(rho, sigma), {3, 3}), 1e-5);
+    EXPECT_NEAR(0, negativity(kron(rho, sigma), {3, 3}), tests::tol);
 
     // convexity (10 ququads)
     idx N = 10;
@@ -160,17 +162,17 @@ TEST(qpp_negativity, Qudits) {
     // random maximally entangled 2-qutrit state
     d = 3;
     rho = prj(kron(randU(d), randU(d)) * st.mes(d));
-    EXPECT_NEAR((d - 1) / 2., negativity(rho, {d, d}), 1e-5);
+    EXPECT_NEAR((d - 1) / 2., negativity(rho, {d, d}), tests::tol);
 
     // random maximally entangled 2-ququad state
     d = 4;
     rho = prj(kron(randU(d), randU(d)) * st.mes(d));
-    EXPECT_NEAR((d - 1) / 2., negativity(rho, {d, d}), 1e-5);
+    EXPECT_NEAR((d - 1) / 2., negativity(rho, {d, d}), tests::tol);
 
     // random maximally entangled state (d = 7)
     d = 7;
     rho = prj(kron(randU(d), randU(d)) * st.mes(d));
-    EXPECT_NEAR((d - 1) / 2., negativity(rho, {d, d}), 1e-5);
+    EXPECT_NEAR((d - 1) / 2., negativity(rho, {d, d}), tests::tol);
 }
 
 TEST(qpp_negativity, Qubits) {
@@ -179,18 +181,18 @@ TEST(qpp_negativity, Qubits) {
     // zero on product states (2 qutrits)
     cmat rho = randrho();
     cmat sigma = randrho();
-    EXPECT_NEAR(0, negativity(kron(rho, sigma)), 1e-5);
+    EXPECT_NEAR(0, negativity(kron(rho, sigma)), tests::tol);
 
     // random 2-qubit state with Schmidt coefficients 0.8 and 0.6
     ket psi =
         kron(randU(), randU()) * (0.8 * mket({0, 0}) + 0.6 * mket({1, 1}));
     rho = prj(psi);
-    EXPECT_NEAR(0.48, negativity(rho), 1e-5);
+    EXPECT_NEAR(0.48, negativity(rho), tests::tol);
 
     // random maximally entangled 2-qubit state
     psi = kron(randU(), randU()) * st.mes();
     rho = prj(psi);
-    EXPECT_NEAR(0.5, negativity(rho), 1e-5);
+    EXPECT_NEAR(0.5, negativity(rho), tests::tol);
 }
 
 TEST(qpp_schmidt, Qudits) {
@@ -205,18 +207,18 @@ TEST(qpp_schmidt, Qudits) {
     auto const& probs = std::get<3>(t);
 
     auto const basisA_ref = schmidtA(psi, {dA, dB});
-    EXPECT_NEAR(0, norm(basisA - basisA_ref), 1e-5);
+    EXPECT_NEAR(0, norm(basisA - basisA_ref), tests::tol);
 
     auto const basisB_ref = schmidtB(psi, {dA, dB});
-    EXPECT_NEAR(0, norm(basisB - basisB_ref), 1e-5);
+    EXPECT_NEAR(0, norm(basisB - basisB_ref), tests::tol);
 
     auto const coeffs_ref = schmidtcoeffs(psi, {dA, dB});
-    EXPECT_NEAR(0, norm(coeffs - coeffs_ref), 1e-5);
+    EXPECT_NEAR(0, norm(coeffs - coeffs_ref), tests::tol);
 
     auto const probs_ref_vect = schmidtprobs(psi, {dA, dB});
     auto const probs_ref =
         dyn_col_vect<realT>::Map(probs_ref_vect.data(), probs_ref_vect.size());
-    EXPECT_NEAR(0, norm(probs - probs_ref), 1e-5);
+    EXPECT_NEAR(0, norm(probs - probs_ref), tests::tol);
 }
 
 TEST(qpp_schmidt, Qubits) {
@@ -231,18 +233,18 @@ TEST(qpp_schmidt, Qubits) {
     auto const& probs = std::get<3>(t);
 
     auto const basisA_ref = schmidtA(psi, d);
-    EXPECT_NEAR(0, norm(basisA - basisA_ref), 1e-5);
+    EXPECT_NEAR(0, norm(basisA - basisA_ref), tests::tol);
 
     auto const basisB_ref = schmidtB(psi, d);
-    EXPECT_NEAR(0, norm(basisB - basisB_ref), 1e-5);
+    EXPECT_NEAR(0, norm(basisB - basisB_ref), tests::tol);
 
     auto const coeffs_ref = schmidtcoeffs(psi, d);
-    EXPECT_NEAR(0, norm(coeffs - coeffs_ref), 1e-5);
+    EXPECT_NEAR(0, norm(coeffs - coeffs_ref), tests::tol);
 
     auto const probs_ref_vect = schmidtprobs(psi, d);
     auto const probs_ref =
         dyn_col_vect<realT>::Map(probs_ref_vect.data(), probs_ref_vect.size());
-    EXPECT_NEAR(0, norm(probs - probs_ref), 1e-5);
+    EXPECT_NEAR(0, norm(probs - probs_ref), tests::tol);
 }
 
 TEST(qpp_schmidtA_schmidtB, Qudits) {
@@ -254,15 +256,15 @@ TEST(qpp_schmidtA_schmidtB, Qudits) {
     cmat basisA = schmidtA(psi, {dA, dB});
     cmat basisB = schmidtB(psi, {dA, dB});
     // unitarity
-    EXPECT_NEAR(0, norm(adjoint(basisA) * basisA - gt.Id(dA)), 1e-5);
-    EXPECT_NEAR(0, norm(adjoint(basisB) * basisB - gt.Id(dB)), 1e-5);
+    EXPECT_NEAR(0, norm(adjoint(basisA) * basisA - gt.Id(dA)), tests::tol);
+    EXPECT_NEAR(0, norm(adjoint(basisB) * basisB - gt.Id(dB)), tests::tol);
     // get the Schmidt coefficients and test the result
     dyn_col_vect<realT> scf = schmidtcoeffs(psi, {dA, dB});
     ket expected = ket::Zero(D);
     for (idx i = 0; i < minD; ++i) {
         expected += scf(i) * kron(basisA.col(i), basisB.col(i));
     }
-    EXPECT_NEAR(0, norm(expected - psi), 1e-5);
+    EXPECT_NEAR(0, norm(expected - psi), tests::tol);
 
     // random degenerate 3 x 1 product state
     dA = 3, dB = 1, D = dA * dB, minD = std::min(dA, dB);
@@ -272,15 +274,15 @@ TEST(qpp_schmidtA_schmidtB, Qudits) {
     basisA = schmidtA(psi, {dA, dB});
     basisB = schmidtB(psi, {dA, dB});
     // unitarity
-    EXPECT_NEAR(0, norm(adjoint(basisA) * basisA - gt.Id(dA)), 1e-5);
-    EXPECT_NEAR(0, norm(adjoint(basisB) * basisB - gt.Id(dB)), 1e-5);
+    EXPECT_NEAR(0, norm(adjoint(basisA) * basisA - gt.Id(dA)), tests::tol);
+    EXPECT_NEAR(0, norm(adjoint(basisB) * basisB - gt.Id(dB)), tests::tol);
     // get the Schmidt coefficients and test the result
     scf = schmidtcoeffs(psi, {dA, dB});
     expected = ket::Zero(D);
     for (idx i = 0; i < minD; ++i) {
         expected += scf(i) * kron(basisA.col(i), basisB.col(i));
     }
-    EXPECT_NEAR(0, norm(expected - psi), 1e-5);
+    EXPECT_NEAR(0, norm(expected - psi), tests::tol);
 
     // random 2 x 4 product state
     dA = 2, dB = 4, D = dA * dB, minD = std::min(dA, dB);
@@ -290,15 +292,15 @@ TEST(qpp_schmidtA_schmidtB, Qudits) {
     basisA = schmidtA(psi, {dA, dB});
     basisB = schmidtB(psi, {dA, dB});
     // unitarity
-    EXPECT_NEAR(0, norm(adjoint(basisA) * basisA - gt.Id(dA)), 1e-5);
-    EXPECT_NEAR(0, norm(adjoint(basisB) * basisB - gt.Id(dB)), 1e-5);
+    EXPECT_NEAR(0, norm(adjoint(basisA) * basisA - gt.Id(dA)), tests::tol);
+    EXPECT_NEAR(0, norm(adjoint(basisB) * basisB - gt.Id(dB)), tests::tol);
     // get the Schmidt coefficients and test the result
     scf = schmidtcoeffs(psi, {dA, dB});
     expected = ket::Zero(D);
     for (idx i = 0; i < minD; ++i) {
         expected += scf(i) * kron(basisA.col(i), basisB.col(i));
     }
-    EXPECT_NEAR(0, norm(expected - psi), 1e-5);
+    EXPECT_NEAR(0, norm(expected - psi), tests::tol);
 
     // random 3 x 4 state
     dA = 3, dB = 4, D = dA * dB, minD = std::min(dA, dB);
@@ -306,15 +308,15 @@ TEST(qpp_schmidtA_schmidtB, Qudits) {
     basisA = schmidtA(psi, {dA, dB});
     basisB = schmidtB(psi, {dA, dB});
     // unitarity
-    EXPECT_NEAR(0, norm(adjoint(basisA) * basisA - gt.Id(dA)), 1e-5);
-    EXPECT_NEAR(0, norm(adjoint(basisB) * basisB - gt.Id(dB)), 1e-5);
+    EXPECT_NEAR(0, norm(adjoint(basisA) * basisA - gt.Id(dA)), tests::tol);
+    EXPECT_NEAR(0, norm(adjoint(basisB) * basisB - gt.Id(dB)), tests::tol);
     // get the Schmidt coefficients and test the result
     scf = schmidtcoeffs(psi, {dA, dB});
     expected = ket::Zero(D);
     for (idx i = 0; i < minD; ++i) {
         expected += scf(i) * kron(basisA.col(i), basisB.col(i));
     }
-    EXPECT_NEAR(0, norm(expected - psi), 1e-5);
+    EXPECT_NEAR(0, norm(expected - psi), tests::tol);
 }
 
 TEST(qpp_schmidtA_schmidtB, Qubits) {
@@ -326,15 +328,15 @@ TEST(qpp_schmidtA_schmidtB, Qubits) {
     cmat basisA = schmidtA(psi, d);
     cmat basisB = schmidtB(psi, d);
     // unitarity
-    EXPECT_NEAR(0, norm(adjoint(basisA) * basisA - gt.Id(d)), 1e-5);
-    EXPECT_NEAR(0, norm(adjoint(basisB) * basisB - gt.Id(d)), 1e-5);
+    EXPECT_NEAR(0, norm(adjoint(basisA) * basisA - gt.Id(d)), tests::tol);
+    EXPECT_NEAR(0, norm(adjoint(basisB) * basisB - gt.Id(d)), tests::tol);
     // get the Schmidt coefficients and test the result
     dyn_col_vect<realT> scf = schmidtcoeffs(psi, d);
     ket expected = ket::Zero(D);
     for (idx i = 0; i < d; ++i) {
         expected += scf(i) * kron(basisA.col(i), basisB.col(i));
     }
-    EXPECT_NEAR(0, norm(expected - psi), 1e-5);
+    EXPECT_NEAR(0, norm(expected - psi), tests::tol);
 
     // random 4 x 4 product state
     d = 4, D = d * d;
@@ -344,15 +346,15 @@ TEST(qpp_schmidtA_schmidtB, Qubits) {
     basisA = schmidtA(psi, d);
     basisB = schmidtB(psi, d);
     // unitarity
-    EXPECT_NEAR(0, norm(adjoint(basisA) * basisA - gt.Id(d)), 1e-5);
-    EXPECT_NEAR(0, norm(adjoint(basisB) * basisB - gt.Id(d)), 1e-5);
+    EXPECT_NEAR(0, norm(adjoint(basisA) * basisA - gt.Id(d)), tests::tol);
+    EXPECT_NEAR(0, norm(adjoint(basisB) * basisB - gt.Id(d)), tests::tol);
     // get the Schmidt coefficients and test the result
     scf = schmidtcoeffs(psi, d);
     expected = ket::Zero(D);
     for (idx i = 0; i < d; ++i) {
         expected += scf(i) * kron(basisA.col(i), basisB.col(i));
     }
-    EXPECT_NEAR(0, norm(expected - psi), 1e-5);
+    EXPECT_NEAR(0, norm(expected - psi), tests::tol);
 
     // random 5 x 5 state
     d = 5, D = d * d;
@@ -360,15 +362,15 @@ TEST(qpp_schmidtA_schmidtB, Qubits) {
     basisA = schmidtA(psi, d);
     basisB = schmidtB(psi, d);
     // unitarity
-    EXPECT_NEAR(0, norm(adjoint(basisA) * basisA - gt.Id(d)), 1e-5);
-    EXPECT_NEAR(0, norm(adjoint(basisB) * basisB - gt.Id(d)), 1e-5);
+    EXPECT_NEAR(0, norm(adjoint(basisA) * basisA - gt.Id(d)), tests::tol);
+    EXPECT_NEAR(0, norm(adjoint(basisB) * basisB - gt.Id(d)), tests::tol);
     // get the Schmidt coefficients and test the result
     scf = schmidtcoeffs(psi, d);
     expected = ket::Zero(D);
     for (idx i = 0; i < d; ++i) {
         expected += scf(i) * kron(basisA.col(i), basisB.col(i));
     }
-    EXPECT_NEAR(0, norm(expected - psi), 1e-5);
+    EXPECT_NEAR(0, norm(expected - psi), tests::tol);
 }
 
 TEST(qpp_schmidtcoeffs, Qudits) {
@@ -380,7 +382,7 @@ TEST(qpp_schmidtcoeffs, Qudits) {
     dyn_col_vect<realT> result = schmidtcoeffs(psi, {dA, dB});
     dyn_col_vect<realT> expected(minD);
     expected << 1;
-    EXPECT_NEAR(0, norm(result - expected), 1e-5);
+    EXPECT_NEAR(0, norm(result - expected), tests::tol);
 
     // random degenerate 3 x 1 product state
     dA = 3, dB = 1, minD = std::min(dA, dB);
@@ -390,7 +392,7 @@ TEST(qpp_schmidtcoeffs, Qudits) {
     result = schmidtcoeffs(psi, {dA, dB});
     expected = dyn_col_vect<realT>(minD);
     expected << 1;
-    EXPECT_NEAR(0, norm(result - expected), 1e-5);
+    EXPECT_NEAR(0, norm(result - expected), tests::tol);
 
     // random 3 x 4 product state
     dA = 3, dB = 4, minD = std::min(dA, dB);
@@ -400,7 +402,7 @@ TEST(qpp_schmidtcoeffs, Qudits) {
     result = schmidtcoeffs(psi, {dA, dB});
     expected = dyn_col_vect<realT>::Zero(minD);
     expected(0) = 1;
-    EXPECT_NEAR(0, norm(result - expected), 1e-5);
+    EXPECT_NEAR(0, norm(result - expected), tests::tol);
 
     // random 2 x 3 state with fixed Schmidt coefficients
     dA = 2, dB = 3, minD = std::min(dA, dB);
@@ -412,7 +414,7 @@ TEST(qpp_schmidtcoeffs, Qudits) {
     result = schmidtcoeffs(psi, {dA, dB});
     expected = dyn_col_vect<realT>::Zero(minD);
     expected << c0, c1;
-    EXPECT_NEAR(0, norm(result - expected), 1e-5);
+    EXPECT_NEAR(0, norm(result - expected), tests::tol);
 
     // random 5 x 3 state with fixed Schmidt coefficients
     dA = 5, dB = 3, minD = std::min(dA, dB);
@@ -426,7 +428,7 @@ TEST(qpp_schmidtcoeffs, Qudits) {
     result = schmidtcoeffs(psi, {dA, dB});
     expected = dyn_col_vect<realT>::Zero(minD);
     expected << c0, c1, c2;
-    EXPECT_NEAR(0, norm(result - expected), 1e-5);
+    EXPECT_NEAR(0, norm(result - expected), tests::tol);
 }
 
 TEST(qpp_schmidtcoeffs, Qubits) {
@@ -438,7 +440,7 @@ TEST(qpp_schmidtcoeffs, Qubits) {
     dyn_col_vect<realT> result = schmidtcoeffs(psi);
     dyn_col_vect<realT> expected = dyn_col_vect<realT>::Zero(d);
     expected(0) = 1;
-    EXPECT_NEAR(0, norm(result - expected), 1e-5);
+    EXPECT_NEAR(0, norm(result - expected), tests::tol);
 
     // random 3 x 3 product state
     d = 3;
@@ -448,7 +450,7 @@ TEST(qpp_schmidtcoeffs, Qubits) {
     result = schmidtcoeffs(psi, d);
     expected = dyn_col_vect<realT>::Zero(d);
     expected(0) = 1;
-    EXPECT_NEAR(0, norm(result - expected), 1e-5);
+    EXPECT_NEAR(0, norm(result - expected), tests::tol);
 
     // random 2 x 2 state with fixed Schmidt coefficients
     d = 2;
@@ -459,7 +461,7 @@ TEST(qpp_schmidtcoeffs, Qubits) {
     result = schmidtcoeffs(psi);
     expected = dyn_col_vect<realT>::Zero(d);
     expected << c0, c1;
-    EXPECT_NEAR(0, norm(result - expected), 1e-5);
+    EXPECT_NEAR(0, norm(result - expected), tests::tol);
 
     // random 3 x 3 state with fixed Schmidt coefficients
     d = 3;
@@ -472,7 +474,7 @@ TEST(qpp_schmidtcoeffs, Qubits) {
     result = schmidtcoeffs(psi, d);
     expected = dyn_col_vect<realT>::Zero(d);
     expected << c0, c1, c2;
-    EXPECT_NEAR(0, norm(result - expected), 1e-5);
+    EXPECT_NEAR(0, norm(result - expected), tests::tol);
 }
 
 TEST(qpp_schmidtprobs, Qudits) {
@@ -486,7 +488,7 @@ TEST(qpp_schmidtprobs, Qudits) {
         Eigen::Map<dyn_col_vect<realT>>(result_vect.data(), result_vect.size());
     dyn_col_vect<realT> expected(minD);
     expected << 1;
-    EXPECT_NEAR(0, norm(result - expected), 1e-5);
+    EXPECT_NEAR(0, norm(result - expected), tests::tol);
 
     // random degenerate 3 x 1 product state
     dA = 3, dB = 1, minD = std::min(dA, dB);
@@ -498,7 +500,7 @@ TEST(qpp_schmidtprobs, Qudits) {
         Eigen::Map<dyn_col_vect<realT>>(result_vect.data(), result_vect.size());
     expected = dyn_col_vect<realT>(minD);
     expected << 1;
-    EXPECT_NEAR(0, norm(result - expected), 1e-5);
+    EXPECT_NEAR(0, norm(result - expected), tests::tol);
 
     // random 3 x 4 product state
     dA = 3, dB = 4, minD = std::min(dA, dB);
@@ -510,7 +512,7 @@ TEST(qpp_schmidtprobs, Qudits) {
         Eigen::Map<dyn_col_vect<realT>>(result_vect.data(), result_vect.size());
     expected = dyn_col_vect<realT>::Zero(minD);
     expected(0) = 1;
-    EXPECT_NEAR(0, norm(result - expected), 1e-5);
+    EXPECT_NEAR(0, norm(result - expected), tests::tol);
 
     // random 2 x 3 state with fixed Schmidt coefficients
     dA = 2, dB = 3, minD = std::min(dA, dB);
@@ -524,7 +526,7 @@ TEST(qpp_schmidtprobs, Qudits) {
         Eigen::Map<dyn_col_vect<realT>>(result_vect.data(), result_vect.size());
     expected = dyn_col_vect<realT>::Zero(minD);
     expected << c0 * c0, c1 * c1;
-    EXPECT_NEAR(0, norm(result - expected), 1e-5);
+    EXPECT_NEAR(0, norm(result - expected), tests::tol);
 
     // random 5 x 3 state with fixed Schmidt coefficients
     dA = 5, dB = 3, minD = std::min(dA, dB);
@@ -540,7 +542,7 @@ TEST(qpp_schmidtprobs, Qudits) {
         Eigen::Map<dyn_col_vect<realT>>(result_vect.data(), result_vect.size());
     expected = dyn_col_vect<realT>::Zero(minD);
     expected << c0 * c0, c1 * c1, c2 * c2;
-    EXPECT_NEAR(0, norm(result - expected), 1e-5);
+    EXPECT_NEAR(0, norm(result - expected), tests::tol);
 }
 
 TEST(qpp_schmidtprobs, Qubits) {
@@ -554,7 +556,7 @@ TEST(qpp_schmidtprobs, Qubits) {
         Eigen::Map<dyn_col_vect<realT>>(result_vect.data(), result_vect.size());
     dyn_col_vect<realT> expected = dyn_col_vect<realT>::Zero(d);
     expected(0) = 1;
-    EXPECT_NEAR(0, norm(result - expected), 1e-5);
+    EXPECT_NEAR(0, norm(result - expected), tests::tol);
 
     // random 3 x 3 product state
     d = 3;
@@ -566,7 +568,7 @@ TEST(qpp_schmidtprobs, Qubits) {
         Eigen::Map<dyn_col_vect<realT>>(result_vect.data(), result_vect.size());
     expected = dyn_col_vect<realT>::Zero(d);
     expected(0) = 1;
-    EXPECT_NEAR(0, norm(result - expected), 1e-5);
+    EXPECT_NEAR(0, norm(result - expected), tests::tol);
 
     // random 2 x 2 state with fixed Schmidt coefficients
     d = 2;
@@ -579,7 +581,7 @@ TEST(qpp_schmidtprobs, Qubits) {
         Eigen::Map<dyn_col_vect<realT>>(result_vect.data(), result_vect.size());
     expected = dyn_col_vect<realT>::Zero(d);
     expected << c0 * c0, c1 * c1;
-    EXPECT_NEAR(0, norm(result - expected), 1e-5);
+    EXPECT_NEAR(0, norm(result - expected), tests::tol);
 
     // random 3 x 3 state with fixed Schmidt coefficients
     d = 3;
@@ -594,5 +596,5 @@ TEST(qpp_schmidtprobs, Qubits) {
         Eigen::Map<dyn_col_vect<realT>>(result_vect.data(), result_vect.size());
     expected = dyn_col_vect<realT>::Zero(d);
     expected << c0 * c0, c1 * c1, c2 * c2;
-    EXPECT_NEAR(0, norm(result - expected), 1e-5);
+    EXPECT_NEAR(0, norm(result - expected), tests::tol);
 }

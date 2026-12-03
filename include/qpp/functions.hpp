@@ -949,7 +949,7 @@ template <typename Derived>
 cmat sqrtm_psd(const Eigen::MatrixBase<Derived>& A) {
     Eigen::SelfAdjointEigenSolver<cmat> es(A.derived().template cast<cplx>());
     dyn_col_vect<realT> sqrt_evals =
-        es.eigenvalues().cwiseMax(static_cast<realT>(0)).cwiseSqrt();
+        es.eigenvalues().cwiseMax(realT{0}).cwiseSqrt();
 
     return es.eigenvectors() * sqrt_evals.template cast<cplx>().asDiagonal() *
            es.eigenvectors().adjoint();
@@ -1011,12 +1011,12 @@ realT fidelity(const Eigen::MatrixBase<Derived1>& A,
         return std::abs((cA.adjoint() * cB).value());
     }
     if (is_ket_A) {
-        return std::sqrt(std::max(static_cast<realT>(0),
-                                  std::real((cA.adjoint() * cB * cA).value())));
+        return std::sqrt(
+            std::max(realT{0}, std::real((cA.adjoint() * cB * cA).value())));
     }
     if (is_ket_B) {
-        return std::sqrt(std::max(static_cast<realT>(0),
-                                  std::real((cB.adjoint() * cA * cB).value())));
+        return std::sqrt(
+            std::max(realT{0}, std::real((cB.adjoint() * cA * cB).value())));
     }
 
     return svals(internal::sqrtm_psd(cA) * internal::sqrtm_psd(cB)).sum();
@@ -1079,8 +1079,8 @@ realT trace_distance(const Eigen::MatrixBase<Derived1>& A,
         realT na = cA.squaredNorm();
         realT nb = cB.squaredNorm();
         realT ab2 = std::norm((cA.adjoint() * cB).value());
-        realT r = std::sqrt(
-            std::max(static_cast<realT>(0), (na + nb) * (na + nb) / 4 - ab2));
+        realT r =
+            std::sqrt(std::max(realT{0}, (na + nb) * (na + nb) / 4 - ab2));
 
         return (std::abs((na - nb) / 2 + r) + std::abs((na - nb) / 2 - r)) / 2;
     }
@@ -1328,7 +1328,7 @@ dyn_mat<typename Derived::Scalar> dirsum(const std::vector<Derived>& As) {
     // END EXCEPTION CHECKS
 
     idx total_rows = 0, total_cols = 0;
-    for (idx i = 0; i < As.size(); ++i) {
+    for (idx i = 0; i < static_cast<idx>(As.size()); ++i) {
         total_rows += static_cast<idx>(As[i].rows());
         total_cols += static_cast<idx>(As[i].cols());
     }
@@ -1336,7 +1336,7 @@ dyn_mat<typename Derived::Scalar> dirsum(const std::vector<Derived>& As) {
         dyn_mat<typename Derived::Scalar>::Zero(total_rows, total_cols);
 
     idx cur_row = 0, cur_col = 0;
-    for (idx i = 0; i < As.size(); ++i) {
+    for (idx i = 0; i < static_cast<idx>(As.size()); ++i) {
         result.block(cur_row, cur_col, As[i].rows(), As[i].cols()) = As[i];
         cur_row += static_cast<idx>(As[i].rows());
         cur_col += static_cast<idx>(As[i].cols());
@@ -2422,7 +2422,7 @@ dirac_t<typename Derived::Scalar> dirac(const Eigen::MatrixBase<Derived>& A,
     else if (is_row_vec) {
         for (idx i = 0; i < D_cols; ++i) {
             auto coeff = rA(i);
-            if (coeff != static_cast<realT>(0.0)) {
+            if (coeff != realT{0.0}) {
                 auto bra_dits = n2multiidx(i, dims_cols);
                 result.states.emplace_back(coeff, bra_dits);
             }
@@ -2432,7 +2432,7 @@ dirac_t<typename Derived::Scalar> dirac(const Eigen::MatrixBase<Derived>& A,
     else if (is_col_vec) {
         for (idx i = 0; i < D_rows; ++i) {
             auto coeff = rA(i);
-            if (coeff != static_cast<realT>(0.0)) {
+            if (coeff != realT{0.0}) {
                 auto ket_dits = n2multiidx(i, dims_rows);
                 result.states.emplace_back(coeff, ket_dits);
             }
@@ -2444,7 +2444,7 @@ dirac_t<typename Derived::Scalar> dirac(const Eigen::MatrixBase<Derived>& A,
             auto ket_dits = n2multiidx(i, dims_rows);
             for (idx j = 0; j < D_cols; ++j) {
                 auto coeff = rA(i, j);
-                if (coeff != static_cast<realT>(0.0)) {
+                if (coeff != realT{0.0}) {
                     auto bra_dits = n2multiidx(j, dims_cols);
                     auto mat_dits = ket_dits;
                     mat_dits.insert(mat_dits.end(), bra_dits.cbegin(),

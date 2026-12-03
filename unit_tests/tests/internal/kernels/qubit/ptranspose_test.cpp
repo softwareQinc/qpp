@@ -2,9 +2,12 @@
 #include <complex>
 #include <sstream>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include "gtest/gtest.h"
+
+#include "tests/util.hpp"
 
 #include "qpp/qpp.hpp"
 
@@ -13,13 +16,12 @@
 using namespace qpp;
 
 namespace {
-constexpr double tolerance = 1e-12;
-
 ket make_state(idx n, idx seed = 1) {
     ket result(idx{1} << n);
     for (idx j = 0; j < static_cast<idx>(result.size()); ++j) {
-        result(j) = cplx{static_cast<double>((7 * j + 3 * seed) % 19) - 9.0,
-                         static_cast<double>((5 * j + 2 * seed) % 17) - 8.0};
+        result(j) =
+            cplx{static_cast<realT>((7 * j + 3 * seed) % 19) - realT{9},
+                 static_cast<realT>((5 * j + 2 * seed) % 17) - realT{8}};
     }
     result.normalize();
     return result;
@@ -28,7 +30,8 @@ ket make_state(idx n, idx seed = 1) {
 cmat make_density(idx n) {
     const ket psi = make_state(n, 1);
     const ket phi = make_state(n, 3);
-    return 0.4 * (psi * psi.adjoint()) + 0.6 * (phi * phi.adjoint());
+    return realT{0.4} * (psi * psi.adjoint()) +
+           realT{0.6} * (phi * phi.adjoint());
 }
 
 cmat make_general_matrix(idx n) {
@@ -37,7 +40,9 @@ cmat make_general_matrix(idx n) {
     for (idx r = 0; r < D; ++r) {
         for (idx c = 0; c < D; ++c) {
             result(r, c) =
-                cplx{0.05 * (r + 1) - 0.03 * (c + 1), 0.02 * (2 * r + c + 1)};
+                cplx{realT{0.05} * static_cast<realT>(r + 1) -
+                         realT{0.03} * static_cast<realT>(c + 1),
+                     realT{0.02} * static_cast<realT>(2 * r + c + 1)};
         }
     }
     return result;
@@ -46,7 +51,7 @@ cmat make_general_matrix(idx n) {
 std::string describe(const std::vector<idx>& target) {
     std::ostringstream out;
     out << "transpose targets={";
-    for (idx j = 0; j < target.size(); ++j) {
+    for (std::size_t j = 0; j < target.size(); ++j) {
         if (j != 0) {
             out << ",";
         }
@@ -86,7 +91,7 @@ void expect_same(const Eigen::MatrixBase<Derived1>& actual,
     ASSERT_EQ(actual.cols(), expected.cols());
     for (Eigen::Index r = 0; r < actual.rows(); ++r) {
         for (Eigen::Index c = 0; c < actual.cols(); ++c) {
-            EXPECT_LE(std::abs(actual(r, c) - expected(r, c)), tolerance)
+            EXPECT_LE(std::abs(actual(r, c) - expected(r, c)), tests::tol_tight)
                 << "Mismatch at (" << r << ", " << c << ")";
         }
     }
@@ -120,8 +125,8 @@ TEST(qpp_qubit_ptranspose_psi_kq, FullTargetReturnsOrdinaryTranspose) {
 
 TEST(qpp_qubit_ptranspose_psi_kq, BellStatePartialTranspose) {
     ket psi = ket::Zero(4);
-    psi(0) = 1.0 / std::sqrt(2.0);
-    psi(3) = 1.0 / std::sqrt(2.0);
+    psi(0) = realT{1} / std::sqrt(realT{2});
+    psi(3) = realT{1} / std::sqrt(realT{2});
 
     cmat expected = cmat::Zero(4, 4);
     expected(0, 0) = 0.5;
@@ -138,16 +143,16 @@ TEST(qpp_qubit_ptranspose_psi_kq, BellStatePartialTranspose) {
 
 TEST(qpp_qubit_ptranspose_psi_kq, ComplexBellStatePreservesPhase) {
     ket psi = ket::Zero(4);
-    psi(0) = 1.0 / std::sqrt(2.0);
-    psi(3) = cplx{0, 1.0 / std::sqrt(2.0)};
+    psi(0) = realT{1} / std::sqrt(realT{2});
+    psi(3) = cplx{realT{0}, realT{1} / std::sqrt(realT{2})};
     const cmat rho = psi * psi.adjoint();
     const cmat expected = reference_ptranspose(rho, {1}, 2);
     const cmat actual =
         internal::kernels::qubit::ptranspose_psi_kq(psi, {1}, 2);
 
     expect_same(actual, expected);
-    EXPECT_NEAR(std::abs(actual(1, 2) - cplx{0, -0.5}), 0.0, tolerance);
-    EXPECT_NEAR(std::abs(actual(2, 1) - cplx{0, 0.5}), 0.0, tolerance);
+    EXPECT_NEAR(std::abs(actual(1, 2) - cplx{0, -0.5}), 0.0, tests::tol_tight);
+    EXPECT_NEAR(std::abs(actual(2, 1) - cplx{0, 0.5}), 0.0, tests::tol_tight);
 }
 
 TEST(qpp_qubit_ptranspose_psi_kq, ArbitrarySubsetsAndTargetOrders) {
@@ -163,7 +168,7 @@ TEST(qpp_qubit_ptranspose_psi_kq, ArbitrarySubsetsAndTargetOrders) {
         const cmat actual =
             internal::kernels::qubit::ptranspose_psi_kq(psi, target, n);
         expect_same(actual, reference_ptranspose(rho, target, n));
-        EXPECT_NEAR(actual.trace().real(), 1.0, tolerance);
+        EXPECT_NEAR(actual.trace().real(), 1.0, tests::tol_tight);
         expect_same(actual, actual.adjoint());
         expect_same(psi, before);
     }
@@ -173,7 +178,7 @@ TEST(qpp_qubit_ptranspose_psi_kq, ProductStatePartialTranspose) {
     // |0> tensor (|0>+i|1>)/sqrt(2), transpose only the second qubit.
     ket psi = ket::Zero(4);
     psi(0) = 1.0 / std::sqrt(2.0);
-    psi(1) = cplx{0, 1.0 / std::sqrt(2.0)};
+    psi(1) = cplx{0, realT{1} / std::sqrt(realT{2})};
     const cmat rho = psi * psi.adjoint();
     const cmat actual =
         internal::kernels::qubit::ptranspose_psi_kq(psi, {1}, 2);
@@ -214,10 +219,10 @@ TEST(qpp_qubit_ptranspose_rho_kq, BellStateHasNegativeEigenvalue) {
 
     Eigen::SelfAdjointEigenSolver<cmat> solver(actual);
     ASSERT_EQ(solver.info(), Eigen::Success);
-    EXPECT_NEAR(solver.eigenvalues()(0), -0.5, tolerance);
-    EXPECT_NEAR(solver.eigenvalues()(1), 0.5, tolerance);
-    EXPECT_NEAR(solver.eigenvalues()(2), 0.5, tolerance);
-    EXPECT_NEAR(solver.eigenvalues()(3), 0.5, tolerance);
+    EXPECT_NEAR(solver.eigenvalues()(0), -0.5, tests::tol_tight);
+    EXPECT_NEAR(solver.eigenvalues()(1), 0.5, tests::tol_tight);
+    EXPECT_NEAR(solver.eigenvalues()(2), 0.5, tests::tol_tight);
+    EXPECT_NEAR(solver.eigenvalues()(3), 0.5, tests::tol_tight);
 }
 
 TEST(qpp_qubit_ptranspose_rho_kq, MixedStateArbitrarySubsets) {
@@ -232,7 +237,7 @@ TEST(qpp_qubit_ptranspose_rho_kq, MixedStateArbitrarySubsets) {
         const cmat actual =
             internal::kernels::qubit::ptranspose_rho_kq(rho, target, n);
         expect_same(actual, reference_ptranspose(rho, target, n));
-        EXPECT_NEAR(actual.trace().real(), 1.0, tolerance);
+        EXPECT_NEAR(actual.trace().real(), 1.0, tests::tol_tight);
         expect_same(actual, actual.adjoint());
         expect_same(rho, before);
     }

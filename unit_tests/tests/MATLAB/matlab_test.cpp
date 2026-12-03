@@ -2,6 +2,8 @@
 
 #include "gtest/gtest.h"
 
+#include "tests/util.hpp"
+
 #include "qpp/qpp.hpp"
 
 #include "qpp/MATLAB/matlab.hpp"
@@ -31,13 +33,13 @@ TEST(qpp_MATLAB_load_save_MATLAB, Matrix) {
         cmat loadA = load_MATLAB<cmat>(mat_bin.string(), "A");
         ASSERT_EQ(loadA.rows(), A.rows());
         ASSERT_EQ(loadA.cols(), A.cols());
-        EXPECT_NEAR(0, norm(loadA - A), 1e-5);
+        EXPECT_NEAR(0, norm(loadA - A), tests::tol);
 
         save_MATLAB(B, mat_bin.string(), "B", "w");
         rmat loadB = load_MATLAB<rmat>(mat_bin.string(), "B");
         ASSERT_EQ(loadB.rows(), B.rows());
         ASSERT_EQ(loadB.cols(), B.cols());
-        EXPECT_NEAR(0, norm(loadB - B), 1e-5);
+        EXPECT_NEAR(0, norm(loadB - B), tests::tol);
 
         save_MATLAB(C, mat_bin.string(), "C", "w");
         dyn_mat<int> loadC = load_MATLAB<dyn_mat<int>>(mat_bin.string(), "C");
@@ -62,7 +64,7 @@ TEST(qpp_MATLAB_load_save_MATLAB, Matrix) {
     cmat load_expression = load_MATLAB<cmat>(mat_bin.string(), "expression");
     ASSERT_EQ(load_expression.rows(), expression.rows());
     ASSERT_EQ(load_expression.cols(), expression.cols());
-    EXPECT_NEAR(0, norm(load_expression - expression), 1e-5);
+    EXPECT_NEAR(0, norm(load_expression - expression), tests::tol);
 
     fs::remove(mat_bin);
 }
@@ -86,14 +88,14 @@ TEST(qpp_MATLAB_load_save_MATLAB, Vector) {
         ket loadA = load_MATLAB<ket>(mat_bin.string(), "A");
         ASSERT_EQ(loadA.rows(), A.rows());
         ASSERT_EQ(loadA.cols(), A.cols());
-        EXPECT_NEAR(0, norm(loadA - A), 1e-5);
+        EXPECT_NEAR(0, norm(loadA - A), tests::tol);
 
         save_MATLAB(B, mat_bin.string(), "B", "w");
         dyn_row_vect<double> loadB =
             load_MATLAB<dyn_row_vect<double>>(mat_bin.string(), "B");
         ASSERT_EQ(loadB.rows(), B.rows());
         ASSERT_EQ(loadB.cols(), B.cols());
-        EXPECT_NEAR(0, norm(loadB - B), 1e-5);
+        EXPECT_NEAR(0, norm(loadB - B), tests::tol);
 
         save_MATLAB(C, mat_bin.string(), "C", "w");
         dyn_row_vect<int> loadC =

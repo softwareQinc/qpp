@@ -43,6 +43,8 @@ set_target_properties(
   PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/unit_tests"
              RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/unit_tests"
              RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/unit_tests")
+target_include_directories(${TARGET_NAME}
+                           PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_link_libraries(${TARGET_NAME} PRIVATE libqpp_internal GTest::gmock)
 
 include(GoogleTest)

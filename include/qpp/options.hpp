@@ -33,16 +33,18 @@
 #define QPP_OPTIONS_HPP_
 
 #include <string>
+#include <type_traits>
 #include <utility>
 
 #include "qpp/types.hpp"
 
 namespace qpp {
 /**
- * @brief  Used in qpp::disp() for setting to zero  numbers that have their
- * absolute value smaller than qpp::chop
+ * @brief Threshold used by qpp::disp() to display numbers whose absolute
+ * value is smaller than qpp::chop as zero
  */
-constexpr realT chop = 1e-14;
+constexpr realT chop =
+    std::is_same_v<realT, float> ? realT{1e-6} : realT{1e-14};
 
 /*
  * @brief Formatting options for scalars

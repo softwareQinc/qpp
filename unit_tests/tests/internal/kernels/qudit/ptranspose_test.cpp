@@ -1,9 +1,12 @@
 #include <cmath>
 #include <complex>
 #include <numeric>
+#include <type_traits>
 #include <vector>
 
 #include "gtest/gtest.h"
+
+#include "tests/util.hpp"
 
 #include "qpp/qpp.hpp"
 
@@ -13,8 +16,6 @@ using namespace qpp;
 namespace qudit = qpp::internal::kernels::qudit;
 
 namespace {
-constexpr double tolerance = 1e-12;
-
 struct Case {
     std::vector<idx> dims;
     std::vector<idx> target;
@@ -27,7 +28,7 @@ idx dimension(const std::vector<idx>& dims) {
 
 std::vector<idx> decode(idx i, const std::vector<idx>& dims) {
     std::vector<idx> digits(dims.size());
-    for (idx k = dims.size(); k > 0; --k) {
+    for (std::size_t k = dims.size(); k > 0; --k) {
         digits[k - 1] = i % dims[k - 1];
         i /= dims[k - 1];
     }
@@ -37,7 +38,7 @@ std::vector<idx> decode(idx i, const std::vector<idx>& dims) {
 ket make_state(idx D) {
     ket psi(D);
     for (idx i = 0; i < D; ++i) {
-        const double x = static_cast<double>(i + 1);
+        const realT x = static_cast<realT>(i + 1);
         psi(i) = cplx{std::sin(x), std::cos(2 * x)};
     }
     return psi.normalized();
@@ -47,8 +48,8 @@ cmat make_operator(idx D) {
     cmat A(D, D);
     for (idx i = 0; i < D; ++i) {
         for (idx j = 0; j < D; ++j) {
-            const double x = static_cast<double>(i + 1);
-            const double y = static_cast<double>(j + 1);
+            const realT x = static_cast<realT>(i + 1);
+            const realT y = static_cast<realT>(j + 1);
             A(i, j) = cplx{std::sin(x + 2 * y), std::cos(3 * x - y)};
         }
     }
@@ -60,7 +61,7 @@ void expect_same(const Eigen::MatrixBase<Derived1>& actual,
                  const Eigen::MatrixBase<Derived2>& expected) {
     ASSERT_EQ(actual.rows(), expected.rows());
     ASSERT_EQ(actual.cols(), expected.cols());
-    EXPECT_NEAR((actual - expected).norm(), 0, tolerance);
+    EXPECT_NEAR((actual - expected).norm(), 0, tests::tol_tight);
 }
 
 // Independent reference: map each matrix unit to its transposed location.
@@ -76,7 +77,7 @@ cmat reference(const cmat& A, const Case& c) {
         for (idx j = 0; j < D; ++j) {
             const auto b = decode(j, c.dims);
             idx row = 0, col = 0;
-            for (idx k = 0; k < c.dims.size(); ++k) {
+            for (std::size_t k = 0; k < c.dims.size(); ++k) {
                 row = row * c.dims[k] + (selected[k] ? b[k] : a[k]);
                 col = col * c.dims[k] + (selected[k] ? a[k] : b[k]);
             }
@@ -104,7 +105,7 @@ const std::vector<Case> cases{
 } // namespace
 
 TEST(qpp_qudit_ptranspose_psi_kq, Reference) {
-    for (idx i = 0; i < cases.size(); ++i) {
+    for (std::size_t i = 0; i < cases.size(); ++i) {
         SCOPED_TRACE(i);
         const auto& c = cases[i];
         const ket psi = make_state(dimension(c.dims));
@@ -114,7 +115,7 @@ TEST(qpp_qudit_ptranspose_psi_kq, Reference) {
 }
 
 TEST(qpp_qudit_ptranspose_rho_kq, Reference) {
-    for (idx i = 0; i < cases.size(); ++i) {
+    for (std::size_t i = 0; i < cases.size(); ++i) {
         SCOPED_TRACE(i);
         const auto& c = cases[i];
         const cmat A = make_operator(dimension(c.dims));
@@ -124,7 +125,7 @@ TEST(qpp_qudit_ptranspose_rho_kq, Reference) {
 }
 
 TEST(qpp_qudit_ptranspose_rho_kq, PureStateConsistency) {
-    for (idx i = 0; i < cases.size(); ++i) {
+    for (std::size_t i = 0; i < cases.size(); ++i) {
         SCOPED_TRACE(i);
         const auto& c = cases[i];
         const ket psi = make_state(dimension(c.dims));
@@ -132,8 +133,8 @@ TEST(qpp_qudit_ptranspose_rho_kq, PureStateConsistency) {
         const cmat actual = qudit::ptranspose_rho_kq(A, c.target, c.dims);
         const cmat evolved = qudit::ptranspose_psi_kq(psi, c.target, c.dims);
         expect_same(actual, evolved);
-        EXPECT_NEAR(actual.trace().real(), 1.0, tolerance);
-        EXPECT_NEAR(actual.trace().imag(), 0.0, tolerance);
+        EXPECT_NEAR(actual.trace().real(), 1.0, tests::tol_tight);
+        EXPECT_NEAR(actual.trace().imag(), 0.0, tests::tol_tight);
         expect_same(actual, actual.adjoint());
     }
 }
@@ -172,8 +173,8 @@ TEST(qpp_qudit_ptranspose_rho_kq, InvolutionAndNorm) {
         const cmat A = make_operator(dimension(c.dims));
         const cmat B = qudit::ptranspose_rho_kq(A, c.target, c.dims);
         expect_same(qudit::ptranspose_rho_kq(B, c.target, c.dims), A);
-        EXPECT_NEAR(B.norm(), A.norm(), tolerance);
-        EXPECT_NEAR(std::abs(B.trace() - A.trace()), 0, tolerance);
+        EXPECT_NEAR(B.norm(), A.norm(), tests::tol_tight);
+        EXPECT_NEAR(std::abs(B.trace() - A.trace()), 0, tests::tol_tight);
     }
 }
 

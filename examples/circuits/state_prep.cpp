@@ -16,7 +16,7 @@ int main() {
     // 4-qubit state from https://github.com/softwareQinc/qpp/issues/76
     ket psi(16);
     psi << 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1;
-    psi /= std::sqrt(static_cast<realT>(6));
+    psi /= std::sqrt(realT{6});
     std::cout << ">> Target state:\n";
     std::cout << disp(dirac(psi)) << "\n\n";
 

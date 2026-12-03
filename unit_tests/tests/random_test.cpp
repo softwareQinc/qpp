@@ -1,5 +1,7 @@
 #include "gtest/gtest.h"
 
+#include "tests/util.hpp"
+
 #include "qpp/qpp.hpp"
 
 using namespace qpp;
@@ -175,17 +177,17 @@ TEST(qpp_randH, AllTests) {
     // D = 1 degenerate case
     idx D = 1;
     cmat A = randH(D);
-    EXPECT_NEAR(0, norm(A - adjoint(A)), 1e-5);
+    EXPECT_NEAR(0, norm(A - adjoint(A)), tests::tol);
 
     // D = 2
     D = 2;
     A = randH(D);
-    EXPECT_NEAR(0, norm(A - adjoint(A)), 1e-5);
+    EXPECT_NEAR(0, norm(A - adjoint(A)), tests::tol);
 
     // D = 10
     D = 10;
     A = randH(D);
-    EXPECT_NEAR(0, norm(A - adjoint(A)), 1e-5);
+    EXPECT_NEAR(0, norm(A - adjoint(A)), tests::tol);
 }
 
 TEST(qpp_randidx, AllTests) {
@@ -223,7 +225,7 @@ TEST(qpp_randket, AllTests) {
     // D = 1 degenerate case
     idx D = 1;
     ket expected = ket::Ones(D);
-    EXPECT_NEAR(0, norm(prj(expected) - prj(randket(D))), 1e-5);
+    EXPECT_NEAR(0, norm(prj(expected) - prj(randket(D))), tests::tol);
 
     // D = 2, 10000 randomly generated kets, should average to zero
     D = 2;
@@ -254,7 +256,7 @@ TEST(qpp_randkraus, AllTests) {
     for (idx i = 0; i < N; ++i) {
         closure += adjoint(Ks[i]) * Ks[i];
     }
-    EXPECT_NEAR(0, norm(closure - gt.Id(D)), 1e-5);
+    EXPECT_NEAR(0, norm(closure - gt.Id(D)), tests::tol);
 
     // D = 1, N = 10 degenerate case
     D = 1, N = 10;
@@ -263,7 +265,7 @@ TEST(qpp_randkraus, AllTests) {
     for (idx i = 0; i < N; ++i) {
         closure += adjoint(Ks[i]) * Ks[i];
     }
-    EXPECT_NEAR(0, norm(closure - gt.Id(D)), 1e-5);
+    EXPECT_NEAR(0, norm(closure - gt.Id(D)), tests::tol);
 
     // D = 2, N = 1
     D = 2, N = 1;
@@ -272,7 +274,7 @@ TEST(qpp_randkraus, AllTests) {
     for (idx i = 0; i < N; ++i) {
         closure += adjoint(Ks[i]) * Ks[i];
     }
-    EXPECT_NEAR(0, norm(closure - gt.Id(D)), 1e-5);
+    EXPECT_NEAR(0, norm(closure - gt.Id(D)), tests::tol);
 
     // D = 2, N = 10
     D = 2, N = 10;
@@ -281,7 +283,7 @@ TEST(qpp_randkraus, AllTests) {
     for (idx i = 0; i < N; ++i) {
         closure += adjoint(Ks[i]) * Ks[i];
     }
-    EXPECT_NEAR(0, norm(closure - gt.Id(D)), 1e-5);
+    EXPECT_NEAR(0, norm(closure - gt.Id(D)), tests::tol);
 
     // D = 5, N = 5
     D = 5, N = 10;
@@ -290,7 +292,7 @@ TEST(qpp_randkraus, AllTests) {
     for (idx i = 0; i < N; ++i) {
         closure += adjoint(Ks[i]) * Ks[i];
     }
-    EXPECT_NEAR(0, norm(closure - gt.Id(D)), 1e-5);
+    EXPECT_NEAR(0, norm(closure - gt.Id(D)), tests::tol);
 
     // Din = 3, Dout = 5, N = 6
     idx Din = 3, Dout = 5;
@@ -300,7 +302,7 @@ TEST(qpp_randkraus, AllTests) {
     for (idx i = 0; i < N; ++i) {
         closure += adjoint(Ks[i]) * Ks[i];
     }
-    EXPECT_NEAR(0, norm(closure - gt.Id(Din)), 1e-5);
+    EXPECT_NEAR(0, norm(closure - gt.Id(Din)), tests::tol);
 }
 
 /// BEGIN template <typename T,
@@ -337,8 +339,8 @@ TEST(qpp_randn, Real) {
     EXPECT_NEAR(sigma * sigma, variance / N,
                 8 * sigma * sigma * std::sqrt(2. / N));
 
-    // 10000 elements with mean = -1 and sigma = 1e-5
-    mean = -1, sigma = 1e-5;
+    // 10000 elements with mean = -1 and sigma = tests::tol
+    mean = -1, sigma = tests::tol;
     N = 10000;
     average = 0;
     variance = 0;
@@ -380,9 +382,9 @@ TEST(qpp_randn, ComplexMatrix) {
     EXPECT_NEAR(mean, average.real(), 8 * sigma / std::sqrt(NA * NB));
     EXPECT_NEAR(mean, average.imag(), 8 * sigma / std::sqrt(NA * NB));
 
-    // 25 x 15 matrix with elements of mean = 10 and sigma = 1e-5
+    // 25 x 15 matrix with elements of mean = 10 and sigma = tests::tol
     NA = 25, NB = 15;
-    mean = 10, sigma = 1e-5;
+    mean = 10, sigma = tests::tol;
     A = randn<cmat>(NA, NB, mean, sigma);
     average = 0;
     for (idx i = 0; i < NA * NB; ++i) {
@@ -427,9 +429,9 @@ TEST(qpp_randn, RealMatrix) {
     average /= static_cast<realT>(NA * NB);
     EXPECT_NEAR(mean, average, 8 * sigma / std::sqrt(NA * NB));
 
-    // 25 x 15 matrix with elements of mean = 10 and sigma = 1e-5
+    // 25 x 15 matrix with elements of mean = 10 and sigma = tests::tol
     NA = 25, NB = 15;
-    mean = 10, sigma = 1e-5;
+    mean = 10, sigma = tests::tol;
     A = randn<rmat>(NA, NB, mean, sigma);
     average = 0;
     for (idx i = 0; i < NA * NB; ++i) {
@@ -476,7 +478,7 @@ TEST(qpp_randprob, AllTests) {
     idx N = 1;
     std::vector<realT> result = randprob(N);
     EXPECT_EQ(1u, result.size());
-    EXPECT_NEAR(1, sum(result), 1e-5);
+    EXPECT_NEAR(1, sum(result), tests::tol);
 
     N = 2;
     result = randprob(N);
@@ -484,7 +486,7 @@ TEST(qpp_randprob, AllTests) {
         EXPECT_GE(result[i], 0);
     }
     EXPECT_EQ(2u, result.size());
-    EXPECT_NEAR(1, sum(result), 1e-5);
+    EXPECT_NEAR(1, sum(result), tests::tol);
 
     N = 10;
     result = randprob(N);
@@ -492,57 +494,57 @@ TEST(qpp_randprob, AllTests) {
         EXPECT_GE(result[i], 0);
     }
     EXPECT_EQ(10u, result.size());
-    EXPECT_NEAR(1, sum(result), 1e-5);
+    EXPECT_NEAR(1, sum(result), tests::tol);
 }
 
 TEST(qpp_randrho, AllTests) {
     // D = 1 degenerate case
     idx D = 1;
     cmat rho = randrho(D);
-    EXPECT_NEAR(0, norm(rho - adjoint(rho)), 1e-5);
+    EXPECT_NEAR(0, norm(rho - adjoint(rho)), tests::tol);
     dyn_col_vect<realT> lambdas = hevals(rho);
     for (idx i = 0; i < static_cast<idx>(lambdas.size()); ++i) {
         EXPECT_GE(lambdas[i], 0);
         EXPECT_LE(lambdas[i], 1);
     }
-    EXPECT_NEAR(1, trace(rho).real(), 1e-5);
-    EXPECT_NEAR(0, trace(rho).imag(), 1e-5);
+    EXPECT_NEAR(1, trace(rho).real(), tests::tol);
+    EXPECT_NEAR(0, trace(rho).imag(), tests::tol);
 
     // D = 2
     D = 2;
     rho = randrho(D);
-    EXPECT_NEAR(0, norm(rho - adjoint(rho)), 1e-5);
+    EXPECT_NEAR(0, norm(rho - adjoint(rho)), tests::tol);
     lambdas = hevals(rho);
     for (idx i = 0; i < static_cast<idx>(lambdas.size()); ++i) {
         EXPECT_GE(lambdas[i], 0);
         EXPECT_LE(lambdas[i], 1);
     }
-    EXPECT_NEAR(1, trace(rho).real(), 1e-5);
-    EXPECT_NEAR(0, trace(rho).imag(), 1e-5);
+    EXPECT_NEAR(1, trace(rho).real(), tests::tol);
+    EXPECT_NEAR(0, trace(rho).imag(), tests::tol);
 
     // D = 5
     D = 5;
     rho = randrho(D);
-    EXPECT_NEAR(0, norm(rho - adjoint(rho)), 1e-5);
+    EXPECT_NEAR(0, norm(rho - adjoint(rho)), tests::tol);
     lambdas = hevals(rho);
     for (idx i = 0; i < static_cast<idx>(lambdas.size()); ++i) {
         EXPECT_GE(lambdas[i], 0);
         EXPECT_LE(lambdas[i], 1);
     }
-    EXPECT_NEAR(1, trace(rho).real(), 1e-5);
-    EXPECT_NEAR(0, trace(rho).imag(), 1e-5);
+    EXPECT_NEAR(1, trace(rho).real(), tests::tol);
+    EXPECT_NEAR(0, trace(rho).imag(), tests::tol);
 }
 
 TEST(qpp_randU, AllTests) {
     // D = 1 degenerate case
     idx D = 1;
     cmat U = randU(D);
-    EXPECT_NEAR(0, norm(U * adjoint(U) - gt.Id(D)), 1e-5);
+    EXPECT_NEAR(0, norm(U * adjoint(U) - gt.Id(D)), tests::tol);
 
     // D = 2
     D = 2;
     U = randU();
-    EXPECT_NEAR(0, norm(U * adjoint(U) - gt.Id(D)), 1e-5);
+    EXPECT_NEAR(0, norm(U * adjoint(U) - gt.Id(D)), tests::tol);
 
     idx N = 10000; // number of runs, average over random unitaries
     ket avg_state = ket::Zero(D);
@@ -555,27 +557,27 @@ TEST(qpp_randU, AllTests) {
     // D = 10
     D = 10;
     U = randU(D);
-    EXPECT_NEAR(0, norm(U * adjoint(U) - gt.Id(D)), 1e-5);
+    EXPECT_NEAR(0, norm(U * adjoint(U) - gt.Id(D)), tests::tol);
 }
 
 TEST(qpp_randV, AllTests) {
     // Din = 1, Dout = 1 degenerate case
     idx Din = 1, Dout = 1;
     cmat V = randV(Din, Dout);
-    EXPECT_NEAR(0, norm(adjoint(V) * V - gt.Id(Din)), 1e-5);
+    EXPECT_NEAR(0, norm(adjoint(V) * V - gt.Id(Din)), tests::tol);
 
     // Din = 1, Dout = 10 degenerate case
     Din = 1, Dout = 10;
     V = randV(Din, Dout);
-    EXPECT_NEAR(0, norm(adjoint(V) * V - gt.Id(Din)), 1e-5);
+    EXPECT_NEAR(0, norm(adjoint(V) * V - gt.Id(Din)), tests::tol);
 
     // Din = 2, Dout = 2
     Din = 2, Dout = 2;
     V = randV(Din, Dout);
-    EXPECT_NEAR(0, norm(adjoint(V) * V - gt.Id(Din)), 1e-5);
+    EXPECT_NEAR(0, norm(adjoint(V) * V - gt.Id(Din)), tests::tol);
 
     // Din = 3, Dout = 5
     Din = 3, Dout = 5;
     V = randV(Din, Dout);
-    EXPECT_NEAR(0, norm(adjoint(V) * V - gt.Id(Din)), 1e-5);
+    EXPECT_NEAR(0, norm(adjoint(V) * V - gt.Id(Din)), tests::tol);
 }

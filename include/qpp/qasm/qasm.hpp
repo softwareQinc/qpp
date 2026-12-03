@@ -567,14 +567,11 @@ class QCircuitBuilder final : public ast::Visitor {
 #ifdef QASMTOOLS_QASM2_SPECS
         // standard QASM spec, as defined in
         // https://arxiv.org/pdf/1707.03429.pdf
-        u << std::cos(theta / 2) *
-                 std::exp(-1_i * (phi + lambda) / static_cast<realT>(2.0)),
+        u << std::cos(theta / 2) * std::exp(-1_i * (phi + lambda) / realT{2.0}),
             -(std::sin(theta / 2)) *
-                std::exp(-1_i * (phi - lambda) / static_cast<realT>(2.0)),
-            std::sin(theta / 2) *
-                std::exp(1_i * (phi - lambda) / static_cast<realT>(2.0)),
-            std::cos(theta / 2) *
-                std::exp(1_i * (phi + lambda) / static_cast<realT>(2.0));
+                std::exp(-1_i * (phi - lambda) / realT{2.0}),
+            std::sin(theta / 2) * std::exp(1_i * (phi - lambda) / realT{2.0}),
+            std::cos(theta / 2) * std::exp(1_i * (phi + lambda) / realT{2.0});
 #else
         // Qiskit spec, as defined in
         // https://github.com/Qiskit/qiskit-terra/tree/master/qiskit/circuit/library/standard_gates

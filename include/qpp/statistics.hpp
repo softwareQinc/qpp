@@ -55,8 +55,7 @@ inline std::vector<realT> uniform(idx N) {
     }
     // END EXCEPTION CHECKS
 
-    return {
-        std::vector<realT>(N, static_cast<realT>(1.) / static_cast<realT>(N))};
+    return {std::vector<realT>(N, realT{1.} / static_cast<realT>(N))};
 }
 
 /**

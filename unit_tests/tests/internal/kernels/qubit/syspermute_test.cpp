@@ -1,9 +1,12 @@
 #include <complex>
 #include <sstream>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include "gtest/gtest.h"
+
+#include "tests/util.hpp"
 
 #include "qpp/qpp.hpp"
 
@@ -12,12 +15,10 @@
 using namespace qpp;
 
 namespace {
-constexpr double tolerance = 1e-12;
-
 std::string describe(const std::vector<idx>& perm) {
     std::ostringstream out;
     out << "perm={";
-    for (idx j = 0; j < perm.size(); ++j) {
+    for (std::size_t j = 0; j < perm.size(); ++j) {
         if (j != 0) {
             out << ",";
         }
@@ -30,8 +31,9 @@ std::string describe(const std::vector<idx>& perm) {
 ket make_state(idx n, idx seed = 1) {
     ket result(idx{1} << n);
     for (idx i = 0; i < static_cast<idx>(result.size()); ++i) {
-        result(i) = cplx{static_cast<double>((7 * i + 3 * seed) % 19) - 9.0,
-                         static_cast<double>((5 * i + 2 * seed) % 17) - 8.0};
+        result(i) =
+            cplx{static_cast<realT>((7 * i + 3 * seed) % 19) - realT{9},
+                 static_cast<realT>((5 * i + 2 * seed) % 17) - realT{8}};
     }
     result.normalize();
     return result;
@@ -40,7 +42,8 @@ ket make_state(idx n, idx seed = 1) {
 cmat make_density(idx n) {
     const ket psi = make_state(n, 1);
     const ket phi = make_state(n, 3);
-    return 0.4 * (psi * psi.adjoint()) + 0.6 * (phi * phi.adjoint());
+    return realT{0.4} * (psi * psi.adjoint()) +
+           realT{0.6} * (phi * phi.adjoint());
 }
 
 cmat make_general_matrix(idx n) {
@@ -49,7 +52,9 @@ cmat make_general_matrix(idx n) {
     for (idx r = 0; r < D; ++r) {
         for (idx c = 0; c < D; ++c) {
             result(r, c) =
-                cplx{0.07 * (r + 1) - 0.04 * (c + 1), 0.02 * (2 * r + c + 1)};
+                cplx{realT{0.07} * static_cast<realT>(r + 1) -
+                         realT{0.04} * static_cast<realT>(c + 1),
+                     realT{0.02} * static_cast<realT>(2 * r + c + 1)};
         }
     }
     return result;
@@ -90,7 +95,7 @@ cmat reference_rho(const cmat& rho, const std::vector<idx>& perm, idx n) {
 
 std::vector<idx> inverse_permutation(const std::vector<idx>& perm) {
     std::vector<idx> inverse(perm.size());
-    for (idx j = 0; j < perm.size(); ++j) {
+    for (idx j = 0; j < static_cast<idx>(perm.size()); ++j) {
         inverse[perm[j]] = j;
     }
     return inverse;
@@ -103,7 +108,7 @@ void expect_same(const Eigen::MatrixBase<Derived1>& actual,
     ASSERT_EQ(actual.cols(), expected.cols());
     for (Eigen::Index r = 0; r < actual.rows(); ++r) {
         for (Eigen::Index c = 0; c < actual.cols(); ++c) {
-            EXPECT_LE(std::abs(actual(r, c) - expected(r, c)), tolerance)
+            EXPECT_LE(std::abs(actual(r, c) - expected(r, c)), tests::tol_tight)
                 << "Mismatch at (" << r << ", " << c << ")";
         }
     }
@@ -161,7 +166,7 @@ TEST(qpp_qubit_syspermute_psi_kq, ArbitraryThreeAndFourQubitPermutations) {
             const ket actual =
                 internal::kernels::qubit::syspermute_psi_kq(original, perm, n);
             expect_same(actual, reference_psi(original, perm, n));
-            EXPECT_NEAR(actual.norm(), original.norm(), tolerance);
+            EXPECT_NEAR(actual.norm(), original.norm(), tests::tol_tight);
         }
     }
 }
@@ -245,7 +250,7 @@ TEST(qpp_qubit_syspermute_rho_kq, MixedStateArbitraryPermutations) {
         const cmat actual =
             internal::kernels::qubit::syspermute_rho_kq(original, perm, n);
         expect_same(actual, reference_rho(original, perm, n));
-        EXPECT_NEAR(actual.trace().real(), 1.0, tolerance);
+        EXPECT_NEAR(actual.trace().real(), 1.0, tests::tol_tight);
         expect_same(actual, actual.adjoint());
         expect_same(original, before);
     }

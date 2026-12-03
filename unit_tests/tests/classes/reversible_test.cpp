@@ -211,9 +211,9 @@ TEST(qpp_DynamicBitset_operator_eq, AllTests) {
 
 TEST(qpp_DynamicBitset_rand_default, AllBits) {
     DynamicBitset bits(20);
-    bits.rand(1.);
+    bits.rand(realT{1.});
     EXPECT_EQ(20u, bits.count());
-    bits.rand(0.);
+    bits.rand(realT{0.});
     EXPECT_TRUE(bits.none());
 }
 

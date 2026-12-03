@@ -130,8 +130,9 @@ template <typename Derived1, typename Derived2>
             // reconstruction used by the fallback below and gives the compiler
             // a simple contiguous multiply loop.
 #ifdef QPP_ENABLE_OPENMP
-#pragma omp parallel for collapse(2) if (D >= 65536) // 16 qubits
-#endif                                               // QPP_ENABLE_OPENMP
+// 16 qubits
+#pragma omp parallel for collapse(2) if (static_cast<std::size_t>(D) >= 65536)
+#endif // QPP_ENABLE_OPENMP
             for (idx L = 0; L < D; L += jump) {
                 for (idx C = 0; C < step; C += 2 * ctrl_bit) {
                     const idx start = L + step + C + ctrl_bit;
@@ -155,8 +156,8 @@ template <typename Derived1, typename Derived2>
         const idx keep_mask = low_mask | mid_mask;
 
 #ifdef QPP_ENABLE_OPENMP
-#pragma omp parallel for if (D >= 65536) // 16 qubits
-#endif                                   // QPP_ENABLE_OPENMP
+#pragma omp parallel for if (static_cast<std::size_t>(D) >= 65536) // 16 qubits
+#endif // QPP_ENABLE_OPENMP
         for (idx r = 0; r < (D >> 2); ++r) {
             const idx base = (r & low_mask) | ((r & mid_mask) << 1) |
                              ((r & ~keep_mask) << 2);
@@ -166,8 +167,9 @@ template <typename Derived1, typename Derived2>
     }
 
 #ifdef QPP_ENABLE_OPENMP
-#pragma omp parallel for collapse(2) if (D >= 65536) // 16 qubits
-#endif                                               // QPP_ENABLE_OPENMP
+// 16 qubits
+#pragma omp parallel for collapse(2) if (static_cast<std::size_t>(D) >= 65536)
+#endif // QPP_ENABLE_OPENMP
     for (idx L = 0; L < D; L += jump) {
         for (idx R = 0; R < step; ++R) {
             const idx k0 = L + R;
@@ -630,10 +632,13 @@ apply_ctrl_rho_2q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
                 continue;
             }
 
-            const idx rs[4] = {r_base, r_base + P_j, r_base + P_i,
-                               r_base + P_i + P_j};
-            const idx cs[4] = {c_base, c_base + P_j, c_base + P_i,
-                               c_base + P_i + P_j};
+            const idx rs[4] = {r_base, static_cast<idx>(r_base + P_j),
+                               static_cast<idx>(r_base + P_i),
+                               static_cast<idx>(r_base + P_i + P_j)};
+
+            const idx cs[4] = {c_base, static_cast<idx>(c_base + P_j),
+                               static_cast<idx>(c_base + P_i),
+                               static_cast<idx>(c_base + P_i + P_j)};
 
             if (row_ctrl && col_ctrl) {
                 for (int m = 0; m < 4; ++m) {
@@ -719,7 +724,7 @@ template <typename Derived1, typename Derived2>
     const idx D_rest = static_cast<idx>(std::size_t{1} << (n - k));
     std::vector<idx> rest_patterns(D_rest, 0);
     for (idx i = 0; i < D_rest; ++i) {
-        for (idx q = 0; q < rest_phys.size(); ++q) {
+        for (idx q = 0; q < static_cast<idx>(rest_phys.size()); ++q) {
             if ((i >> q) & 1) {
                 rest_patterns[i] |= (idx{1} << rest_phys[q]);
             }

@@ -1,8 +1,11 @@
 #include <cmath>
 #include <complex>
+#include <type_traits>
 #include <vector>
 
 #include "gtest/gtest.h"
+
+#include "tests/util.hpp"
 
 #include "qpp/qpp.hpp"
 
@@ -11,14 +14,13 @@
 using namespace qpp;
 
 namespace {
-constexpr double tolerance = 1e-12;
-
 ket make_state(idx n, idx seed = 1) {
     const idx D = idx{1} << n;
     ket result(D);
     for (idx i = 0; i < D; ++i) {
-        result(i) = cplx{static_cast<double>((7 * i + 3 * seed) % 19) - 9.0,
-                         static_cast<double>((5 * i + 2 * seed) % 17) - 8.0};
+        result(i) =
+            cplx{static_cast<realT>((7 * i + 3 * seed) % 19) - realT{9},
+                 static_cast<realT>((5 * i + 2 * seed) % 17) - realT{8}};
     }
     result.normalize();
     return result;
@@ -27,19 +29,21 @@ ket make_state(idx n, idx seed = 1) {
 cmat make_density(idx n) {
     const ket psi = make_state(n, 1);
     const ket phi = make_state(n, 3);
-    return 0.4 * (psi * psi.adjoint()) + 0.6 * (phi * phi.adjoint());
+    return realT{0.4} * (psi * psi.adjoint()) +
+           realT{0.6} * (phi * phi.adjoint());
 }
 
 // A dense unitary with nontrivial complex phases in every row and column.
 cmat fourier_gate(idx d) {
     cmat result(d, d);
-    const double pi = std::acos(-1.0);
-    const double scale = 1.0 / std::sqrt(static_cast<double>(d));
+    const realT pi = std::acos(realT{-1});
+    const realT scale = realT{1} / std::sqrt(static_cast<realT>(d));
     for (idx r = 0; r < d; ++r) {
         for (idx c = 0; c < d; ++c) {
-            const double angle =
-                2.0 * pi * static_cast<double>(r * c) / static_cast<double>(d) +
-                0.17 * static_cast<double>(r) - 0.23 * static_cast<double>(c);
+            const realT angle = realT{2} * pi * static_cast<realT>(r * c) /
+                                    static_cast<realT>(d) +
+                                realT{0.17} * static_cast<realT>(r) -
+                                realT{0.23} * static_cast<realT>(c);
             result(r, c) = std::polar(scale, angle);
         }
     }
@@ -51,9 +55,11 @@ cmat dense_gate(idx d) {
     cmat result(d, d);
     for (idx r = 0; r < d; ++r) {
         for (idx c = 0; c < d; ++c) {
-            result(r, c) =
-                cplx{(r == c ? 0.8 : 0.0) + 0.07 * (r + 1) - 0.03 * (c + 1),
-                     0.04 * (r + 1) + 0.02 * (c + 1)};
+            result(r, c) = cplx{(r == c ? realT{0.8} : realT{0}) +
+                                    realT{0.07} * static_cast<realT>(r + 1) -
+                                    realT{0.03} * static_cast<realT>(c + 1),
+                                realT{0.04} * static_cast<realT>(r + 1) +
+                                    realT{0.02} * static_cast<realT>(c + 1)};
         }
     }
     return result;
@@ -63,7 +69,7 @@ cmat dense_gate(idx d) {
 // 2^n-dimensional space. The order of 'target' defines local big-endian order.
 cmat embedded_gate(const cmat& A, const std::vector<idx>& target, idx n) {
     const idx D = idx{1} << n;
-    const idx k = target.size();
+    const idx k = static_cast<idx>(target.size());
     cmat result = cmat::Zero(D, D);
 
     for (idx input = 0; input < D; ++input) {
@@ -94,7 +100,7 @@ void expect_same(const Eigen::MatrixBase<Derived1>& actual,
     ASSERT_EQ(actual.cols(), expected.cols());
     for (Eigen::Index r = 0; r < actual.rows(); ++r) {
         for (Eigen::Index c = 0; c < actual.cols(); ++c) {
-            EXPECT_LE(std::abs(actual(r, c) - expected(r, c)), tolerance)
+            EXPECT_LE(std::abs(actual(r, c) - expected(r, c)), tests::tol_tight)
                 << "Mismatch at (" << r << ", " << c << ")";
         }
     }
@@ -343,6 +349,6 @@ TEST(qpp_qubit_apply_rho_kq, PureStateConsistency) {
     const cmat expected = transformed_psi * transformed_psi.adjoint();
 
     expect_same(transformed_rho, expected);
-    EXPECT_NEAR(transformed_rho.trace().real(), 1.0, tolerance);
+    EXPECT_NEAR(transformed_rho.trace().real(), 1.0, tests::tol_tight);
     expect_same(transformed_rho, transformed_rho.adjoint());
 }

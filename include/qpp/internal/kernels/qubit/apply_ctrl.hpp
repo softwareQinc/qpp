@@ -584,8 +584,10 @@ apply_ctrl_rho_2q_inplace(Eigen::MatrixBase<Derived1>& state,
               expected_pattern_for_ones) == expected_pattern_for_ones) &&
             ((static_cast<std::size_t>(r_base_row) & expected_zero_mask) == 0);
 
-        const idx vec_k_row[4] = {r_base_row, r_base_row + P_j,
-                                  r_base_row + P_i, r_base_row + P_i + P_j};
+        const idx vec_k_row[4] = {r_base_row,
+                                  static_cast<idx>(r_base_row + P_j),
+                                  static_cast<idx>(r_base_row + P_i),
+                                  static_cast<idx>(r_base_row + P_i + P_j)};
 
         for (idx c = 0; c < D_rest; ++c) {
             idx r_base_col = 0;
@@ -609,8 +611,10 @@ apply_ctrl_rho_2q_inplace(Eigen::MatrixBase<Derived1>& state,
                 continue;
             }
 
-            const idx vec_k_col[4] = {r_base_col, r_base_col + P_j,
-                                      r_base_col + P_i, r_base_col + P_i + P_j};
+            const idx vec_k_col[4] = {r_base_col,
+                                      static_cast<idx>(r_base_col + P_j),
+                                      static_cast<idx>(r_base_col + P_i),
+                                      static_cast<idx>(r_base_col + P_i + P_j)};
 
             ComputeBlockType M;
             for (int row = 0; row < 4; ++row) {

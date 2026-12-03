@@ -3,6 +3,8 @@
 
 #include "gtest/gtest.h"
 
+#include "tests/util.hpp"
+
 #include "qpp/qpp.hpp"
 
 using namespace qpp;
@@ -15,58 +17,58 @@ TEST(qpp_Gates_CTRL, Qudits) {
     // CNOT control-target on 2 qutrits
     cmat CTRL1 = gt.CTRL(gt.Xd(d), {0}, {1}, 2, d);
     EXPECT_NEAR(0, norm(CTRL1 * mket({0, 0}, {d, d}) - mket({0, 0}, {d, d})),
-                1e-5);
+                tests::tol);
     EXPECT_NEAR(0, norm(CTRL1 * mket({0, 1}, {d, d}) - mket({0, 1}, {d, d})),
-                1e-5);
+                tests::tol);
     EXPECT_NEAR(0, norm(CTRL1 * mket({0, 2}, {d, d}) - mket({0, 2}, {d, d})),
-                1e-5);
+                tests::tol);
     EXPECT_NEAR(0, norm(CTRL1 * mket({1, 0}, {d, d}) - mket({1, 1}, {d, d})),
-                1e-5);
+                tests::tol);
     EXPECT_NEAR(0, norm(CTRL1 * mket({1, 1}, {d, d}) - mket({1, 2}, {d, d})),
-                1e-5);
+                tests::tol);
     EXPECT_NEAR(0, norm(CTRL1 * mket({1, 2}, {d, d}) - mket({1, 0}, {d, d})),
-                1e-5);
+                tests::tol);
     EXPECT_NEAR(0, norm(CTRL1 * mket({2, 0}, {d, d}) - mket({2, 2}, {d, d})),
-                1e-5);
+                tests::tol);
     EXPECT_NEAR(0, norm(CTRL1 * mket({2, 1}, {d, d}) - mket({2, 0}, {d, d})),
-                1e-5);
+                tests::tol);
     EXPECT_NEAR(0, norm(CTRL1 * mket({2, 2}, {d, d}) - mket({2, 1}, {d, d})),
-                1e-5);
+                tests::tol);
 
     // CNOT target-control on 2 qutrits
     cmat CTRL2 = gt.CTRL(gt.Xd(d), {1}, {0}, 2, d);
     EXPECT_NEAR(0, norm(CTRL2 * mket({0, 0}, {d, d}) - mket({0, 0}, {d, d})),
-                1e-5);
+                tests::tol);
     EXPECT_NEAR(0, norm(CTRL2 * mket({0, 1}, {d, d}) - mket({1, 1}, {d, d})),
-                1e-5);
+                tests::tol);
     EXPECT_NEAR(0, norm(CTRL2 * mket({0, 2}, {d, d}) - mket({2, 2}, {d, d})),
-                1e-5);
+                tests::tol);
     EXPECT_NEAR(0, norm(CTRL2 * mket({1, 0}, {d, d}) - mket({1, 0}, {d, d})),
-                1e-5);
+                tests::tol);
     EXPECT_NEAR(0, norm(CTRL2 * mket({1, 1}, {d, d}) - mket({2, 1}, {d, d})),
-                1e-5);
+                tests::tol);
     EXPECT_NEAR(0, norm(CTRL2 * mket({1, 2}, {d, d}) - mket({0, 2}, {d, d})),
-                1e-5);
+                tests::tol);
     EXPECT_NEAR(0, norm(CTRL2 * mket({2, 0}, {d, d}) - mket({2, 0}, {d, d})),
-                1e-5);
+                tests::tol);
     EXPECT_NEAR(0, norm(CTRL2 * mket({2, 1}, {d, d}) - mket({0, 1}, {d, d})),
-                1e-5);
+                tests::tol);
     EXPECT_NEAR(0, norm(CTRL2 * mket({2, 2}, {d, d}) - mket({1, 2}, {d, d})),
-                1e-5);
+                tests::tol);
 
     // multiple Controlled-X-X, partial testing
     cmat CTRL3 = gt.CTRL(kron(gt.Xd(d), gt.Xd(3)), {1, 4}, {2, 3}, 6, d);
     ket psi1 = mket({0, 1, 2, 2, 1, 1}, {d, d, d, d, d, d});
     ket res1 = mket({0, 1, 0, 0, 1, 1}, {d, d, d, d, d, d});
-    EXPECT_NEAR(0, norm(CTRL3 * psi1 - res1), 1e-5);
+    EXPECT_NEAR(0, norm(CTRL3 * psi1 - res1), tests::tol);
 
     ket psi2 = mket({0, 1, 2, 2, 2, 1}, {d, d, d, d, d, d});
     ket res2 = mket({0, 1, 2, 2, 2, 1}, {d, d, d, d, d, d});
-    EXPECT_NEAR(0, norm(CTRL3 * psi2 - res2), 1e-5);
+    EXPECT_NEAR(0, norm(CTRL3 * psi2 - res2), tests::tol);
 
     ket psi3 = mket({1, 2, 1, 0, 2, 2}, {d, d, d, d, d, d});
     ket res3 = mket({1, 2, 0, 2, 2, 2}, {d, d, d, d, d, d});
-    EXPECT_NEAR(0, norm(CTRL3 * psi3 - res3), 1e-5);
+    EXPECT_NEAR(0, norm(CTRL3 * psi3 - res3), tests::tol);
 }
 
 TEST(qpp_Gates_CTRL, Qubits) {
@@ -90,11 +92,11 @@ TEST(qpp_Gates_CTRL, Qubits) {
     cmat CTRL4 = gt.CTRL(U, {0, 2}, {1}, 3);
     ket psi1 = mket({0, 0, 1});
     ket res1 = mket({0, 0, 1});
-    EXPECT_NEAR(0, norm(CTRL4 * psi1 - res1), 1e-5);
+    EXPECT_NEAR(0, norm(CTRL4 * psi1 - res1), tests::tol);
 
     ket psi2 = mket({1, 1, 1});
     ket res2 = kron(st.z1, U * st.z1, st.z1);
-    EXPECT_NEAR(0, norm(CTRL4 * psi2 - res2), 1e-5);
+    EXPECT_NEAR(0, norm(CTRL4 * psi2 - res2), tests::tol);
 }
 
 TEST(qpp_Gates_expandout, InitList) {
@@ -128,22 +130,22 @@ TEST(qpp_Gates_expandout, Qubits) {
 }
 
 TEST(qpp_Gates_Fd, AllTests) {
-    EXPECT_NEAR(0, norm(gt.Fd(1) - gt.Id(1)), 1e-5);
+    EXPECT_NEAR(0, norm(gt.Fd(1) - gt.Id(1)), tests::tol);
 
-    EXPECT_NEAR(0, norm(gt.Fd(2) - gt.H), 1e-5);
+    EXPECT_NEAR(0, norm(gt.Fd(2) - gt.H), tests::tol);
 
     cmat F3(3, 3);
     cplx o3 = omega(3);
     F3 << 1, 1, 1, 1, o3, o3 * o3, 1, o3 * o3, o3;
     F3 /= std::sqrt(3);
-    EXPECT_NEAR(0, norm(gt.Fd(3) - F3), 1e-5);
+    EXPECT_NEAR(0, norm(gt.Fd(3) - F3), tests::tol);
 
     cmat F4(4, 4);
     cplx o4 = omega(4);
     F4 << 1, 1, 1, 1, 1, o4, o4 * o4, o4 * o4 * o4, 1, o4 * o4, 1, o4 * o4, 1,
         o4 * o4 * o4, o4 * o4, o4;
     F4 /= std::sqrt(4);
-    EXPECT_NEAR(0, norm(gt.Fd(4) - F4), 1e-5);
+    EXPECT_NEAR(0, norm(gt.Fd(4) - F4), tests::tol);
 }
 
 TEST(qpp_Gates_GATE, Qudits) {
@@ -154,14 +156,14 @@ TEST(qpp_Gates_GATE, Qudits) {
     ket psi = mket({1, 1, 1, 1}, d);
     cmat U = kron(gt.Xd(d), gt.Xd(d) * gt.Xd(d));
     cmat res = gt.GATE(U, {1, 3}, dims);
-    EXPECT_NEAR(0, norm(res * psi - mket({1, 2, 1, 0}, d)), 1e-5);
+    EXPECT_NEAR(0, norm(res * psi - mket({1, 2, 1, 0}, d)), tests::tol);
     res = gt.GATE(U, {3, 1}, dims);
-    EXPECT_NEAR(0, norm(res * psi - mket({1, 0, 1, 2}, d)), 1e-5);
+    EXPECT_NEAR(0, norm(res * psi - mket({1, 0, 1, 2}, d)), tests::tol);
 
     // random matrix on 2 qutrits
     U = randU(d * d);
     res = gt.GATE(U, {1, 3}, dims);
-    EXPECT_NEAR(0, norm(res * psi - apply(psi, U, {1, 3}, dims)), 1e-5);
+    EXPECT_NEAR(0, norm(res * psi - apply(psi, U, {1, 3}, dims)), tests::tol);
     res = gt.GATE(U, {3, 1}, dims);
     EXPECT_NE(0, norm(res * psi - apply(psi, U, {1, 3}, dims)));
 }
@@ -170,14 +172,14 @@ TEST(qpp_Gates_GATE, Qubits) {
     ket psi = mket({1, 1, 1, 1});
     cmat U = gt.CNOT;
     cmat res = gt.GATE(U, {1, 3}, 4);
-    EXPECT_NEAR(0, norm(res * psi - mket({1, 1, 1, 0})), 1e-5);
+    EXPECT_NEAR(0, norm(res * psi - mket({1, 1, 1, 0})), tests::tol);
     res = gt.GATE(U, {3, 1}, 4);
-    EXPECT_NEAR(0, norm(res * psi - mket({1, 0, 1, 1})), 1e-5);
+    EXPECT_NEAR(0, norm(res * psi - mket({1, 0, 1, 1})), tests::tol);
 
     // random matrix on 2 qubits
     U = randU(4);
     res = gt.GATE(U, {1, 3}, 4);
-    EXPECT_NEAR(0, norm(res * psi - apply(psi, U, {1, 3})), 1e-5);
+    EXPECT_NEAR(0, norm(res * psi - apply(psi, U, {1, 3})), tests::tol);
     res = gt.GATE(U, {3, 1}, 4);
     EXPECT_NE(0, norm(res * psi - apply(psi, U, {1, 3})));
 }
@@ -203,13 +205,15 @@ TEST(qpp_Gates_Id, AllTests) {
 TEST(qpp_Gates_MODMUL, AllTests) {
     const cmat U = gt.MODMUL(2, 5, 3);
     EXPECT_EQ(8, U.rows());
-    EXPECT_LT((U * adjoint(U) - gt.Id(8)).norm(), 1e-12);
+    EXPECT_LT((U * adjoint(U) - gt.Id(8)).norm(), tests::tol_tight);
 
     for (idx j = 0; j < 5; ++j) {
-        EXPECT_LT((U * mket({j}, 8) - mket({(2 * j) % 5}, 8)).norm(), 1e-12);
+        EXPECT_LT((U * mket({j}, 8) - mket({static_cast<idx>((2 * j) % 5)}, 8))
+                      .norm(),
+                  tests::tol_tight);
     }
     for (idx j = 5; j < 8; ++j) {
-        EXPECT_LT((U * mket({j}, 8) - mket({j}, 8)).norm(), 1e-12);
+        EXPECT_LT((U * mket({j}, 8) - mket({j}, 8)).norm(), tests::tol_tight);
     }
 
     EXPECT_THROW(gt.MODMUL(2, 5, 2), exception::OutOfRange);
@@ -218,47 +222,53 @@ TEST(qpp_Gates_MODMUL, AllTests) {
 TEST(qpp_Gates_Rn, AllTests) {
     // |z0> stays invariant (up to a phase) if rotated by any angle
     // around the Z axis
-    EXPECT_NEAR(0, norm(st.pz0 - prj(gt.Rn(2.345, {0, 0, 1}) * st.z0)), 1e-5);
+    EXPECT_NEAR(0, norm(st.pz0 - prj(gt.Rn(2.345, {0, 0, 1}) * st.z0)),
+                tests::tol);
 
     // |z0> gets a (-1) phase if rotated by 2pi around the X axis
-    EXPECT_NEAR(0, norm(st.z0 + gt.Rn(2 * pi, {1, 0, 0}) * st.z0), 1e-5);
+    EXPECT_NEAR(0, norm(st.z0 + gt.Rn(2 * pi, {1, 0, 0}) * st.z0), tests::tol);
 
     // |z0> gets a (-1) phase if rotated by 2pi around the Y axis
-    EXPECT_NEAR(0, norm(st.z0 + gt.Rn(2 * pi, {0, 1, 0}) * st.z0), 1e-5);
+    EXPECT_NEAR(0, norm(st.z0 + gt.Rn(2 * pi, {0, 1, 0}) * st.z0), tests::tol);
 
     // rotate |x0> by pi/2 around the Z axis, must obtain |y0> (up to a phase)
-    EXPECT_NEAR(0, norm(st.py0 - prj(gt.Rn(pi / 2, {0, 0, 1}) * st.x0)), 1e-5);
+    EXPECT_NEAR(0, norm(st.py0 - prj(gt.Rn(pi / 2, {0, 0, 1}) * st.x0)),
+                tests::tol);
 
     // rotate |y0> by pi/2 around the X axis, must obtain |z0> (up to a phase)
-    EXPECT_NEAR(0, norm(st.pz0 - prj(gt.Rn(pi / 2, {1, 0, 0}) * st.y0)), 1e-5);
+    EXPECT_NEAR(0, norm(st.pz0 - prj(gt.Rn(pi / 2, {1, 0, 0}) * st.y0)),
+                tests::tol);
 
     // rotate |z0> by pi/2 around the Y axis, must obtain |x0> (up to a phase)
-    EXPECT_NEAR(0, norm(st.px0 - prj(gt.Rn(pi / 2, {0, 1, 0}) * st.z0)), 1e-5);
+    EXPECT_NEAR(0, norm(st.px0 - prj(gt.Rn(pi / 2, {0, 1, 0}) * st.z0)),
+                tests::tol);
 
     // rotate |y0> by pi around the Z axis, must obtain |y1> (up to a phase)
-    EXPECT_NEAR(0, norm(st.py1 - prj(gt.Rn(pi, {0, 0, 1}) * st.y0)), 1e-5);
+    EXPECT_NEAR(0, norm(st.py1 - prj(gt.Rn(pi, {0, 0, 1}) * st.y0)),
+                tests::tol);
 }
 
 TEST(qpp_Gates_RX, AllTests) {
-    EXPECT_LT((gt.RX(0) - gt.Id2).norm(), 1e-12);
-    EXPECT_LT((gt.RX(pi) + 1_i * gt.X).norm(), 1e-12);
+    EXPECT_LT((gt.RX(0) - gt.Id2).norm(), tests::tol_tight);
+    EXPECT_LT((gt.RX(pi) + 1_i * gt.X).norm(), tests::tol_tight);
     EXPECT_LT(
         (gt.RX(pi / 2) * st.z0 - (st.z0 - 1_i * st.z1) / std::sqrt(2.)).norm(),
-        1e-12);
+        tests::tol_tight);
 }
 
 TEST(qpp_Gates_RY, AllTests) {
-    EXPECT_LT((gt.RY(0) - gt.Id2).norm(), 1e-12);
-    EXPECT_LT((gt.RY(pi) + 1_i * gt.Y).norm(), 1e-12);
+    EXPECT_LT((gt.RY(0) - gt.Id2).norm(), tests::tol_tight);
+    EXPECT_LT((gt.RY(pi) + 1_i * gt.Y).norm(), tests::tol_tight);
     EXPECT_LT((gt.RY(pi / 2) * st.z0 - (st.z0 + st.z1) / std::sqrt(2.)).norm(),
-              1e-12);
+              tests::tol_tight);
 }
 
 TEST(qpp_Gates_RZ, AllTests) {
-    EXPECT_LT((gt.RZ(0) - gt.Id2).norm(), 1e-12);
-    EXPECT_LT((gt.RZ(pi) + 1_i * gt.Z).norm(), 1e-12);
-    EXPECT_LT((gt.RZ(pi / 2) * st.z0 - std::exp(-1_i * pi / 4.) * st.z0).norm(),
-              1e-12);
+    EXPECT_LT((gt.RZ(0) - gt.Id2).norm(), tests::tol_tight);
+    EXPECT_LT((gt.RZ(pi) + 1_i * gt.Z).norm(), tests::tol_tight);
+    EXPECT_LT((gt.RZ(pi / 2) * st.z0 - std::exp(-1_i * pi / realT{4.}) * st.z0)
+                  .norm(),
+              tests::tol_tight);
 }
 
 TEST(qpp_Gates_SWAPd, AllTests) {
@@ -267,7 +277,7 @@ TEST(qpp_Gates_SWAPd, AllTests) {
         ket phi = randket(D);
         ket a = kron(psi, phi);
         ket b = gt.SWAPd(D) * kron(phi, psi);
-        EXPECT_NEAR(0, norm(a - b), 1e-5);
+        EXPECT_NEAR(0, norm(a - b), tests::tol);
     }
 }
 
@@ -277,7 +287,7 @@ TEST(qpp_Gates_Xd, AllTests) {
         for (idx i = 0; i < D; ++i) {
             ket psi = mket({i}, D);
             ket res = mket({static_cast<idx>((i + 1) % D)}, D);
-            EXPECT_NEAR(0, norm(res - Xd * psi), 1e-5);
+            EXPECT_NEAR(0, norm(res - Xd * psi), tests::tol);
         }
     }
 }
@@ -289,7 +299,7 @@ TEST(qpp_Gates_Zd, AllTests) {
         for (idx i = 0; i < D; ++i) {
             ket psi = mket({i}, D);
             ket res = static_cast<cplx>(std::pow(oD, i)) * psi;
-            EXPECT_NEAR(0, norm(res - Zd * psi), 1e-5);
+            EXPECT_NEAR(0, norm(res - Zd * psi), tests::tol);
         }
     }
 }

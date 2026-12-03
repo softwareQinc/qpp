@@ -528,9 +528,8 @@ realT gconcurrence(const Eigen::MatrixBase<Derived>& A) {
     // END EXCEPTION CHECKS
 
     // we compute exp(logdet()) to avoid underflow
-    return d *
-           std::abs(std::exp(static_cast<realT>(2.0) / static_cast<realT>(d) *
-                             logdet(reshape(rA, d, d))));
+    return d * std::abs(std::exp(realT{2.0} / static_cast<realT>(d) *
+                                 logdet(reshape(rA, d, d))));
 }
 
 /**

@@ -1,9 +1,12 @@
 #include <cmath>
 #include <complex>
 #include <sstream>
+#include <type_traits>
 #include <vector>
 
 #include "gtest/gtest.h"
+
+#include "tests/util.hpp"
 
 #include "qpp/qpp.hpp"
 
@@ -13,8 +16,6 @@ using namespace qpp;
 namespace qudit = qpp::internal::kernels::qudit;
 
 namespace {
-constexpr double tolerance = 1e-12;
-
 struct TestCase {
     idx d;
     idx n;
@@ -41,7 +42,7 @@ idx digit(idx basis, idx subsystem, idx d, idx n) {
 cplx diagonal_factor(idx basis, const dyn_col_vect<cplx>& A,
                      const TestCase& tc) {
     idx control_value = 0;
-    for (idx j = 0; j < tc.ctrl.size(); ++j) {
+    for (std::size_t j = 0; j < tc.ctrl.size(); ++j) {
         control_value *= tc.d;
         control_value +=
             (digit(basis, tc.ctrl[j], tc.d, tc.n) + tc.shift[j]) % tc.d;
@@ -51,15 +52,16 @@ cplx diagonal_factor(idx basis, const dyn_col_vect<cplx>& A,
     for (idx q : tc.target) {
         target_value = target_value * tc.d + digit(basis, q, tc.d, tc.n);
     }
-    return std::pow(A(target_value), control_value);
+    return std::pow(A(target_value), static_cast<realT>(control_value));
 }
 
 dyn_col_vect<cplx> make_diagonal(const TestCase& tc) {
-    const idx dim = power(tc.d, tc.target.size());
+    const idx dim = power(tc.d, static_cast<idx>(tc.target.size()));
     dyn_col_vect<cplx> A(dim);
     for (idx i = 0; i < dim; ++i) {
-        A(i) = cplx{0.67 + 0.09 * static_cast<double>(i % 5),
-                    -0.22 + 0.05 * static_cast<double>((i * 3) % 7)};
+        A(i) =
+            cplx{realT{0.67} + realT{0.09} * static_cast<realT>(i % 5),
+                 realT{-0.22} + realT{0.05} * static_cast<realT>((i * 3) % 7)};
     }
     return A;
 }
@@ -67,8 +69,8 @@ dyn_col_vect<cplx> make_diagonal(const TestCase& tc) {
 ket make_state(idx dim) {
     ket result(dim);
     for (idx i = 0; i < dim; ++i) {
-        result(i) = cplx{static_cast<double>((i * 7 + 3) % 17) - 8.,
-                         static_cast<double>((i * 5 + 1) % 13) - 6.};
+        result(i) = cplx{static_cast<realT>((i * 7 + 3) % 17) - realT{8},
+                         static_cast<realT>((i * 5 + 1) % 13) - realT{6}};
     }
     result.normalize();
     return result;
@@ -77,7 +79,8 @@ ket make_state(idx dim) {
 cmat make_density(const ket& psi) {
     const idx dim = static_cast<idx>(psi.size());
     const ket other = make_state(dim).conjugate();
-    return 0.3 * (psi * psi.adjoint()) + 0.7 * (other * other.adjoint());
+    return realT{0.3} * (psi * psi.adjoint()) +
+           realT{0.7} * (other * other.adjoint());
 }
 
 ket reference_psi(const ket& original, const dyn_col_vect<cplx>& A,
@@ -109,7 +112,7 @@ void expect_same(const Eigen::MatrixBase<Actual>& actual,
     ASSERT_EQ(actual.cols(), expected.cols());
     for (Eigen::Index i = 0; i < actual.rows(); ++i) {
         for (Eigen::Index j = 0; j < actual.cols(); ++j) {
-            EXPECT_LE(std::abs(actual(i, j) - expected(i, j)), tolerance)
+            EXPECT_LE(std::abs(actual(i, j) - expected(i, j)), tests::tol_tight)
                 << "Mismatch at (" << i << ", " << j << ")";
         }
     }

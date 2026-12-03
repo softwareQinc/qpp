@@ -3,6 +3,8 @@
 
 #include "gtest/gtest.h"
 
+#include "tests/util.hpp"
+
 #include "qpp/qpp.hpp"
 
 using namespace qpp;
@@ -29,7 +31,7 @@ TEST(qpp_load_save, Matrix) {
         std::ifstream fin(mat_txt.string());
         loadA = load<cmat>(fin);
     }
-    EXPECT_NEAR(0, norm(loadA - A), 1e-5);
+    EXPECT_NEAR(0, norm(loadA - A), tests::tol);
 
     {
         std::ofstream fout(mat_txt.string());
@@ -39,7 +41,7 @@ TEST(qpp_load_save, Matrix) {
         std::ifstream fin(mat_txt.string());
         loadB = load<rmat>(fin);
     }
-    EXPECT_NEAR(0, norm(loadB - B), 1e-5);
+    EXPECT_NEAR(0, norm(loadB - B), tests::tol);
 
     {
         std::ofstream fout(mat_txt.string());
@@ -49,7 +51,7 @@ TEST(qpp_load_save, Matrix) {
         std::ifstream fin(mat_txt.string());
         loadC = load<dyn_mat<int>>(fin);
     }
-    EXPECT_NEAR(0, norm(loadC - C), 1e-5);
+    EXPECT_NEAR(0, norm(loadC - C), tests::tol);
 
     // DA = 1, DB = 10
     DA = 1, DB = 10;
@@ -64,7 +66,7 @@ TEST(qpp_load_save, Matrix) {
         std::ifstream fin(mat_txt.string());
         loadA = load<cmat>(fin);
     }
-    EXPECT_NEAR(0, norm(loadA - A), 1e-5);
+    EXPECT_NEAR(0, norm(loadA - A), tests::tol);
 
     {
         std::ofstream fout(mat_txt.string());
@@ -74,7 +76,7 @@ TEST(qpp_load_save, Matrix) {
         std::ifstream fin(mat_txt.string());
         loadB = load<rmat>(fin);
     }
-    EXPECT_NEAR(0, norm(loadB - B), 1e-5);
+    EXPECT_NEAR(0, norm(loadB - B), tests::tol);
 
     {
         std::ofstream fout(mat_txt.string());
@@ -84,7 +86,7 @@ TEST(qpp_load_save, Matrix) {
         std::ifstream fin(mat_txt.string());
         loadC = load<dyn_mat<int>>(fin);
     }
-    EXPECT_NEAR(0, norm(loadC - C), 1e-5);
+    EXPECT_NEAR(0, norm(loadC - C), tests::tol);
 
     // DA = 32, DB = 24
     DA = 32, DB = 24;
@@ -101,7 +103,7 @@ TEST(qpp_load_save, Matrix) {
         std::ifstream fin(mat_txt.string());
         loadA = load<cmat>(fin);
     }
-    EXPECT_NEAR(0, norm(loadA - A), 1e-5);
+    EXPECT_NEAR(0, norm(loadA - A), tests::tol);
 
     {
         std::ofstream fout(mat_txt.string());
@@ -111,7 +113,7 @@ TEST(qpp_load_save, Matrix) {
         std::ifstream fin(mat_txt.string());
         loadB = load<rmat>(fin);
     }
-    EXPECT_NEAR(0, norm(loadB - B), 1e-5);
+    EXPECT_NEAR(0, norm(loadB - B), tests::tol);
 
     {
         std::ofstream fout(mat_txt.string());
@@ -121,7 +123,7 @@ TEST(qpp_load_save, Matrix) {
         std::ifstream fin(mat_txt.string());
         loadC = load<dyn_mat<int>>(fin);
     }
-    EXPECT_NEAR(0, norm(loadC - C), 1e-5);
+    EXPECT_NEAR(0, norm(loadC - C), tests::tol);
 
     // expression
     A = rand<cmat>(5, 5);
@@ -134,7 +136,7 @@ TEST(qpp_load_save, Matrix) {
         std::ifstream fin(mat_txt.string());
         load_expression = load<cmat>(fin);
     }
-    EXPECT_NEAR(0, norm(load_expression - expression), 1e-5);
+    EXPECT_NEAR(0, norm(load_expression - expression), tests::tol);
 }
 
 TEST(qpp_load_save, Vector) {
@@ -158,7 +160,7 @@ TEST(qpp_load_save, Vector) {
         std::ifstream fin(mat_txt.string());
         loadA = load<ket>(fin);
     }
-    EXPECT_NEAR(0, norm(loadA - A), 1e-5);
+    EXPECT_NEAR(0, norm(loadA - A), tests::tol);
 
     {
         std::ofstream fout(mat_txt.string());
@@ -168,7 +170,7 @@ TEST(qpp_load_save, Vector) {
         std::ifstream fin(mat_txt.string());
         loadB = load<dyn_row_vect<realT>>(fin);
     }
-    EXPECT_NEAR(0, norm(loadB - B), 1e-5);
+    EXPECT_NEAR(0, norm(loadB - B), tests::tol);
 
     {
         std::ofstream fout(mat_txt.string());
@@ -178,7 +180,7 @@ TEST(qpp_load_save, Vector) {
         std::ifstream fin(mat_txt.string());
         loadC = load<dyn_row_vect<int>>(fin);
     }
-    EXPECT_NEAR(0, norm(loadC - C), 1e-5);
+    EXPECT_NEAR(0, norm(loadC - C), tests::tol);
 
     // D = 32
     D = 32;
@@ -194,7 +196,7 @@ TEST(qpp_load_save, Vector) {
         std::ifstream fin(mat_txt.string());
         loadA = load<ket>(fin);
     }
-    EXPECT_NEAR(0, norm(loadA - A), 1e-5);
+    EXPECT_NEAR(0, norm(loadA - A), tests::tol);
 
     {
         std::ofstream fout(mat_txt.string());
@@ -204,7 +206,7 @@ TEST(qpp_load_save, Vector) {
         std::ifstream fin(mat_txt.string());
         loadB = load<dyn_row_vect<realT>>(fin);
     }
-    EXPECT_NEAR(0, norm(loadB - B), 1e-5);
+    EXPECT_NEAR(0, norm(loadB - B), tests::tol);
 
     {
         std::ofstream fout(mat_txt.string());
@@ -214,7 +216,7 @@ TEST(qpp_load_save, Vector) {
         std::ifstream fin(mat_txt.string());
         loadC = load<dyn_row_vect<int>>(fin);
     }
-    EXPECT_NEAR(0, norm(loadC - C), 1e-5);
+    EXPECT_NEAR(0, norm(loadC - C), tests::tol);
 
     // expression
     ket expression = 3. * A + A, load_expression;
@@ -226,5 +228,5 @@ TEST(qpp_load_save, Vector) {
         std::ifstream fin(mat_txt.string());
         load_expression = load<ket>(fin);
     }
-    EXPECT_NEAR(0, norm(load_expression - expression), 1e-5);
+    EXPECT_NEAR(0, norm(load_expression - expression), tests::tol);
 }

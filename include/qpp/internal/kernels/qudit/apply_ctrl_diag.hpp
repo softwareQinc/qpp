@@ -65,6 +65,8 @@ apply_ctrl_psi_1q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
                                const Eigen::MatrixBase<Derived2>& A,
                                const std::vector<idx>& ctrl, idx i,
                                const std::vector<idx>& shift, idx d, idx n) {
+    using RealScalar =
+        typename Eigen::NumTraits<typename Derived2::Scalar>::Real;
 
     // Precompute powers of d
     std::vector<idx> d_pow(n + 1, 1);
@@ -166,8 +168,8 @@ apply_ctrl_psi_1q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
             for (idx r = 0; r < d; ++r) {
                 // target_stride * r maps directly to the global index offset
                 // for target qudit state 'r'
-                state(i_base + (r * target_stride)) *=
-                    std::pow(A.coeff(r), joint_ctrl_power);
+                state(i_base + (r * target_stride)) *= std::pow(
+                    A.coeff(r), static_cast<RealScalar>(joint_ctrl_power));
             }
         }
     }
@@ -193,6 +195,9 @@ apply_ctrl_psi_2q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
                                const Eigen::MatrixBase<Derived2>& A,
                                const std::vector<idx>& ctrl, idx i, idx j,
                                const std::vector<idx>& shift, idx d, idx n) {
+    using RealScalar =
+        typename Eigen::NumTraits<typename Derived2::Scalar>::Real;
+
     // Precompute powers of d
     std::vector<idx> d_pow(n + 1, 1);
     for (idx q = 1; q <= n; ++q) {
@@ -306,8 +311,8 @@ apply_ctrl_psi_2q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
                     const idx offset_j = v_j * stride_j;
 
                     // State vector position for target states v_i and v_j
-                    state(i_base + offset_i + offset_j) *=
-                        std::pow(A.coeff(r), joint_ctrl_power);
+                    state(i_base + offset_i + offset_j) *= std::pow(
+                        A.coeff(r), static_cast<RealScalar>(joint_ctrl_power));
                     ++r;
                 }
             }
@@ -335,6 +340,9 @@ template <typename Derived1, typename Derived2>
     Eigen::MatrixBase<Derived1>& state, const Eigen::MatrixBase<Derived2>& A,
     const std::vector<idx>& ctrl, const std::vector<idx>& target,
     const std::vector<idx>& shift, idx d, idx n) {
+
+    using RealScalar =
+        typename Eigen::NumTraits<typename Derived2::Scalar>::Real;
 
     const idx k = static_cast<idx>(target.size());
 
@@ -459,7 +467,8 @@ template <typename Derived1, typename Derived2>
             // elements
             dyn_col_vect<typename Derived2::Scalar> A_powered(dimA);
             for (idx r = 0; r < dimA; ++r) {
-                A_powered(r) = std::pow(A.coeff(r), joint_ctrl_power);
+                A_powered(r) = std::pow(
+                    A.coeff(r), static_cast<RealScalar>(joint_ctrl_power));
             }
 
             // 4. Apply the scaled diagonal elements directly across the target
@@ -498,6 +507,8 @@ apply_ctrl_rho_1q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
                                const Eigen::MatrixBase<Derived2>& A,
                                const std::vector<idx>& ctrl, idx i,
                                const std::vector<idx>& shift, idx d, idx n) {
+    using RealScalar =
+        typename Eigen::NumTraits<typename Derived2::Scalar>::Real;
 
     // Precompute powers of d
     std::vector<idx> d_pow(n + 1, 1);
@@ -569,7 +580,8 @@ apply_ctrl_rho_1q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
             joint_ctrl_power = (joint_ctrl_power * d) + effective_val;
         }
         for (idx r = 0; r < d; ++r) {
-            A_powers(r, c_val) = std::pow(A.coeff(r), joint_ctrl_power);
+            A_powers(r, c_val) =
+                std::pow(A.coeff(r), static_cast<RealScalar>(joint_ctrl_power));
         }
     }
 
@@ -658,6 +670,9 @@ apply_ctrl_rho_2q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
                                const Eigen::MatrixBase<Derived2>& A,
                                const std::vector<idx>& ctrl, idx i, idx j,
                                const std::vector<idx>& shift, idx d, idx n) {
+    using RealScalar =
+        typename Eigen::NumTraits<typename Derived2::Scalar>::Real;
+
     // Precompute powers of d
     std::vector<idx> d_pow(n + 1, 1);
     for (idx q = 1; q <= n; ++q) {
@@ -733,7 +748,8 @@ apply_ctrl_rho_2q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
             joint_ctrl_power = (joint_ctrl_power * d) + effective_val;
         }
         for (idx r = 0; r < dimA; ++r) {
-            A_powers(r, c_val) = std::pow(A.coeff(r), joint_ctrl_power);
+            A_powers(r, c_val) =
+                std::pow(A.coeff(r), static_cast<RealScalar>(joint_ctrl_power));
         }
     }
 
@@ -836,6 +852,8 @@ template <typename Derived1, typename Derived2>
     Eigen::MatrixBase<Derived1>& state, const Eigen::MatrixBase<Derived2>& A,
     const std::vector<idx>& ctrl, const std::vector<idx>& target,
     const std::vector<idx>& shift, idx d, idx n) {
+    using RealScalar =
+        typename Eigen::NumTraits<typename Derived2::Scalar>::Real;
 
     const idx k = static_cast<idx>(target.size());
 
@@ -931,7 +949,8 @@ template <typename Derived1, typename Derived2>
             joint_ctrl_power = (joint_ctrl_power * d) + effective_val;
         }
         for (idx r = 0; r < dimA; ++r) {
-            A_powers(r, c_val) = std::pow(A.coeff(r), joint_ctrl_power);
+            A_powers(r, c_val) =
+                std::pow(A.coeff(r), static_cast<RealScalar>(joint_ctrl_power));
         }
     }
 

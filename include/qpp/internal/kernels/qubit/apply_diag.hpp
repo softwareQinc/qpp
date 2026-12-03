@@ -78,8 +78,9 @@ apply_psi_1q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
 
     // Pair-wise Amplitude Transformation
 #ifdef QPP_ENABLE_OPENMP
-#pragma omp parallel for collapse(2) if (D >= 65536) // 16 qubits
-#endif                                               // QPP_ENABLE_OPENMP
+// 16 qubits
+#pragma omp parallel for collapse(2) if (static_cast<std::size_t>(D) >= 65536)
+#endif // QPP_ENABLE_OPENMP
     for (idx L = 0; L < D; L += jump) {
         for (idx R = 0; R < step; ++R) {
             const idx k0 = L + R;
@@ -508,10 +509,15 @@ apply_rho_2q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
                 }
             }
 
-            const idx v_row[4] = {r_base_row, r_base_row + s_j,
-                                  r_base_row + s_i, r_base_row + s_i + s_j};
-            const idx v_col[4] = {r_base_col, r_base_col + s_j,
-                                  r_base_col + s_i, r_base_col + s_i + s_j};
+            const idx v_row[4] = {r_base_row,
+                                  static_cast<idx>(r_base_row + s_j),
+                                  static_cast<idx>(r_base_row + s_i),
+                                  static_cast<idx>(r_base_row + s_i + s_j)};
+
+            const idx v_col[4] = {r_base_col,
+                                  static_cast<idx>(r_base_col + s_j),
+                                  static_cast<idx>(r_base_col + s_i),
+                                  static_cast<idx>(r_base_col + s_i + s_j)};
 
             // Apply transformation directly: rho_rc' = rho_rc * G_rc
             for (int row = 0; row < 4; ++row) {
@@ -596,22 +602,25 @@ apply_rho_3q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
                 }
             }
 
-            const idx v_row[8] = {r_base_row,
-                                  r_base_row + s_k,
-                                  r_base_row + s_j,
-                                  r_base_row + s_j + s_k,
-                                  r_base_row + s_i,
-                                  r_base_row + s_i + s_k,
-                                  r_base_row + s_i + s_j,
-                                  r_base_row + s_i + s_j + s_k};
-            const idx v_col[8] = {r_base_col,
-                                  r_base_col + s_k,
-                                  r_base_col + s_j,
-                                  r_base_col + s_j + s_k,
-                                  r_base_col + s_i,
-                                  r_base_col + s_i + s_k,
-                                  r_base_col + s_i + s_j,
-                                  r_base_col + s_i + s_j + s_k};
+            const idx v_row[8] = {
+                r_base_row,
+                static_cast<idx>(r_base_row + s_k),
+                static_cast<idx>(r_base_row + s_j),
+                static_cast<idx>(r_base_row + s_j + s_k),
+                static_cast<idx>(r_base_row + s_i),
+                static_cast<idx>(r_base_row + s_i + s_k),
+                static_cast<idx>(r_base_row + s_i + s_j),
+                static_cast<idx>(r_base_row + s_i + s_j + s_k)};
+
+            const idx v_col[8] = {
+                r_base_col,
+                static_cast<idx>(r_base_col + s_k),
+                static_cast<idx>(r_base_col + s_j),
+                static_cast<idx>(r_base_col + s_j + s_k),
+                static_cast<idx>(r_base_col + s_i),
+                static_cast<idx>(r_base_col + s_i + s_k),
+                static_cast<idx>(r_base_col + s_i + s_j),
+                static_cast<idx>(r_base_col + s_i + s_j + s_k)};
 
             // Apply transformation directly: rho_rc' = rho_rc * G_rc
             for (int row = 0; row < 8; ++row) {

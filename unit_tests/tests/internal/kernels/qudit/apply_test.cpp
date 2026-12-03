@@ -1,11 +1,14 @@
 #include <cmath>
 #include <complex>
 #include <numeric>
+#include <type_traits>
 #include <vector>
 
 #include "gtest/gtest.h"
 
 #include "qpp/qpp.hpp"
+
+#include "tests/util.hpp"
 
 #include "qpp/internal/kernels/qudit/apply.hpp"
 
@@ -13,8 +16,6 @@ using namespace qpp;
 namespace qudit = qpp::internal::kernels::qudit;
 
 namespace {
-constexpr double tolerance = 1e-12;
-
 struct Case {
     std::vector<idx> dims;
     std::vector<idx> target;
@@ -36,7 +37,7 @@ idx target_dimension(const Case& c) {
 ket make_state(idx D) {
     ket psi(D);
     for (idx i = 0; i < D; ++i) {
-        const auto x = static_cast<double>(i + 1);
+        const auto x = static_cast<realT>(i + 1);
         psi(i) = cplx{std::sin(x), std::cos(2 * x)};
     }
     return psi.normalized();
@@ -44,13 +45,13 @@ ket make_state(idx D) {
 
 cmat complex_gate(idx D) {
     cmat A(D, D);
-    const double pi = std::acos(-1.0);
+    const realT pi = std::acos(realT{-1});
     for (idx i = 0; i < D; ++i) {
         for (idx j = 0; j < D; ++j) {
-            const double theta =
-                2 * pi * static_cast<double>(i * j) / static_cast<double>(D);
+            const realT theta =
+                2 * pi * static_cast<realT>(i * j) / static_cast<realT>(D);
             A(i, j) =
-                std::exp(cplx{0, theta}) / std::sqrt(static_cast<double>(D));
+                std::exp(cplx{0, theta}) / std::sqrt(static_cast<realT>(D));
         }
     }
     return A;
@@ -59,7 +60,7 @@ cmat complex_gate(idx D) {
 cmat nonunitary_gate(idx D) {
     cmat A = complex_gate(D);
     for (idx i = 0; i < D; ++i) {
-        A.row(i) *= 0.2 * static_cast<double>(i);
+        A.row(i) *= realT{0.2} * static_cast<realT>(i);
     }
     return A;
 }
@@ -69,14 +70,14 @@ void expect_same(const Eigen::MatrixBase<Derived1>& actual,
                  const Eigen::MatrixBase<Derived2>& expected) {
     ASSERT_EQ(actual.rows(), expected.rows());
     ASSERT_EQ(actual.cols(), expected.cols());
-    EXPECT_NEAR((actual - expected).norm(), 0, tolerance);
+    EXPECT_NEAR((actual - expected).norm(), 0, tests::tol_tight);
 }
 
 // Independent reference: embed the local gate in the full Hilbert space
 // using mixed-radix basis indexes, without calling any QPP kernels.
 std::vector<idx> decode(idx i, const std::vector<idx>& dims) {
     std::vector<idx> digits(dims.size());
-    for (idx k = dims.size(); k > 0; --k) {
+    for (std::size_t k = dims.size(); k > 0; --k) {
         digits[k - 1] = i % dims[k - 1];
         i /= dims[k - 1];
     }
@@ -99,7 +100,7 @@ cmat reference_operator(const cmat& A, const Case& c) {
         for (idx j = 0; j < D; ++j) {
             const auto col = decode(j, c.dims);
             bool same_complement = true;
-            for (idx k = 0; k < c.dims.size(); ++k) {
+            for (std::size_t k = 0; k < c.dims.size(); ++k) {
                 if (!is_target[k] && row[k] != col[k]) {
                     same_complement = false;
                     break;
@@ -131,7 +132,7 @@ const std::vector<Case> cases{
 // =============================================================================
 
 TEST(qpp_qudit_apply_psi_kq, Reference) {
-    for (idx i = 0; i < cases.size(); ++i) {
+    for (std::size_t i = 0; i < cases.size(); ++i) {
         SCOPED_TRACE(i);
         const auto& c = cases[i];
         const ket psi = make_state(dimension(c.dims));
@@ -198,19 +199,19 @@ TEST(qpp_qudit_apply_psi_kq, Identity) {
 }
 
 TEST(qpp_qudit_apply_psi_kq, NormPreservation) {
-    for (idx i = 0; i < cases.size(); ++i) {
+    for (std::size_t i = 0; i < cases.size(); ++i) {
         SCOPED_TRACE(i);
         const auto& c = cases[i];
         const ket psi = make_state(dimension(c.dims));
         const cmat A = complex_gate(target_dimension(c));
         ket actual = psi;
         qudit::apply_psi_kq_inplace(actual, A, c.target, c.dims);
-        EXPECT_NEAR(actual.norm(), psi.norm(), tolerance);
+        EXPECT_NEAR(actual.norm(), psi.norm(), tests::tol_tight);
     }
 }
 
 TEST(qpp_qudit_apply_psi_kq, NonUnitaryGate) {
-    for (idx i = 0; i < cases.size(); ++i) {
+    for (std::size_t i = 0; i < cases.size(); ++i) {
         SCOPED_TRACE(i);
         const auto& c = cases[i];
         const ket psi = make_state(dimension(c.dims));
@@ -252,7 +253,7 @@ TEST(qpp_qudit_apply_psi_kq, TrivialDimension) {
 // =============================================================================
 
 TEST(qpp_qudit_apply_rho_kq, Reference) {
-    for (idx i = 0; i < cases.size(); ++i) {
+    for (std::size_t i = 0; i < cases.size(); ++i) {
         SCOPED_TRACE(i);
         const auto& c = cases[i];
         const idx D = dimension(c.dims);
@@ -269,7 +270,7 @@ TEST(qpp_qudit_apply_rho_kq, Reference) {
 }
 
 TEST(qpp_qudit_apply_rho_kq, PureStateConsistencyAndTrace) {
-    for (idx i = 0; i < cases.size(); ++i) {
+    for (std::size_t i = 0; i < cases.size(); ++i) {
         SCOPED_TRACE(i);
         const auto& c = cases[i];
         ket psi = make_state(dimension(c.dims));
@@ -278,8 +279,8 @@ TEST(qpp_qudit_apply_rho_kq, PureStateConsistencyAndTrace) {
         qudit::apply_psi_kq_inplace(psi, A, c.target, c.dims);
         qudit::apply_rho_kq_inplace(rho, A, c.target, c.dims);
         expect_same(rho, psi * psi.adjoint());
-        EXPECT_NEAR(rho.trace().real(), 1.0, tolerance);
-        EXPECT_NEAR(rho.trace().imag(), 0.0, tolerance);
+        EXPECT_NEAR(rho.trace().real(), 1.0, tests::tol_tight);
+        EXPECT_NEAR(rho.trace().imag(), 0.0, tests::tol_tight);
         expect_same(rho, rho.adjoint());
     }
 }
@@ -319,7 +320,7 @@ TEST(qpp_qudit_apply_rho_kq, MaximallyMixedState) {
 }
 
 TEST(qpp_qudit_apply_rho_kq, NonUnitaryGate) {
-    for (idx i = 0; i < cases.size(); ++i) {
+    for (std::size_t i = 0; i < cases.size(); ++i) {
         SCOPED_TRACE(i);
         const auto& c = cases[i];
         const ket psi = make_state(dimension(c.dims));

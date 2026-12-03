@@ -2,9 +2,12 @@
 #include <complex>
 #include <sstream>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include "gtest/gtest.h"
+
+#include "tests/util.hpp"
 
 #include "qpp/qpp.hpp"
 
@@ -13,8 +16,6 @@
 using namespace qpp;
 
 namespace {
-constexpr double tolerance = 1e-12;
-
 struct Case {
     std::vector<idx> ctrl;
     std::vector<idx> target;
@@ -25,7 +26,7 @@ std::string describe(const Case& test_case) {
     std::ostringstream out;
     auto print = [&](const char* name, const std::vector<idx>& values) {
         out << name << "={";
-        for (idx j = 0; j < values.size(); ++j) {
+        for (std::size_t j = 0; j < values.size(); ++j) {
             if (j != 0) {
                 out << ",";
             }
@@ -42,8 +43,9 @@ std::string describe(const Case& test_case) {
 ket make_state(idx n, idx seed = 1) {
     ket result(idx{1} << n);
     for (idx j = 0; j < static_cast<idx>(result.size()); ++j) {
-        result(j) = cplx{static_cast<double>((7 * j + 3 * seed) % 19) - 9.0,
-                         static_cast<double>((5 * j + 2 * seed) % 17) - 8.0};
+        result(j) =
+            cplx{static_cast<realT>((7 * j + 3 * seed) % 19) - realT{9},
+                 static_cast<realT>((5 * j + 2 * seed) % 17) - realT{8}};
     }
     result.normalize();
     return result;
@@ -61,10 +63,10 @@ ket diagonal_gate(idx d, idx mode) {
     ket A = ket::Ones(d);
     for (idx j = 0; j < d; ++j) {
         if (mode == 1 && j != 0) {
-            A(j) = std::polar(1.0, 0.19 * static_cast<double>(j));
+            A(j) = std::polar(1.0, 0.19 * static_cast<realT>(j));
         } else if (mode == 2) {
-            A(j) = cplx{0.7 + 0.04 * static_cast<double>(j),
-                        0.06 * static_cast<double>(j + 1)};
+            A(j) = cplx{realT{0.7} + realT{0.04} * static_cast<realT>(j),
+                        realT{0.06} * static_cast<realT>(j + 1)};
         } else if (mode == 3 && j == 0) {
             A(j) = cplx{0.8, 0.2};
         }
@@ -79,7 +81,7 @@ ket controlled_diagonal(const ket& A, const Case& test_case, idx n) {
     ket result = ket::Ones(D);
     for (idx basis = 0; basis < D; ++basis) {
         bool enabled = true;
-        for (idx j = 0; j < test_case.ctrl.size(); ++j) {
+        for (std::size_t j = 0; j < test_case.ctrl.size(); ++j) {
             const idx bit = (basis >> (n - 1 - test_case.ctrl[j])) & idx{1};
             if (bit != (idx{1} - test_case.shift[j])) {
                 enabled = false;
@@ -107,7 +109,7 @@ void expect_same(const Eigen::MatrixBase<Derived1>& actual,
     ASSERT_EQ(actual.cols(), expected.cols());
     for (Eigen::Index r = 0; r < actual.rows(); ++r) {
         for (Eigen::Index c = 0; c < actual.cols(); ++c) {
-            EXPECT_LE(std::abs(actual(r, c) - expected(r, c)), tolerance)
+            EXPECT_LE(std::abs(actual(r, c) - expected(r, c)), tests::tol_tight)
                 << "Mismatch at (" << r << ", " << c << ")";
         }
     }
@@ -286,10 +288,10 @@ TEST(qpp_qubit_apply_ctrl_rho_1q_diag_inplace, OffDiagonalCoherence) {
         actual, A, test_case.ctrl, 1, test_case.shift, n);
 
     expect_rho(actual, original, A, test_case, n);
-    EXPECT_NEAR(std::abs(actual(0, 3)), 0.5, tolerance);
+    EXPECT_NEAR(std::abs(actual(0, 3)), 0.5, tests::tol_tight);
     EXPECT_NEAR(std::abs(actual(0, 3) - original(0, 3)),
                 std::abs((std::conj(A(1)) - cplx{1}) * original(0, 3)),
-                tolerance);
+                tests::tol_tight);
 }
 
 TEST(qpp_qubit_apply_ctrl_rho_2q_diag_inplace,

@@ -1,5 +1,7 @@
 #include "gtest/gtest.h"
 
+#include "tests/util.hpp"
+
 #include "qpp/qpp.hpp"
 
 using namespace qpp;
@@ -13,9 +15,9 @@ TEST(qpp_QEngineT_execute, Iterator) {
     QEngine engine{qc};
     auto it = qc.begin();
     engine.execute(it);
-    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), tests::tol_tight);
     engine.execute(++it);
-    EXPECT_NEAR(0, norm(engine.get_state() - st.z0), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - st.z0), tests::tol_tight);
 
     // qutrits
     QCircuit qc3(1, 0, 3);
@@ -23,9 +25,9 @@ TEST(qpp_QEngineT_execute, Iterator) {
     QEngine engine3{qc3};
     auto it3 = qc3.begin();
     engine3.execute(it3);
-    EXPECT_NEAR(0, norm(engine3.get_state() - mket({1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(engine3.get_state() - mket({1}, 3)), tests::tol_tight);
     engine3.execute(++it3);
-    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2}, 3)), tests::tol_tight);
 }
 
 TEST(qpp_QEngineT_execute, ValueType) {
@@ -35,7 +37,7 @@ TEST(qpp_QEngineT_execute, ValueType) {
     QEngine engine{qc};
     const auto elem = *qc.begin();
     engine.execute(elem);
-    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - st.z1), tests::tol_tight);
 
     // qutrits
     QCircuit qc3(1, 0, 3);
@@ -43,7 +45,7 @@ TEST(qpp_QEngineT_execute, ValueType) {
     QEngine engine3{qc3};
     const auto elem3 = *qc3.begin();
     engine3.execute(elem3);
-    EXPECT_NEAR(0, norm(engine3.get_state() - mket({1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(engine3.get_state() - mket({1}, 3)), tests::tol_tight);
 }
 
 TEST(qpp_QEngineT_execute, AllCircuitWithRepetitions) {
@@ -53,7 +55,7 @@ TEST(qpp_QEngineT_execute, AllCircuitWithRepetitions) {
     QEngine engine{qc};
     engine.execute(5);
     EXPECT_EQ((std::vector<idx>{1, 0}), engine.get_dits());
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0})), tests::tol_tight);
     EXPECT_EQ(5u, engine.get_stats().get_num_reps());
     EXPECT_EQ(1u, engine.get_stats().get_num_outcomes());
     EXPECT_THROW(engine.execute(0), exception::OutOfRange);
@@ -64,7 +66,7 @@ TEST(qpp_QEngineT_execute, AllCircuitWithRepetitions) {
     QEngine engine3{qc3};
     engine3.execute(7);
     EXPECT_EQ((std::vector<idx>{2}), engine3.get_dits());
-    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2}, 3)), tests::tol_tight);
     EXPECT_EQ(7u, engine3.get_stats().get_num_reps());
 }
 
@@ -215,7 +217,7 @@ TEST(qpp_QEngineT_get_probs, AllTests) {
     QEngine engine{qc};
     engine.execute();
     ASSERT_EQ(1u, engine.get_probs().size());
-    EXPECT_NEAR(1, engine.get_probs()[0], 1e-12);
+    EXPECT_NEAR(1, engine.get_probs()[0], tests::tol_tight);
 
     // qutrits
     QCircuit qc3(1, 1, 3);
@@ -223,7 +225,7 @@ TEST(qpp_QEngineT_get_probs, AllTests) {
     QEngine engine3{qc3};
     engine3.execute();
     ASSERT_EQ(1u, engine3.get_probs().size());
-    EXPECT_NEAR(1, engine3.get_probs()[0], 1e-12);
+    EXPECT_NEAR(1, engine3.get_probs()[0], tests::tol_tight);
 }
 
 TEST(qpp_QEngineT_get_state, AllTests) {
@@ -231,19 +233,20 @@ TEST(qpp_QEngineT_get_state, AllTests) {
     QCircuit qc(2);
     qc.gate(gt.X, 1);
     QEngine engine{qc};
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 0})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 0})), tests::tol_tight);
     engine.execute();
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({0, 1})), tests::tol_tight);
     QDensityEngine mixed{qc};
     mixed.execute();
-    EXPECT_NEAR(0, norm(mixed.get_state() - mprj({0, 1})), 1e-12);
+    EXPECT_NEAR(0, norm(mixed.get_state() - mprj({0, 1})), tests::tol_tight);
 
     // qutrits
     QCircuit qc3(2, 0, 3);
     qc3.gate(gt.Xd(3), 1).gate(gt.Xd(3), 1);
     QEngine engine3{qc3};
     engine3.execute();
-    EXPECT_NEAR(0, norm(engine3.get_state() - mket({0, 2}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(engine3.get_state() - mket({0, 2}, 3)),
+                tests::tol_tight);
 }
 
 TEST(qpp_QEngineT_get_stats, AllTests) {
@@ -347,18 +350,19 @@ TEST(qpp_QEngineT_set_state, AllTests) {
     QCircuit qc(2);
     QEngine engine{qc};
     engine.set_state(mket({1, 0}));
-    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0})), 1e-12);
+    EXPECT_NEAR(0, norm(engine.get_state() - mket({1, 0})), tests::tol_tight);
     EXPECT_THROW(engine.set_state(st.z0), exception::DimsNotEqual);
     QCircuit mixed_qc(1);
     QDensityEngine mixed{mixed_qc};
     mixed.set_state(prj(st.x0));
-    EXPECT_NEAR(0, norm(mixed.get_state() - prj(st.x0)), 1e-12);
+    EXPECT_NEAR(0, norm(mixed.get_state() - prj(st.x0)), tests::tol_tight);
 
     // qutrits
     QCircuit qc3(2, 0, 3);
     QEngine engine3{qc3};
     engine3.set_state(mket({2, 1}, 3));
-    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2, 1}, 3)), 1e-12);
+    EXPECT_NEAR(0, norm(engine3.get_state() - mket({2, 1}, 3)),
+                tests::tol_tight);
 }
 
 TEST(qpp_QEngineT_to_JSON, AllTests) {

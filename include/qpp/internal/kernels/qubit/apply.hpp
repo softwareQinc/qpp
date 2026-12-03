@@ -92,8 +92,9 @@ apply_psi_1q_inplace(Eigen::MatrixBase<Derived1>& state,
     // exposing a simpler expression for the compiler to vectorize.
     if (a00 == a01 && a00 == a10 && a11 == -a00) {
 #ifdef QPP_ENABLE_OPENMP
-#pragma omp parallel for collapse(2) if (D >= 65536) // 16 qubits
-#endif                                               // QPP_ENABLE_OPENMP
+// 16 qubits
+#pragma omp parallel for collapse(2) if (static_cast<std::size_t>(D) >= 65536)
+#endif // QPP_ENABLE_OPENMP
         for (idx L = 0; L < D; L += jump) {
             for (idx R = 0; R < step; ++R) {
                 const idx k0 = L + R;
@@ -117,8 +118,9 @@ apply_psi_1q_inplace(Eigen::MatrixBase<Derived1>& state,
 // them gives OpenMP one flat iteration space instead of only parallelizing the
 // outer block loop, which matters when the target qubit is high-order and there
 // are only a few large blocks.
-#pragma omp parallel for collapse(2) if (D >= 65536) // 16 qubits
-#endif                                               // QPP_ENABLE_OPENMP
+// 16 qubits
+#pragma omp parallel for collapse(2) if (static_cast<std::size_t>(D) >= 65536)
+#endif // QPP_ENABLE_OPENMP
     for (idx L = 0; L < D; L += jump) {
         // The inner loop (R) iterates over the lower part of the block, from 0
         // to (step - 1).
@@ -738,8 +740,10 @@ apply_rho_2q_inplace(Eigen::MatrixBase<Derived1>& state,
             }
         }
 
-        const idx vec_k_row[4] = {r_base_row, r_base_row + P_j,
-                                  r_base_row + P_i, r_base_row + P_i + P_j};
+        const idx vec_k_row[4] = {r_base_row,
+                                  static_cast<idx>(r_base_row + P_j),
+                                  static_cast<idx>(r_base_row + P_i),
+                                  static_cast<idx>(r_base_row + P_i + P_j)};
 
         for (idx c = 0; c < D_rest; ++c) {
             idx r_base_col = 0;
@@ -850,14 +854,15 @@ apply_rho_3q_inplace(Eigen::MatrixBase<Derived1>& state,
             }
         }
 
-        const idx vec_k_row[8] = {r_base_row,
-                                  r_base_row + P_k,
-                                  r_base_row + P_j,
-                                  r_base_row + P_j + P_k,
-                                  r_base_row + P_i,
-                                  r_base_row + P_i + P_k,
-                                  r_base_row + P_i + P_j,
-                                  r_base_row + P_i + P_j + P_k};
+        const idx vec_k_row[8] = {
+            r_base_row,
+            static_cast<idx>(r_base_row + P_k),
+            static_cast<idx>(r_base_row + P_j),
+            static_cast<idx>(r_base_row + P_j + P_k),
+            static_cast<idx>(r_base_row + P_i),
+            static_cast<idx>(r_base_row + P_i + P_k),
+            static_cast<idx>(r_base_row + P_i + P_j),
+            static_cast<idx>(r_base_row + P_i + P_j + P_k)};
 
         for (idx c = 0; c < D_rest; ++c) {
             idx r_base_col = 0;
@@ -923,7 +928,7 @@ apply_rho_kq_inplace(Eigen::MatrixBase<Derived1>& state,
     using ComputeMatrixType = Eigen::Matrix<Scalar, -1, -1>;
 
     const idx D [[maybe_unused]] = static_cast<idx>(state.rows());
-    const idx k = target.size();
+    const idx k = static_cast<idx>(target.size());
 
     const idx D_k = (k == 0) ? 1 : static_cast<idx>(std::size_t{1} << k);
 

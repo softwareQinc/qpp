@@ -87,10 +87,8 @@ class Gates final : public internal::Singleton<const Gates> // const Singleton
      * @brief Initializes the gates
      */
     Gates() {
-        H << 1 / std::sqrt(static_cast<realT>(2.0)),
-            1 / std::sqrt(static_cast<realT>(2.0)),
-            1 / std::sqrt(static_cast<realT>(2.0)),
-            -1 / std::sqrt(static_cast<realT>(2.0));
+        H << 1 / std::sqrt(realT{2.0}), 1 / std::sqrt(realT{2.0}),
+            1 / std::sqrt(realT{2.0}), -1 / std::sqrt(realT{2.0});
         X << 0, 1, 1, 0;
         Z << 1, 0, 0, -1;
         Y << 0, -1_i, 1_i, 0;
@@ -103,14 +101,14 @@ class Gates final : public internal::Singleton<const Gates> // const Singleton
         CNOTba(3, 1) = 1;
         CZ(3, 3) = -1;
 
-        RXX = RXX * (1 / std::sqrt(static_cast<realT>(2.0)));
-        RXX.block(0, 2, 2, 2) = (-1_i / std::sqrt(static_cast<realT>(2.0))) * X;
-        RXX.block(2, 0, 2, 2) = (-1_i / std::sqrt(static_cast<realT>(2.0))) * X;
+        RXX = RXX * (1 / std::sqrt(realT{2.0}));
+        RXX.block(0, 2, 2, 2) = (-1_i / std::sqrt(realT{2.0})) * X;
+        RXX.block(2, 0, 2, 2) = (-1_i / std::sqrt(realT{2.0})) * X;
 
-        RYY = RYY * (1 / std::sqrt(static_cast<realT>(2.0)));
-        RYY.block(0, 2, 2, 2) = (1 / std::sqrt(static_cast<realT>(2.0))) *
-                                Y.transpose().conjugate();
-        RYY.block(2, 0, 2, 2) = (1 / std::sqrt(static_cast<realT>(2.0))) * Y;
+        RYY = RYY * (1 / std::sqrt(realT{2.0}));
+        RYY.block(0, 2, 2, 2) =
+            (1 / std::sqrt(realT{2.0})) * Y.transpose().conjugate();
+        RYY.block(2, 0, 2, 2) = (1 / std::sqrt(realT{2.0})) * Y;
 
         SWAP.block(1, 1, 2, 2) = X;
         TOF.block(6, 6, 2, 2) = X;

@@ -3,6 +3,8 @@
 
 #include "gtest/gtest.h"
 
+#include "tests/util.hpp"
+
 #include "qpp/qpp.hpp"
 
 using namespace qpp;
@@ -18,7 +20,7 @@ TEST(qpp_apply, Qudits) {
     ket psi = mket({0, 0}, d) + mket({1, 0}, d) / std::sqrt(2);
     ket result = apply(psi, gt.Xd(d), {0}, d);
     ket expected = mket({1, 0}, d) + mket({2, 0}, d) / std::sqrt(2);
-    EXPECT_NEAR(0, norm(result - expected), 1e-5);
+    EXPECT_NEAR(0, norm(result - expected), tests::tol);
 
     // 4 qudits
 
@@ -30,7 +32,7 @@ TEST(qpp_apply, Qudits) {
     cmat expected_rho =
         0.6 * prj(mket({1, 0}, d) + mket({2, 0}, d) / std::sqrt(2)) +
         0.4 * prj(mket({1, 1}, d) + mket({2, 1}, d) / std::sqrt(2));
-    EXPECT_NEAR(0, norm(result_rho - expected_rho), 1e-5);
+    EXPECT_NEAR(0, norm(result_rho - expected_rho), tests::tol);
 }
 
 TEST(qpp_apply, Qubits) {
@@ -45,7 +47,7 @@ TEST(qpp_apply, Qubits) {
     ket resultZ = apply(psi, gt.Z, {0}, std::vector<idx>({2}));
     EXPECT_EQ(-1_ket, resultZ);
     ket resultH = apply(psi, gt.H, {0}, std::vector<idx>({2}));
-    EXPECT_NEAR(0, norm(resultH - (0_ket - 1_ket) / std::sqrt(2)), 1e-5);
+    EXPECT_NEAR(0, norm(resultH - (0_ket - 1_ket) / std::sqrt(2)), tests::tol);
 
     // 2 qubits
     psi = 0.8 * 00_ket + 0.6 * 11_ket;
@@ -75,10 +77,10 @@ TEST(qpp_apply, Qubits) {
 TEST(qpp_apply, Channel) {
     const cmat rho = prj(st.x0);
     EXPECT_LT((qpp::apply(rho, std::vector<cmat>{gt.Id(2)}) - rho).norm(),
-              1e-12);
+              tests::tol_tight);
     EXPECT_LT(
         (qpp::apply(prj(st.z0), std::vector<cmat>{gt.X}) - prj(st.z1)).norm(),
-        1e-12);
+        tests::tol_tight);
 }
 
 TEST(qpp_apply, SubsysChannel) {
@@ -86,13 +88,13 @@ TEST(qpp_apply, SubsysChannel) {
     EXPECT_LT((apply(rho, std::vector<cmat>{gt.Xd(3)}, {0}, {3, 2}) -
                mprj({0, 1}, std::vector<idx>{3, 2}))
                   .norm(),
-              1e-12);
+              tests::tol_tight);
 }
 
 TEST(qpp_apply, SubsysChannelQubits) {
     const cmat rho = mprj({1, 0});
     EXPECT_LT((apply(rho, std::vector<cmat>{gt.X}, {1}) - mprj({1, 1})).norm(),
-              1e-12);
+              tests::tol_tight);
 }
 
 TEST(qpp_applyCTRL, Qudits) {
@@ -113,21 +115,21 @@ TEST(qpp_applyCTRL, Qudits) {
     ket psi = mket({2, 1, 2, 1}, d);
     psi = applyCTRL(psi, kron(gt.Xd(3), gt.Xd(3)), ctrl, target, dims);
     ket expected = mket({2, 0, 2, 0}, d);
-    EXPECT_NEAR(0, norm(psi - expected), 1e-5);
+    EXPECT_NEAR(0, norm(psi - expected), tests::tol);
 
     // ket, with shift
     std::vector<idx> shift{1, 2};
     psi = mket({2, 1, 1, 1}, d); // will behave as if |0101>
     psi = applyCTRL(psi, kron(gt.Xd(3), gt.Xd(3)), ctrl, target, dims, shift);
     expected = mket({2, 1, 1, 1}, d);
-    EXPECT_NEAR(0, norm(psi - expected), 1e-5);
+    EXPECT_NEAR(0, norm(psi - expected), tests::tol);
 
     // density matrix
     psi = mket({2, 0, 2, 0}, d);
     cmat rho =
         applyCTRL(prj(psi), kron(gt.Xd(3), gt.Xd(3)), ctrl, target, dims);
     cmat expected_rho = mprj({2, 2, 2, 2}, d);
-    EXPECT_NEAR(0, norm(rho - expected_rho), 1e-5);
+    EXPECT_NEAR(0, norm(rho - expected_rho), tests::tol);
 
     // density matrix, with shift
     shift = {1, 2};
@@ -135,7 +137,7 @@ TEST(qpp_applyCTRL, Qudits) {
     rho = applyCTRL(prj(psi), kron(gt.Xd(3), gt.Xd(3)), ctrl, target, dims,
                     shift);
     expected_rho = mprj({1, 2, 0, 2}, d);
-    EXPECT_NEAR(0, norm(rho - expected_rho), 1e-5);
+    EXPECT_NEAR(0, norm(rho - expected_rho), tests::tol);
 
     // some random n qudit pure state
     psi = randket(D);
@@ -155,16 +157,16 @@ TEST(qpp_applyCTRL, Qudits) {
     const cmat& result_rho = B;
 
     realT res = norm(result_psi - result_rho);
-    EXPECT_NEAR(0, res, 1e-5);
+    EXPECT_NEAR(0, res, tests::tol);
 }
 
 TEST(qpp_applyCTRL, Qubits) {
     EXPECT_LT((applyCTRL(mket({1, 0}), gt.X, {0}, {1}) - mket({1, 1})).norm(),
-              1e-12);
+              tests::tol_tight);
     EXPECT_LT((applyCTRL(mket({0, 0}), gt.X, {0}, {1}) - mket({0, 0})).norm(),
-              1e-12);
+              tests::tol_tight);
     EXPECT_LT((applyCTRL(mprj({1, 0}), gt.X, {0}, {1}) - mprj({1, 1})).norm(),
-              1e-12);
+              tests::tol_tight);
 }
 
 TEST(qpp_applyCTRL_fan, Qudits) {
@@ -180,27 +182,27 @@ TEST(qpp_applyCTRL_fan, Qudits) {
     ket psi = mket({2, 1, 2, 1}, d);
     psi = applyCTRL_fan(psi, gt.Xd(3), ctrl, target, dims);
     ket expected = mket({2, 0, 2, 0}, d);
-    EXPECT_NEAR(0, norm(psi - expected), 1e-5);
+    EXPECT_NEAR(0, norm(psi - expected), tests::tol);
 
     // ket, with shift
     std::vector<idx> shift{1, 2};
     psi = mket({2, 1, 1, 1}, d); // will behave as if |0101>
     psi = applyCTRL_fan(psi, gt.Xd(3), ctrl, target, dims, shift);
     expected = mket({2, 1, 1, 1}, d);
-    EXPECT_NEAR(0, norm(psi - expected), 1e-5);
+    EXPECT_NEAR(0, norm(psi - expected), tests::tol);
 
     // density matrix
     psi = mket({2, 0, 2, 0}, d);
     cmat rho = applyCTRL_fan(prj(psi), gt.Xd(3), ctrl, target, dims);
     cmat expected_rho = mprj({2, 2, 2, 2}, d);
-    EXPECT_NEAR(0, norm(rho - expected_rho), 1e-5);
+    EXPECT_NEAR(0, norm(rho - expected_rho), tests::tol);
 
     // density matrix, with shift
     shift = {1, 2};
     psi = mket({1, 0, 0, 0}, d); // will behave as if |2020>
     rho = applyCTRL_fan(prj(psi), gt.Xd(3), ctrl, target, dims, shift);
     expected_rho = mprj({1, 2, 0, 2}, d);
-    EXPECT_NEAR(0, norm(rho - expected_rho), 1e-5);
+    EXPECT_NEAR(0, norm(rho - expected_rho), tests::tol);
 
     // some random n qudit pure state
     psi = randket(D);
@@ -220,7 +222,7 @@ TEST(qpp_applyCTRL_fan, Qudits) {
     const cmat& result_rho = B;
 
     realT res = norm(result_psi - result_rho);
-    EXPECT_NEAR(0, res, 1e-5);
+    EXPECT_NEAR(0, res, tests::tol);
 }
 
 TEST(qpp_applyCTRL_fan, Qubits) {
@@ -259,7 +261,7 @@ TEST(qpp_applyCTRL_fan, Qubits) {
         }
         ket expected = mket(exp_midx, 2);
 
-        EXPECT_NEAR(0.0, norm(out - expected), 1e-12);
+        EXPECT_NEAR(0.0, norm(out - expected), tests::tol_tight);
     }
 
     // -------------------------------------------------------------------------
@@ -286,7 +288,7 @@ TEST(qpp_applyCTRL_fan, Qubits) {
         }
         ket expected = mket(exp_midx, 2);
 
-        EXPECT_NEAR(0.0, norm(out - expected), 1e-12);
+        EXPECT_NEAR(0.0, norm(out - expected), tests::tol_tight);
     }
 
     // -------------------------------------------------------------------------
@@ -307,7 +309,7 @@ TEST(qpp_applyCTRL_fan, Qubits) {
         ket psi = mket(midx, 2);
         ket out = applyCTRL_fan(psi, gt.X, ctrl, target, dims, shift);
 
-        EXPECT_NEAR(0.0, norm(out - psi), 1e-12);
+        EXPECT_NEAR(0.0, norm(out - psi), tests::tol_tight);
     }
 
     // -------------------------------------------------------------------------
@@ -329,7 +331,7 @@ TEST(qpp_applyCTRL_fan, Qubits) {
         }
         cmat expected_rho = prj(mket(exp_midx, 2));
 
-        EXPECT_NEAR(0.0, norm(rho - expected_rho), 1e-12);
+        EXPECT_NEAR(0.0, norm(rho - expected_rho), tests::tol_tight);
     }
 
     // -------------------------------------------------------------------------
@@ -354,7 +356,7 @@ TEST(qpp_applyCTRL_fan, Qubits) {
         }
         cmat expected_rho = prj(mket(exp_midx, 2));
 
-        EXPECT_NEAR(0.0, norm(rho - expected_rho), 1e-12);
+        EXPECT_NEAR(0.0, norm(rho - expected_rho), tests::tol_tight);
     }
 
     // -------------------------------------------------------------------------
@@ -373,96 +375,96 @@ TEST(qpp_applyCTRL_fan, Qubits) {
         const cmat result_psi = A * adjoint(A);
         const realT res = norm(result_psi - B);
 
-        EXPECT_NEAR(0.0, norm(result_psi - adjoint(result_psi)), 1e-12);
-        EXPECT_NEAR(0.0, norm(B - adjoint(B)), 1e-12);
-        EXPECT_NEAR(0.0, res, 1e-12);
+        EXPECT_NEAR(0.0, norm(result_psi - adjoint(result_psi)), tests::tol_tight);
+        EXPECT_NEAR(0.0, norm(B - adjoint(B)), tests::tol_tight);
+        EXPECT_NEAR(0.0, res, tests::tol_tight);
     }
 }
 
 TEST(qpp_applyQFT, AllTests) {
     const ket psi = mket({0, 0});
     const ket expected = (mket({0, 0}) + mket({0, 1})) / std::sqrt(2.);
-    EXPECT_LT((applyQFT(psi, {1}) - expected).norm(), 1e-12);
-    EXPECT_LT((applyQFT(prj(psi), {1}) - prj(expected)).norm(), 1e-12);
-    EXPECT_LT((applyTFQ(applyQFT(psi, {1}), {1}) - psi).norm(), 1e-12);
+    EXPECT_LT((applyQFT(psi, {1}) - expected).norm(), tests::tol_tight);
+    EXPECT_LT((applyQFT(prj(psi), {1}) - prj(expected)).norm(), tests::tol_tight);
+    EXPECT_LT((applyTFQ(applyQFT(psi, {1}), {1}) - psi).norm(), tests::tol_tight);
 }
 
 TEST(qpp_applyTQF, AllTests) {
     const ket psi = mket({0, 1});
     const ket zero = mket({0, 0});
     const ket expected = (mket({0, 0}) + mket({0, 1})) / std::sqrt(2.);
-    EXPECT_LT((applyTFQ(zero, {1}) - expected).norm(), 1e-12);
-    EXPECT_LT((applyQFT(applyTFQ(psi, {0, 1}), {0, 1}) - psi).norm(), 1e-12);
+    EXPECT_LT((applyTFQ(zero, {1}) - expected).norm(), tests::tol_tight);
+    EXPECT_LT((applyQFT(applyTFQ(psi, {0, 1}), {0, 1}) - psi).norm(), tests::tol_tight);
     EXPECT_LT((applyTFQ(applyQFT(prj(psi), {0, 1}), {0, 1}) - prj(psi)).norm(),
-              1e-12);
+              tests::tol_tight);
 }
 
 TEST(qpp_choi2kraus, AllTests) {
     const std::vector<cmat> Ks{gt.X};
     const cmat choi = kraus2choi(Ks);
     EXPECT_LT((kraus2super(choi2kraus(choi, 2, 2)) - kraus2super(Ks)).norm(),
-              1e-12);
+              tests::tol_tight);
 }
 
 TEST(qpp_choi2super, AllTests) {
     const cmat choi = kraus2choi(std::vector<cmat>{gt.X});
     EXPECT_LT(
         (choi2super(choi, 2, 2) - kraus2super(std::vector<cmat>{gt.X})).norm(),
-        1e-12);
+        tests::tol_tight);
 }
 
 TEST(qpp_kraus2choi, AllTests) {
     const cmat choi = kraus2choi(std::vector<cmat>{gt.Id(2)});
     const ket omega = mket({0, 0}) + mket({1, 1});
-    EXPECT_LT((choi - omega * adjoint(omega)).norm(), 1e-12);
+    EXPECT_LT((choi - omega * adjoint(omega)).norm(), tests::tol_tight);
 }
 
 TEST(qpp_kraus2super, AllTests) {
     EXPECT_LT((kraus2super(std::vector<cmat>{gt.Id(2)}) - cmat::Identity(4, 4))
                   .norm(),
-              1e-12);
+              tests::tol_tight);
 }
 
 TEST(qpp_ptrace, Qudits) {
     const ket psi = mket({2, 1}, std::vector<idx>{3, 2});
-    EXPECT_LT((ptrace(psi, {0}, {3, 2}) - mprj({1})).norm(), 1e-12);
-    EXPECT_LT((ptrace(prj(psi), {1}, {3, 2}) - mprj({2}, 3)).norm(), 1e-12);
+    EXPECT_LT((ptrace(psi, {0}, {3, 2}) - mprj({1})).norm(), tests::tol_tight);
+    EXPECT_LT((ptrace(prj(psi), {1}, {3, 2}) - mprj({2}, 3)).norm(), tests::tol_tight);
 }
 
 TEST(qpp_ptrace, Qubits) {
-    EXPECT_LT((ptrace(st.b00, {0}) - cmat::Identity(2, 2) / 2.).norm(), 1e-12);
-    EXPECT_LT((ptrace(mprj({1, 0}), {1}) - mprj({1})).norm(), 1e-12);
+    EXPECT_LT((ptrace(st.b00, {0}) - cmat::Identity(2, 2) / 2.).norm(), tests::tol_tight);
+    EXPECT_LT((ptrace(mprj({1, 0}), {1}) - mprj({1})).norm(), tests::tol_tight);
 }
 
 TEST(qpp_ptrace1, Qudits) {
     const ket psi = mket({2, 1}, std::vector<idx>{3, 2});
-    EXPECT_LT((ptrace1(psi, {3, 2}) - mprj({1})).norm(), 1e-12);
+    EXPECT_LT((ptrace1(psi, {3, 2}) - mprj({1})).norm(), tests::tol_tight);
 }
 
 TEST(qpp_ptrace1, Qubits) {
-    EXPECT_LT((ptrace1(mprj({1, 0})) - mprj({0})).norm(), 1e-12);
+    EXPECT_LT((ptrace1(mprj({1, 0})) - mprj({0})).norm(), tests::tol_tight);
 }
 
 TEST(qpp_ptrace2, Qudits) {
     const ket psi = mket({2, 1}, std::vector<idx>{3, 2});
-    EXPECT_LT((ptrace2(prj(psi), {3, 2}) - mprj({2}, 3)).norm(), 1e-12);
+    EXPECT_LT((ptrace2(prj(psi), {3, 2}) - mprj({2}, 3)).norm(), tests::tol_tight);
 }
 
 TEST(qpp_ptrace2, Qubits) {
-    EXPECT_LT((ptrace2(mprj({1, 0})) - mprj({1})).norm(), 1e-12);
+    EXPECT_LT((ptrace2(mprj({1, 0})) - mprj({1})).norm(), tests::tol_tight);
 }
 
 TEST(qpp_ptranspose, Qudits) {
     const cmat rho = prj(st.mes(3));
     const cmat pt = ptranspose(rho, {0}, {3, 3});
-    EXPECT_LT((ptranspose(pt, {0}, {3, 3}) - rho).norm(), 1e-12);
-    EXPECT_NEAR(1, std::real(trace(pt)), 1e-12);
+    EXPECT_LT((ptranspose(pt, {0}, {3, 3}) - rho).norm(), tests::tol_tight);
+    EXPECT_NEAR(1, std::real(trace(pt)), tests::tol_tight);
 }
 
 TEST(qpp_ptranspose, Qubits) {
     const cmat rho = prj(st.b00);
     const cmat pt = ptranspose(rho, {1});
-    EXPECT_LT((ptranspose(pt, {1}) - rho).norm(), 1e-12);
+    EXPECT_LT((ptranspose(pt, {1}) - rho).norm(), tests::tol_tight);
     EXPECT_GT((pt - rho).norm(), 0.1);
 }
 
@@ -482,34 +484,34 @@ TEST(qpp_ptranspose, FirstQubitThreeQubits) {
 
     const cmat actual = ptranspose(A, {0});
 
-    EXPECT_TRUE(actual.isApprox(expected, 1e-12));
+    EXPECT_TRUE(actual.isApprox(expected, tests::tol_tight));
 }
 
 TEST(qpp_QFT, AllTests) {
     const ket psi = mket({0, 0});
     const ket expected = ket::Ones(4) / 2.;
-    EXPECT_LT((QFT(psi) - expected).norm(), 1e-12);
-    EXPECT_LT((QFT(prj(psi)) - prj(expected)).norm(), 1e-12);
-    EXPECT_LT((TFQ(QFT(psi)) - psi).norm(), 1e-12);
+    EXPECT_LT((QFT(psi) - expected).norm(), tests::tol_tight);
+    EXPECT_LT((QFT(prj(psi)) - prj(expected)).norm(), tests::tol_tight);
+    EXPECT_LT((TFQ(QFT(psi)) - psi).norm(), tests::tol_tight);
 }
 
 TEST(qpp_qRAM, AllTests) {
     const ket psi = st.x0;
     const qram data{1, 0};
     const ket expected = (mket({0, 1}) + mket({1, 0})) / std::sqrt(2.);
-    EXPECT_LT((qRAM(psi, data, 2) - expected).norm(), 1e-12);
+    EXPECT_LT((qRAM(psi, data, 2) - expected).norm(), tests::tol_tight);
     EXPECT_THROW(qRAM(psi, data, 1), exception::OutOfRange);
 }
 
 TEST(qpp_super2choi, AllTests) {
     const cmat super = kraus2super(std::vector<cmat>{gt.X});
     EXPECT_LT((super2choi(super) - kraus2choi(std::vector<cmat>{gt.X})).norm(),
-              1e-12);
+              tests::tol_tight);
 }
 
 TEST(qpp_super2kraus, AllTests) {
     const cmat super = kraus2super(std::vector<cmat>{gt.X});
-    EXPECT_LT((kraus2super(super2kraus(super)) - super).norm(), 1e-12);
+    EXPECT_LT((kraus2super(super2kraus(super)) - super).norm(), tests::tol_tight);
 }
 
 TEST(qpp_syspermute, Qudits) {
@@ -517,23 +519,23 @@ TEST(qpp_syspermute, Qudits) {
     EXPECT_LT(
         (syspermute(psi, {1, 0}, {3, 2}) - mket({1, 2}, std::vector<idx>{2, 3}))
             .norm(),
-        1e-12);
+        tests::tol_tight);
     EXPECT_LT((syspermute(prj(psi), {1, 0}, {3, 2}) -
                mprj({1, 2}, std::vector<idx>{2, 3}))
                   .norm(),
-              1e-12);
+              tests::tol_tight);
 }
 
 TEST(qpp_syspermute, Qubits) {
     EXPECT_LT((syspermute(mket({1, 0, 1}), {2, 0, 1}) - mket({1, 1, 0})).norm(),
-              1e-12);
+              tests::tol_tight);
 }
 
 TEST(qpp_TFQ, AllTests) {
     const ket psi = mket({1, 0});
     const ket zero = mket({0, 0});
     const ket expected = ket::Ones(4) / 2.;
-    EXPECT_LT((TFQ(zero) - expected).norm(), 1e-12);
-    EXPECT_LT((QFT(TFQ(psi)) - psi).norm(), 1e-12);
-    EXPECT_LT((TFQ(QFT(prj(psi))) - prj(psi)).norm(), 1e-12);
+    EXPECT_LT((TFQ(zero) - expected).norm(), tests::tol_tight);
+    EXPECT_LT((QFT(TFQ(psi)) - psi).norm(), tests::tol_tight);
+    EXPECT_LT((TFQ(QFT(prj(psi))) - prj(psi)).norm(), tests::tol_tight);
 }

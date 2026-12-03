@@ -258,7 +258,7 @@ class DynamicBitset : public IDisplay {
      * @param p Probability
      * @return Reference to the current instance
      */
-    DynamicBitset& rand(idx pos, realT p = 0.5) {
+    DynamicBitset& rand(idx pos, realT p = realT{0.5}) {
         assert(pos < size());
 
         std::random_device rd;
@@ -276,7 +276,7 @@ class DynamicBitset : public IDisplay {
      * @param p Probability
      * @return Reference to the current instance
      */
-    DynamicBitset& rand(realT p = 0.5) {
+    DynamicBitset& rand(realT p = realT{0.5}) {
         idx bitset_size = size();
         for (idx i = 0; i < bitset_size; ++i) {
             this->rand(i, p);

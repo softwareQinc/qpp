@@ -2,9 +2,12 @@
 #include <complex>
 #include <sstream>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include "gtest/gtest.h"
+
+#include "tests/util.hpp"
 
 #include "qpp/qpp.hpp"
 
@@ -13,8 +16,6 @@
 using namespace qpp;
 
 namespace {
-constexpr double tolerance = 1e-12;
-
 struct Case {
     std::vector<idx> ctrl;
     std::vector<idx> target;
@@ -25,7 +26,7 @@ std::string describe(const Case& test_case) {
     std::ostringstream out;
     auto print = [&](const char* label, const std::vector<idx>& indices) {
         out << label << "={";
-        for (idx j = 0; j < indices.size(); ++j) {
+        for (std::size_t j = 0; j < indices.size(); ++j) {
             if (j != 0) {
                 out << ",";
             }
@@ -42,8 +43,9 @@ std::string describe(const Case& test_case) {
 ket make_state(idx n, idx seed = 1) {
     ket result(idx{1} << n);
     for (idx i = 0; i < static_cast<idx>(result.size()); ++i) {
-        result(i) = cplx{static_cast<double>((7 * i + 3 * seed) % 19) - 9.0,
-                         static_cast<double>((5 * i + 2 * seed) % 17) - 8.0};
+        result(i) =
+            cplx{static_cast<realT>((7 * i + 3 * seed) % 19) - realT{9},
+                 static_cast<realT>((5 * i + 2 * seed) % 17) - realT{8}};
     }
     result.normalize();
     return result;
@@ -57,9 +59,9 @@ cmat make_density(idx n) {
 
 cmat complex_gate() {
     cmat A(2, 2);
-    const double scale = 1.0 / std::sqrt(2.0);
-    const cplx p0 = std::polar(1.0, 0.27);
-    const cplx p1 = std::polar(1.0, -0.31);
+    const realT scale = realT{1} / std::sqrt(realT{2});
+    const cplx p0 = std::polar(realT{1}, realT{0.27});
+    const cplx p1 = std::polar(realT{1}, realT{-0.31});
     A << scale * p0, scale * p1, scale * p0, -scale * p1;
     return A;
 }
@@ -80,7 +82,7 @@ cmat single_target_operator(const cmat& A, const Case& test_case, idx target,
 
     for (idx input = 0; input < D; ++input) {
         bool enabled = true;
-        for (idx j = 0; j < test_case.ctrl.size(); ++j) {
+        for (std::size_t j = 0; j < test_case.ctrl.size(); ++j) {
             const idx control_bit =
                 (input >> (n - 1 - test_case.ctrl[j])) & idx{1};
             if (control_bit != (idx{1} - test_case.shift[j])) {
@@ -118,7 +120,7 @@ void expect_same(const Eigen::MatrixBase<Derived1>& actual,
     ASSERT_EQ(actual.cols(), expected.cols());
     for (Eigen::Index r = 0; r < actual.rows(); ++r) {
         for (Eigen::Index c = 0; c < actual.cols(); ++c) {
-            EXPECT_LE(std::abs(actual(r, c) - expected(r, c)), tolerance)
+            EXPECT_LE(std::abs(actual(r, c) - expected(r, c)), tests::tol_tight)
                 << "Mismatch at (" << r << ", " << c << ")";
         }
     }
@@ -261,7 +263,7 @@ TEST(qpp_qubit_apply_ctrl_fan_rho_inplace, CoherenceAcrossControlBranches) {
     const cmat expected = expected_psi * expected_psi.adjoint();
 
     expect_same(actual, expected);
-    EXPECT_NEAR(std::abs(actual(0, 15)), 0.5, tolerance);
+    EXPECT_NEAR(std::abs(actual(0, 15)), 0.5, tests::tol_tight);
 }
 
 TEST(qpp_qubit_apply_ctrl_fan_rho_inplace, EmptyAndSingleQubitSystems) {
@@ -294,6 +296,6 @@ TEST(qpp_qubit_apply_ctrl_fan_rho, PureStateConsistencyAndTrace) {
     const cmat expected = evolved_psi * evolved_psi.adjoint();
 
     expect_same(evolved_rho, expected);
-    EXPECT_NEAR(evolved_rho.trace().real(), 1.0, tolerance);
+    EXPECT_NEAR(evolved_rho.trace().real(), 1.0, tests::tol_tight);
     expect_same(evolved_rho, evolved_rho.adjoint());
 }
