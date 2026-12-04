@@ -237,12 +237,14 @@ TEST(qpp_fidelity, MixedStates) {
         EXPECT_NEAR(F, fidelity(U * rho * adjoint(U), U * sigma * adjoint(U)),
                     tests::tol);
         // definition, F = tr sqrt(sqrt(rho) sigma sqrt(rho))
-        cmat sqrt_rho = sqrtm(rho);
+        // use a looser tolerance due to the numerical sensitivity of matrix
+        // square roots near zero eigenvalues
+        const cmat sqrt_rho = sqrtm(rho);
         EXPECT_NEAR(F, std::real(trace(sqrtm(sqrt_rho * sigma * sqrt_rho))),
-                    tests::tol);
+                    tests::tol_loose);
         // maximally mixed state vs. pure state, F = 1 / sqrt(D)
         cmat mixed = cmat::Identity(D, D) / static_cast<realT>(D);
-        EXPECT_NEAR(1 / std::sqrt(static_cast<realT>(D)),
+        EXPECT_NEAR(realT{1} / std::sqrt(static_cast<realT>(D)),
                     fidelity(mixed, randket(D)), tests::tol);
     }
 
@@ -261,8 +263,8 @@ TEST(qpp_fidelity, MixedStates) {
 
     // rank-deficient states
     EXPECT_NEAR(0, fidelity(prj(st.z0), prj(st.z1)), tests::tol);
-    EXPECT_NEAR(1 / std::sqrt(2.), fidelity(prj(st.z0), prj(st.x0)),
-                tests::tol);
+    EXPECT_NEAR(realT{1} / std::sqrt(realT{2}),
+                fidelity(prj(st.z0), prj(st.x0)), tests::tol);
 }
 
 TEST(qpp_fidelity, Exceptions) {

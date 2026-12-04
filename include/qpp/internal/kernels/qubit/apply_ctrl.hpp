@@ -87,8 +87,8 @@ template <typename Derived1, typename Derived2>
     const idx step = static_cast<idx>(std::size_t{1} << j);
     const idx jump = static_cast<idx>(std::size_t{1} << (j + 1));
 
-    idx expected_pattern_for_ones = 0;
-    idx expected_zero_mask = 0;
+    std::size_t expected_pattern_for_ones = 0;
+    std::size_t expected_zero_mask = 0;
 
     for (idx c_idx = 0; c_idx < ctrl_size; ++c_idx) {
         const idx c = ctrl[c_idx];
@@ -299,8 +299,8 @@ template <typename Derived1, typename Derived2>
 #endif
 
     // Control Mask Logic
-    idx expected_pattern_for_ones = 0;
-    idx expected_zero_mask = 0;
+    std::size_t expected_pattern_for_ones = 0;
+    std::size_t expected_zero_mask = 0;
     for (idx c_idx = 0; c_idx < ctrl_size; ++c_idx) {
         const idx bit =
             static_cast<idx>(std::size_t{1} << (n - 1 - ctrl[c_idx]));
@@ -413,8 +413,8 @@ template <typename Derived1, typename Derived2>
 #endif
 
     // Control Mask Logic
-    idx expected_pattern_for_ones = 0;
-    idx expected_zero_mask = 0;
+    std::size_t expected_pattern_for_ones = 0;
+    std::size_t expected_zero_mask = 0;
     for (idx c_idx = 0; c_idx < ctrl_size; ++c_idx) {
         const idx bit =
             static_cast<idx>(std::size_t{1} << (n - 1 - ctrl[c_idx]));
@@ -550,8 +550,8 @@ apply_ctrl_rho_2q_inplace(Eigen::MatrixBase<Derived1>& state,
     const ComputeBlockType U_adj = U.adjoint();
 
     // Control Mask Calculation
-    idx expected_pattern_for_ones = 0;
-    idx expected_zero_mask = 0;
+    std::size_t expected_pattern_for_ones = 0;
+    std::size_t expected_zero_mask = 0;
     for (idx c_idx = 0; c_idx < ctrl_size; ++c_idx) {
         const idx bit =
             static_cast<idx>(std::size_t{1} << (n - 1 - ctrl[c_idx]));
@@ -699,8 +699,8 @@ template <typename Derived1, typename Derived2>
     const ComputeMatrixType U_adj = U.adjoint();
 
     // Control Masks
-    idx expected_pattern_for_ones = 0;
-    idx expected_zero_mask = 0;
+    std::size_t expected_pattern_for_ones = 0;
+    std::size_t expected_zero_mask = 0;
     for (idx c_idx = 0; c_idx < static_cast<idx>(ctrl.size()); ++c_idx) {
         const idx bit =
             static_cast<idx>(std::size_t{1} << (n - 1 - ctrl[c_idx]));
