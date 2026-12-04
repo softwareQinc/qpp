@@ -234,12 +234,14 @@ TEST(qpp_fidelity, MixedStates) {
         EXPECT_LE(F, 1 + tests::tol);
         // unitary invariance
         cmat U = randU(D);
-        EXPECT_NEAR(F, fidelity(U * rho * adjoint(U), U * sigma * adjoint(U)),
-                    tests::tol);
-        // definition, F = tr sqrt(sqrt(rho) sigma sqrt(rho))
         // use a looser tolerance due to the numerical sensitivity of matrix
         // square roots near zero eigenvalues
+        EXPECT_NEAR(F, fidelity(U * rho * adjoint(U), U * sigma * adjoint(U)),
+                    tests::tol_loose);
+        // definition, F = tr sqrt(sqrt(rho) sigma sqrt(rho))
         const cmat sqrt_rho = sqrtm(rho);
+        // use a looser tolerance due to the numerical sensitivity of matrix
+        // square roots near zero eigenvalues
         EXPECT_NEAR(F, std::real(trace(sqrtm(sqrt_rho * sigma * sqrt_rho))),
                     tests::tol_loose);
         // maximally mixed state vs. pure state, F = 1 / sqrt(D)
