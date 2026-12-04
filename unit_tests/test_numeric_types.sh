@@ -17,8 +17,8 @@
 set -euo pipefail
 
 # Configuration (single compilation job by default)
-BUILD_DIR="${BUILD_DIR:-build_numeric_types}"
-LOG_DIR="${LOG_DIR:-numeric_types_logs}"
+BUILD_DIR="${BUILD_DIR:-build_tests_numeric_types}"
+LOG_DIR="${LOG_DIR:-logs_tests_numeric_types}"
 JOBS="${JOBS:-1}"
 
 # Supported index types (QPP_IDX)
@@ -80,6 +80,7 @@ for idx in "${IDX_TYPES[@]}"; do
             if (
                 cmake -B "$BUILD_DIR" \
                     -DQPP_ENABLE_TESTING=ON \
+                    -DQPP_ENABLE_MATLAB=ON -DMatlab_ROOT_DIR=/Applications/MATLAB_R2026b.app \
                     -DQPP_IDX="$idx" \
                     -DQPP_BIGINT="$bigint" \
                     -DQPP_FP="$fp" \

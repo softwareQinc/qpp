@@ -56,7 +56,8 @@ cmake-build*/
 
 # Build
 build/
-/build_numeric_types/
+/build_examples_numeric_types/
+/build_tests_numeric_types/
 
 # CMake-generated files
 Makefile
@@ -67,7 +68,8 @@ CMakeFiles/
 Testing/
 
 # Numeric type testing
-/numeric_types_logs/
+/logs_examples_numeric_types/
+/logs_tests_numeric_types/
 
 # Generated documentation
 /doc/
