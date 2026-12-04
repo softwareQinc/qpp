@@ -48,7 +48,11 @@ int main() {
                       << theta << '\n';
         }
 
-        if (std::abs(gradient) < 1e-10) {
+        // set the convergence tolerance, accounting for the configured
+        // floating-point precision
+        const realT tol = std::max(static_cast<realT>(1e-10L),
+                                   100 * std::numeric_limits<realT>::epsilon());
+        if (std::abs(gradient) < tol) {
             break;
         }
 

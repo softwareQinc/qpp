@@ -97,7 +97,7 @@ struct QCircuitGateStep : IDisplay {
      */
     template <typename Derived>
     static Kind classify(const Eigen::MatrixBase<Derived>& A,
-                         double precision = 1e-12) {
+                         realT precision = static_cast<realT>(1e-12L)) {
         using Scalar = typename Derived::Scalar;
         using RealScalar = typename Eigen::NumTraits<Scalar>::Real;
 

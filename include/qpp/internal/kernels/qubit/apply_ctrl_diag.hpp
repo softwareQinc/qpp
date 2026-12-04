@@ -98,12 +98,11 @@ template <typename Derived1, typename Derived2>
     const idx step = static_cast<idx>(std::size_t{1} << j);
     const idx jump = static_cast<idx>(std::size_t{1} << (j + 1));
 
-    idx ctrl_mask = 0;
-    idx expected_pattern = 0;
+    std::size_t ctrl_mask = 0;
+    std::size_t expected_pattern = 0;
 
     for (idx c_idx = 0; c_idx < ctrl_size; ++c_idx) {
-        const idx bit =
-            static_cast<idx>(std::size_t{1} << (n - 1 - ctrl[c_idx]));
+        const std::size_t bit = std::size_t{1} << (n - 1 - ctrl[c_idx]);
 
         ctrl_mask |= bit;
 
@@ -239,8 +238,7 @@ apply_ctrl_psi_2q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
     idx control_mask = 0;
     idx control_value = 0;
     for (idx c_idx = 0; c_idx < ctrl_size; ++c_idx) {
-        const idx c = ctrl[c_idx];
-        const idx bit = static_cast<idx>(std::size_t{1} << (n - 1 - c));
+        const std::size_t bit = std::size_t{1} << (n - 1 - ctrl[c_idx]);
         control_mask |= bit;
         if (shift[c_idx] == 0) {
             control_value |= bit;
@@ -339,11 +337,10 @@ template <typename Derived1, typename Derived2>
 #endif
 
     // Control Mask Logic
-    idx expected_pattern_for_ones = 0;
-    idx expected_zero_mask [[maybe_unused]] = 0;
+    std::size_t expected_pattern_for_ones = 0;
+    std::size_t expected_zero_mask [[maybe_unused]] = 0;
     for (idx c_idx = 0; c_idx < ctrl_size; ++c_idx) {
-        const idx bit =
-            static_cast<idx>(std::size_t{1} << (n - 1 - ctrl[c_idx]));
+        const std::size_t bit = std::size_t{1} << (n - 1 - ctrl[c_idx]);
         if (shift[c_idx] == 0) {
             expected_pattern_for_ones |= bit;
         } else {
@@ -444,11 +441,10 @@ template <typename Derived1, typename Derived2>
 #endif
 
     // Control Mask Logic
-    idx expected_pattern_for_ones = 0;
-    idx expected_zero_mask = 0;
+    std::size_t expected_pattern_for_ones = 0;
+    std::size_t expected_zero_mask = 0;
     for (idx c_idx = 0; c_idx < ctrl_size; ++c_idx) {
-        const idx bit =
-            static_cast<idx>(std::size_t{1} << (n - 1 - ctrl[c_idx]));
+        const std::size_t bit = std::size_t{1} << (n - 1 - ctrl[c_idx]);
         if (shift[c_idx] == 0) {
             expected_pattern_for_ones |= bit;
         } else {
@@ -585,11 +581,10 @@ apply_ctrl_rho_2q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
     }
 
     // Control Mask Calculation
-    idx expected_pattern_for_ones = 0;
-    idx expected_zero_mask = 0;
+    std::size_t expected_pattern_for_ones = 0;
+    std::size_t expected_zero_mask = 0;
     for (idx c_idx = 0; c_idx < ctrl_size; ++c_idx) {
-        const idx bit =
-            static_cast<idx>(std::size_t{1} << (n - 1 - ctrl[c_idx]));
+        const std::size_t bit = std::size_t{1} << (n - 1 - ctrl[c_idx]);
         if (shift[c_idx] == 0) {
             expected_pattern_for_ones |= bit;
         } else {
@@ -735,7 +730,7 @@ template <typename Derived1, typename Derived2>
     idx expected_pattern_for_ones = 0;
     idx expected_zero_mask = 0;
     for (idx c_idx = 0; c_idx < static_cast<idx>(ctrl.size()); ++c_idx) {
-        const idx bit = static_cast<idx>(idx{1} << (n - 1 - ctrl[c_idx]));
+        const std::size_t bit = idx{1} << (n - 1 - ctrl[c_idx]);
         if (shift[c_idx] == 0) {
             expected_pattern_for_ones |= bit;
         } else {

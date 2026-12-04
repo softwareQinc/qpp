@@ -126,6 +126,7 @@ Checks: "-*,
   -google-readability-todo,\
   -google-runtime-int,\
   -google-upgrade-googletest-case,\
+  -google-runtime-float,\
   misc-*,\
   -misc-misplaced-const,\
   -misc-new-delete-overloads,\

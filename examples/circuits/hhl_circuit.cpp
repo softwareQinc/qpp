@@ -139,8 +139,11 @@ int main() {
     const cmat P1 = 1_prj;
     psi = apply(psi, P1, {q_anc});
 
+    // guard against normalization with a numerically negligible success
+    // probability
+    const realT tol = std::numeric_limits<realT>::epsilon();
     const realT p_success = psi.squaredNorm();
-    if (p_success < 1e-15) {
+    if (p_success < tol) {
         std::cout
             << ">> Ancilla success probability ~ 0; something went wrong.\n";
         return 1;
