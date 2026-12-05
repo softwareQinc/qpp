@@ -11,7 +11,7 @@ int main() {
 
     std::cout << ">> Conditional IF quantum circuit simulator\n\n";
 
-    // quantum circuit with 2 qubits and 2 classical bits
+    // quantum circuit with 3 qubits and 3 classical bits
     QCircuit qc{3, 3};
     // prepare the first qubit in the |+> state
     qc.gate(gt.H, 0);

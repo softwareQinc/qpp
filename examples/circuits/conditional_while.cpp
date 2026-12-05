@@ -11,7 +11,7 @@ int main() {
 
     std::cout << ">> Conditional WHILE quantum circuit simulator\n\n";
 
-    // quantum circuit with 2 qubits and 2 classical bits
+    // quantum circuit with 3 qubits and 3 classical bits
     QCircuit qc{3, 3};
 
     // define a boolean predicate of the required form
