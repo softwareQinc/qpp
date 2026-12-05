@@ -29,7 +29,8 @@ int main() {
             cmat Rj(2, 1);
             auto pow_j = idx{1} << j;
             Rj << 1, omega(pow_j);
-            applyCTRL_diag_inplace(result, Rj, {i + j - 1}, {i});
+            applyCTRL_diag_inplace(result, Rj, {static_cast<idx>(i + j - 1)},
+                                   {i});
             std::cout << "R" << j << "(" << i + j - 1 << ", " << i << ") ";
         }
         std::cout << '\n';
@@ -38,7 +39,7 @@ int main() {
     // we have the qubits in reversed order, we must swap them, in place
     for (idx i = 0; i < n / 2; ++i) {
         std::cout << "SWAP(" << i << ", " << n - i - 1 << ")\n";
-        apply_inplace(result, gt.SWAP, {i, n - i - 1});
+        apply_inplace(result, gt.SWAP, {i, static_cast<idx>(n - i - 1)});
     }
 
     // check that we got the Fourier transform, compute the norm difference

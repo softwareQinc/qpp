@@ -8,7 +8,11 @@
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
+#include <limits>
+#include <numeric>
 #include <optional>
+#include <tuple>
+#include <utility>
 #include <vector>
 
 #include <qpp/qpp.hpp>
@@ -47,16 +51,16 @@ struct MeasurementResult {
 // extract a candidate period using continued fractions
 std::optional<MeasurementResult>
 perform_measurement(const qpp::ket& psi, const std::vector<qpp::idx>& subsys,
-                    qpp::idx n, qpp::idx D, qpp::realT threshold) {
+                    qpp::idx n_count, qpp::idx D_count, qpp::realT threshold) {
     using namespace qpp;
     // perform measurement on the specified qubits
     auto measurement_data = measure_seq(psi, subsys);
     std::vector<idx> bit_string = std::get<measure_idx::res>(measurement_data);
-    idx integer_value = multiidx2n(bit_string, std::vector<idx>(n, 2));
+    idx integer_value = multiidx2n(bit_string, std::vector<idx>(n_count, 2));
     realT probability = prod(std::get<measure_idx::prob>(measurement_data));
 
-    // calculate the phase x = j / 2^n
-    realT x = static_cast<realT>(integer_value) / static_cast<realT>(D);
+    // calculate the phase x = j / 2^n_count
+    realT x = static_cast<realT>(integer_value) / static_cast<realT>(D_count);
 
     // attempt to recover the period 'r'
     if (auto r = get_candidate_period(x, threshold)) {
@@ -74,10 +78,10 @@ perform_measurement(const qpp::ket& psi, const std::vector<qpp::idx>& subsys,
 // classical post-processing: attempts to extract non-trivial factors of N
 // using the candidate period 'r'
 std::optional<std::pair<qpp::bigint, qpp::bigint>>
-find_factors(qpp::bigint a, qpp::bigint N, qpp::idx r) {
+find_factors(qpp::bigint a, qpp::bigint N, qpp::bigint r) {
     using namespace qpp;
-    // if r is odd, the algorithm cannot proceed
-    if (r % 2 != 0) {
+    // the candidate period must be positive and even
+    if (r <= 0 || r % 2 != 0) {
         return std::nullopt;
     }
 
@@ -115,44 +119,69 @@ int main() {
         a = rand<bigint>(3, N - 1);
     }
 
-    // register size: n is number of qubits, total qubits used is 2n
-    // we need 2^n >= 2 * r^2 to guarantee precision for period finding
-    auto n = static_cast<idx>(std::ceil(2 * std::log2(N)));
-    auto D = idx{1} << n;
+    // counting register: choose 2^n_count >= N^2 for phase estimation
+    const idx n_count = static_cast<idx>(
+        std::ceil(realT{2} * std::log2(static_cast<realT>(N))));
+    // work register: enough qubits to represent residues 0, ..., N - 1
+    const idx n_work =
+        static_cast<idx>(std::ceil(std::log2(static_cast<realT>(N))));
+    const idx n_total = static_cast<idx>(n_count + n_work);
+
+    // State dimensions must fit idx. Check before shifting or allocating.
+    if (n_total >= std::numeric_limits<idx>::digits) {
+        std::cerr
+            << ">> State dimension does not fit the configured idx type.\n";
+        return EXIT_FAILURE;
+    }
+    // The largest exponent used below is 2^(n_count - 1).
+    if (n_count > std::numeric_limits<bigint>::digits) {
+        std::cerr
+            << ">> Modular exponent does not fit the configured bigint type.\n";
+        return EXIT_FAILURE;
+    }
+
+    const idx D_count = static_cast<idx>(idx{1} << n_count);
+    const idx D_total = static_cast<idx>(idx{1} << n_total);
 
     // heuristic threshold for continued fraction convergence
     // std::pow is used instead of bit shifting to preserve fractional powers
     // when the exponent calculation results in a non-integer value
-    auto threshold = 1. / std::pow(2, (static_cast<realT>(n) - 1.) / 2.);
+    const realT threshold =
+        realT{1} /
+        std::pow(realT{2}, (static_cast<realT>(n_count) - realT{1}) / realT{2});
 
     std::cout << ">> Factoring N = " << N << " with coprime a = " << a << '\n';
-    std::cout << ">> Using 2*n = " << 2 * n << " qubits, 2^n = " << D
-              << " and 2^(2n) = " << D * D << '\n';
+    std::cout << ">> Counting qubits: " << n_count
+              << ", work qubits: " << n_work << ", total qubits: " << n_total
+              << '\n';
+    std::cout << ">> Counting dimension: " << D_count
+              << ", state dimension: " << D_total << '\n';
 
     // map qubits to the first and second registers
-    std::vector<idx> first_subsys(n), second_subsys(n);
+    std::vector<idx> first_subsys(n_count), second_subsys(n_work);
     std::iota(first_subsys.begin(), first_subsys.end(), 0);
-    std::iota(second_subsys.begin(), second_subsys.end(), n);
+    std::iota(second_subsys.begin(), second_subsys.end(), n_count);
 
     // QUANTUM STAGE
-    // initialize: First register |0...0> (size n), Second register |0...01>
-    // (size n)
-    ket psi = kron(st.zero((2 * n) - 1), 1_ket);
+    // initialize: counting register |0...0>, work register |0...01>
+    ket psi = kron(st.zero(static_cast<idx>(n_total - 1)), 1_ket);
 
     // apply Hadamards to the first register to create a uniform superposition
-    for (idx i = 0; i < n; ++i) {
+    for (idx i = 0; i < n_count; ++i) {
         psi = apply(psi, gt.H, {i});
     }
 
     // modular exponentiation: perform controlled-U^j operations
-    for (idx i = 0; i < n; ++i) {
-        bigint j = idx{1} << (n - i - 1);
+    for (idx i = 0; i < n_count; ++i) {
+        bigint j = static_cast<bigint>(bigint{1} << (n_count - i - 1));
         bigint aj = modpow(a, j, N);
 
         // apply controlled modular multiplication (U^j)
         // NOTE: in a production circuit, this would be decomposed into base
         // gates.
-        psi = applyCTRL(psi, gt.MODMUL(aj, N, n), {i}, second_subsys);
+        psi = applyCTRL(
+            psi, gt.MODMUL(static_cast<idx>(aj), static_cast<idx>(N), n_work),
+            {i}, second_subsys);
     }
 
     // apply Inverse Quantum Fourier Transform to the first register
@@ -160,7 +189,8 @@ int main() {
 
     // MEASUREMENT STAGE 1
     // measure the first register and attempt to derive the period 'r'
-    auto m1 = perform_measurement(psi, first_subsys, n, D, threshold);
+    auto m1 =
+        perform_measurement(psi, first_subsys, n_count, D_count, threshold);
     if (!m1) {
         std::cout << ">> Factoring failed at stage 1, please try again!\n";
         std::exit(EXIT_FAILURE);
@@ -172,7 +202,8 @@ int main() {
 
     // MEASUREMENT STAGE 2
     // repeat measurement to acquire a second candidate period
-    auto m2 = perform_measurement(psi, first_subsys, n, D, threshold);
+    auto m2 =
+        perform_measurement(psi, first_subsys, n_count, D_count, threshold);
     if (!m2) {
         std::cout << ">> Factoring failed at stage 2, please try again!\n";
         std::exit(EXIT_FAILURE);
@@ -187,11 +218,9 @@ int main() {
     // probability
     bigint r1 = m1->period_candidate;
     bigint r2 = m2->period_candidate;
-    idx r = lcm(r1, r2);
+    bigint r = lcm(r1, r2);
 
-    std::cout << ">> r = " << r
-              << ", a^r mod N = " << modpow(a, static_cast<bigint>(r), N)
-              << '\n';
+    std::cout << ">> r = " << r << ", a^r mod N = " << modpow(a, r, N) << '\n';
 
     // use the period to identify the factors
     if (auto factors = find_factors(a, N, r)) {

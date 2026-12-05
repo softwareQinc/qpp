@@ -8,7 +8,7 @@
 # $@ - List of directories
 
 # Exit immediately if a command exits with a non-zero status
-set -e
+set -eu
 
 # --- Configuration ---
 # Allow user to override the command via env var, otherwise default to 'clang-format'

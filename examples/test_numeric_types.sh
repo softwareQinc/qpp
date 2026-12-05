@@ -85,7 +85,6 @@ for idx in "${IDX_TYPES[@]}"; do
                     -DQPP_IDX="$idx" \
                     -DQPP_BIGINT="$bigint" \
                     -DQPP_FP="$fp" \
-                    -DCMAKE_CXX_FLAGS="-ferror-limit=0" \
                     -DCMAKE_COLOR_DIAGNOSTICS=OFF &&
                     cmake --build "$BUILD_DIR" \
                         --target examples -j"$JOBS"

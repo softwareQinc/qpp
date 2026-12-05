@@ -32,6 +32,7 @@
 #ifndef QPP_MATLAB_MATLAB_HPP_
 #define QPP_MATLAB_MATLAB_HPP_
 
+#include <cstring>
 #include <stdexcept>
 #include <string>
 #include <type_traits>
@@ -96,11 +97,29 @@ load_MATLAB(const std::string& mat_file, const std::string& var_name) {
     }
     // END EXCEPTION CHECKS
 
+    if (mxIsSparse(pa)) {
+        mxDestroyArray(pa);
+        matClose(pmat);
+        throw std::runtime_error(
+            "qpp::load_MATLAB(): Sparse matrices are not supported!");
+    }
+
 // populate the result
 #if MX_HAS_INTERLEAVED_COMPLEX
     dyn_mat<cplx> result(mxGetM(pa), mxGetN(pa));
-    std::memcpy((void*)result.data(), (void*)mxGetComplexDoubles(pa),
-                sizeof(cplx) * result.size());
+
+    if (mxIsComplex(pa)) {
+        const auto* data = mxGetComplexDoubles(pa);
+        for (Eigen::Index i = 0; i < result.size(); ++i) {
+            result.data()[i] = cplx{static_cast<realT>(data[i].real),
+                                    static_cast<realT>(data[i].imag)};
+        }
+    } else {
+        const auto* data = mxGetDoubles(pa);
+        for (Eigen::Index i = 0; i < result.size(); ++i) {
+            result.data()[i] = cplx{static_cast<realT>(data[i]), realT{0}};
+        }
+    }
     mxDestroyArray(pa);
     matClose(pmat);
 
@@ -179,6 +198,19 @@ load_MATLAB(const std::string& mat_file, const std::string& var_name) {
     }
     // END EXCEPTION CHECKS
 
+    if (mxIsSparse(pa)) {
+        mxDestroyArray(pa);
+        matClose(pmat);
+        throw std::runtime_error(
+            "qpp::load_MATLAB(): Sparse matrices are not supported!");
+    }
+
+    if (mxIsComplex(pa)) {
+        mxDestroyArray(pa);
+        matClose(pmat);
+        throw std::runtime_error("qpp::load_MATLAB(): Expected a real matrix!");
+    }
+
     dyn_mat<double> result(mxGetM(pa), mxGetN(pa));
 
 // populate the result
@@ -236,12 +268,15 @@ save_MATLAB(const Eigen::MatrixBase<Derived>& A, const std::string& mat_file,
 
 // populate the MATLAB structure
 #if MX_HAS_INTERLEAVED_COMPLEX
-    std::memcpy((void*)mxGetComplexDoubles(pa), (void*)rA.data(),
-                sizeof(cplx) * rA.size());
+    auto* data = mxGetComplexDoubles(pa);
+    for (Eigen::Index i = 0; i < rA.size(); ++i) {
+        data[i].real = static_cast<double>(rA.data()[i].real());
+        data[i].imag = static_cast<double>(rA.data()[i].imag());
+    }
 #else
     // cast the input to a double (internal MATLAB format)
-    dyn_mat<double> tmp_re = rA.real();
-    dyn_mat<double> tmp_im = rA.imag();
+    dyn_mat<double> tmp_re = rA.real().template cast<double>();
+    dyn_mat<double> tmp_im = rA.imag().template cast<double>();
 
     // populate the real part of the created array
     std::memcpy((void*)mxGetPr(pa), (void*)tmp_re.data(),
