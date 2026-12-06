@@ -642,14 +642,19 @@ T abs_float_or_cplx_chop(const T& x, realT chop) {
 
 /**
  * @brief Checks whether a value is negative
+ * @note Always returns false for unsigned types
  *
- * @tparam T Input type
- * @param t Value to check
- * @return True if \a t is negative, false otherwise
+ * @tparam T Numeric type
+ * @param value Value to check
+ * @return true if \a value is negative, false otherwise
  */
 template <typename T>
-constexpr bool is_negative(T t) {
-    return t < 0;
+constexpr bool is_negative(T value) noexcept {
+    if constexpr (std::is_signed_v<T>) {
+        return value < 0;
+    } else {
+        return false;
+    }
 }
 
 /**

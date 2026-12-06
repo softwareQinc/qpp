@@ -5737,7 +5737,8 @@ class QCircuitIterator {
                 "qpp::internal::QCircuitIterator::advance()",
                 "Zero-sized qpp::QCircuit");
         }
-        if (ip_ < 0 || ip_ > num_steps || n < 0 || n > num_steps - ip_) {
+        if (ip_ > num_steps || internal::is_negative(n) ||
+            n > num_steps - ip_) {
             throw exception::InvalidIterator(
                 "qpp::internal::QCircuitIterator::advance()",
                 "Invalid forward displacement");
@@ -5768,7 +5769,7 @@ class QCircuitIterator {
                 "qpp::internal::QCircuitIterator::jump_to()",
                 "Zero-sized qpp::QCircuit");
         }
-        if (ip < 0 || ip > num_steps) {
+        if (internal::is_negative(ip) || ip > num_steps) {
             throw exception::InvalidIterator(
                 "qpp::internal::QCircuitIterator::jump_to()",
                 "Invalid instruction position");
