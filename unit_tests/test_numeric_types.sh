@@ -48,6 +48,12 @@ FP_TYPES=(
     "long double"
 )
 
+# MATLAB configuration (uncomment to enable)
+MATLAB_OPTS=(
+    # -DQPP_ENABLE_MATLAB=ON
+    # -DMatlab_ROOT_DIR=/Applications/MATLAB_R2026b.app
+)
+
 # Create the directory for build and test logs
 mkdir -p "$LOG_DIR"
 
@@ -80,7 +86,7 @@ for idx in "${IDX_TYPES[@]}"; do
             if (
                 cmake -B "$BUILD_DIR" \
                     -DQPP_ENABLE_TESTING=ON \
-                    -DQPP_ENABLE_MATLAB=ON -DMatlab_ROOT_DIR=/Applications/MATLAB_R2026b.app \
+                    "${MATLAB_OPTS[@]}" \
                     -DQPP_IDX="$idx" \
                     -DQPP_BIGINT="$bigint" \
                     -DQPP_FP="$fp" \
