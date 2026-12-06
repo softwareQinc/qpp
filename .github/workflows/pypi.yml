@@ -58,9 +58,14 @@ jobs:
 
           $llvm = "$vs\VC\Tools\Llvm\$arch"
           $libomp = "$llvm\lib\libomp.lib"
+          $libomp_dll = "$llvm\bin\libomp.dll"
 
           if (-not (Test-Path $libomp)) {
             throw "LLVM OpenMP library not found: $libomp"
+          }
+
+          if (-not (Test-Path $libomp_dll)) {
+            throw "LLVM OpenMP runtime not found: $libomp_dll"
           }
 
           "$llvm\bin" >> $env:GITHUB_PATH
@@ -68,11 +73,14 @@ jobs:
           $libomp = $libomp.Replace('\', '/')
           "CMAKE_ARGS=-DOpenMP_CXX_LIB_NAMES=libomp -DOpenMP_libomp_LIBRARY=`"$libomp`"" >> $env:GITHUB_ENV
 
-      - name: Install cibuildwheel
-        run: python -m pip install cibuildwheel==4.3.5
+      - name: Install build tools
+        run: python -m pip install cibuildwheel twine
 
       - name: Build wheels
         run: python -m cibuildwheel --output-dir wheelhouse
+
+      - name: Validate wheels
+        run: python -m twine check --strict wheelhouse/*.whl
 
       - uses: actions/upload-artifact@v7
         with:
@@ -130,10 +138,18 @@ jobs:
       id-token: write
 
     steps:
-      - uses: actions/download-artifact@v8
+      - name: Download wheels
+        uses: actions/download-artifact@v8
         with:
+          pattern: wheels-*
           path: dist
           merge-multiple: true
+
+      - name: Download source distribution
+        uses: actions/download-artifact@v8
+        with:
+          name: sdist
+          path: dist
 
       - name: Publish package
         uses: pypa/gh-action-pypi-publish@release/v1
