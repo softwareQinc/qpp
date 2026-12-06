@@ -1,10 +1,13 @@
 # Changelog
 
-## Version 8.0.0 - 1 December 2026
+## Version 8.0.0 - 6 December 2026
 
 - **pyqpp** is now available on [PyPI](https://pypi.org/)
 - Added **pyqpp** regression tests in [pyqpp/tests](pyqpp/tests). Run them from
   the repository root using `python3 -m pytest pyqpp/tests/`.
+- Quantum++ is now also mirrored on
+  [codeberg](https://codeberg.org/softwareq/qpp)
+- Bumped the minimum required CMake version to **3.30**
 - Fixed lifetime management issues in **pyqpp** quantum engines, including
   noisy engines and their copies
 - Fixed execution of empty quantum circuits in noisy engines
@@ -13,9 +16,9 @@
   are now always enabled
 - All high-performance functions now delegate to dedicated, fully unit-tested
   kernels
-- Bumped the minimum required CMake version to **3.30**
-- Quantum++ is now also mirrored on
-  [codeberg](https://codeberg.org/softwareq/qpp)
+- Further bug fixes and extensive unit testing across a comprehensive matrix of
+  numeric type configurations, with the addition of the
+  [unit_tests/test_types.sh](unit_tests/test_types.sh) testing script
 
 ## Version 7.1.1 - 16 November 2026
 

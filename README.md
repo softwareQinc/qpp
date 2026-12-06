@@ -1,6 +1,6 @@
 # Quantum++
 
-## Version 8.0.0 - 1 December 2026
+## Version 8.0.0 - 6 December 2026
 
 [![CI](https://github.com/softwareQinc/qpp/actions/workflows/ci.yml/badge.svg)](https://github.com/softwareQinc/qpp/actions/workflows/ci.yml)
 [![Coverage](https://codecov.io/gh/softwareQinc/qpp/branch/main/graph/badge.svg)](https://codecov.io/gh/softwareQinc/qpp/tree/main)
@@ -87,9 +87,11 @@ under your specific operating system.
 
 ## Python bindings
 
-[**pyqpp**](pyqpp) provides Python 3 bindings for **Quantum++** and is
-available on [PyPI](https://pypi.org/project/pyqpp). Prebuilt wheels are
-provided for Linux, macOS, and Windows on both x86-64 and ARM64 architectures.
+[**pyqpp**](pyqpp) provides modern Python 3 bindings for the
+[**Quantum++**](https://github.com/softwareQinc/qpp) C++ library, offering
+access to its comprehensive API, including quantum computing primitives,
+circuit construction and manipulation tools, high-performance circuit
+simulation engines, and a wide range of utility functions.
 
 Install the latest stable release using `pip`
 

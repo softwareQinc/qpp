@@ -4,10 +4,11 @@
 
 ## Overview
 
-**pyqpp** provides modern Python 3 bindings for the **Quantum++** C++ library,
-offering access to its comprehensive API, including quantum computing
-primitives, circuit construction and manipulation tools, high-performance
-circuit simulation engines, and a wide range of utility functions.
+**pyqpp** provides modern Python 3 bindings for the
+[**Quantum++**](https://github.com/softwareQinc/qpp) C++ library, offering
+access to its comprehensive API, including quantum computing primitives,
+circuit construction and manipulation tools, high-performance circuit
+simulation engines, and a wide range of utility functions.
 
 The bindings are implemented using
 [pybind11](https://github.com/pybind/pybind11), providing a clean, intuitive,
