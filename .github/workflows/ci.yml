@@ -61,7 +61,7 @@ jobs:
         run: cmake --build benchmarks/build --config ${{ env.BUILD_TYPE }}
 
       - name: Build unit tests
-        run: cmake --build build/unit_tests --config ${{ env.BUILD_TYPE }} --target unit_tests --parallel 8
+        run: cmake --build build/unit_tests --config ${{ env.BUILD_TYPE }} --target unit_tests --parallel 2
 
       - name: Run unit tests
         shell: bash
