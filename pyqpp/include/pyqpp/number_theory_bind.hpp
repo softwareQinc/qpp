@@ -37,7 +37,7 @@
 inline void init_number_theory(py::module_& m) {
     using namespace qpp;
 
-    // --- 1. Continued Fractions ---
+    // Continued fractions
     m.def("x2contfrac", &qpp::x2contfrac, py::arg("x"), py::arg("N"),
           py::arg("cut") = 10000, "Simple continued fraction expansion of x");
 
@@ -52,7 +52,7 @@ inline void init_number_theory(py::module_& m) {
     m.def("convergents", py::overload_cast<realT, idx>(&qpp::convergents),
           "Vector of convergent pairs (a_k, b_k) approximating real x");
 
-    // --- 2. GCD and LCM ---
+    // GCD and LCM
     // Note: Python's math.gcd only takes 2 args (pre-3.9), these handle lists
     // too.
     m.def("gcd", py::overload_cast<bigint, bigint>(&qpp::gcd),
@@ -74,14 +74,14 @@ inline void init_number_theory(py::module_& m) {
         },
         "Extended GCD. Returns (m, n, gcd) such that ma + nb = gcd(a, b).");
 
-    // --- 3. Modular Arithmetic ---
+    // Modular arithmetic
     m.def("modmul", &qpp::modmul,
           "Modular multiplication (a*b % p) without overflow");
     m.def("modpow", &qpp::modpow, "Fast modular exponentiation (a^n % p)");
     m.def("modinv", &qpp::modinv,
           "Modular inverse of a mod p (a and p must be co-prime)");
 
-    // --- 4. Primes and Factors ---
+    // Primes and factors
     m.def("factors", &qpp::factors, "Prime factor decomposition of an integer");
     m.def("isprime", &qpp::isprime, py::arg("p"), py::arg("k") = 80,
           "Miller-Rabin primality test");
@@ -89,7 +89,7 @@ inline void init_number_theory(py::module_& m) {
           py::arg("N") = 1000,
           "Generates a random prime in the interval [a, b]");
 
-    // --- 5. Permutations ---
+    // Permutations
     m.def("invperm", &qpp::invperm, "Inverse of a permutation");
     m.def("compperm", &qpp::compperm, "Composition of two permutations");
 }

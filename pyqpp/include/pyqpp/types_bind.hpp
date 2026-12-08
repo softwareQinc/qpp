@@ -37,7 +37,7 @@
 inline void init_types(py::module_& m) {
     using namespace qpp;
 
-    // supports only complex
+    // Supports only complex
     using py_dirac_t = dirac_t<cplx>;
 
     /* qpp::dirac_t */

@@ -40,6 +40,7 @@
 
 #include "pyqpp/classes/codes_bind.hpp"
 #include "pyqpp/classes/gates_bind.hpp"
+#include "pyqpp/classes/layouts_bind.hpp"
 #include "pyqpp/classes/qcircuit_bind.hpp"
 #include "pyqpp/classes/qdummy_engine_bind.hpp"
 #include "pyqpp/classes/qengine_bind.hpp"
@@ -84,6 +85,7 @@ PYBIND11_MODULE(_pyqpp, m) {
     init_classes_random_devices(m);
     init_classes_reversible(m);
     init_classes_states(m);
+    init_classes_layouts(m);
 
     init_classes_qcircuit(m);
     init_classes_qengine(m);

@@ -51,7 +51,7 @@ void declare_QEngineT(py::module& m) {
 
     auto pyQEngineT = py::class_<QEngineT<T>>(m, pyname.c_str());
 
-    // keep the circuit alive for the lifetime of the engine
+    // Keep the circuit alive for the lifetime of the engine
     pyQEngineT.def(py::init<const QCircuit&>(), py::keep_alive<1, 2>());
 
     pyQEngineT.def("execute", py::overload_cast<idx>(&QEngineT<T>::execute),
@@ -146,7 +146,7 @@ void declare_QEngineT(py::module& m) {
         return oss.str();
     });
 
-    // copies retain the original engine, which keeps the circuit alive
+    // Copies retain the original engine, which keeps the circuit alive
     pyQEngineT.def(
         "__copy__", [](const QEngineT<T>& self) { return QEngineT<T>(self); },
         py::keep_alive<0, 1>());
@@ -166,11 +166,11 @@ inline void init_classes_qengine(py::module_& m) {
     /* qpp::QEngineT instantiation, mixed */
     declare_QEngineT<cmat>(m);
 
-    // public aliases to the registered engine classes
+    // Public aliases to the registered engine classes
     m.attr("QKetEngine") = m.attr("_QKetEngine");
     m.attr("QDensityEngine") = m.attr("_QDensityEngine");
 
-    // backwards compatibility
+    // Backwards compatibility
     m.attr("QEngine") = m.attr("QKetEngine");
 }
 

@@ -75,7 +75,7 @@ void declare_QNoisyEngineT(py::module& m, const std::string& type) {
         py::class_<QNoisyEngineT<T, NoiseModel>, QEngineT<T>>(m,
                                                               pyname.c_str());
 
-    // keep the circuit alive for the lifetime of the engine
+    // Keep the circuit alive for the lifetime of the engine
     pyQNoisyEngineT.def(py::init<const QCircuit&, const NoiseModel&>(),
                         py::keep_alive<1, 2>());
 
@@ -83,7 +83,7 @@ void declare_QNoisyEngineT(py::module& m, const std::string& type) {
         "get_noise_results", &QNoisyEngineT<T, NoiseModel>::get_noise_results,
         "Vector of noise results obtained before every step in the circuit");
 
-    // copies retain the original engine, which keeps the circuit alive
+    // Copies retain the original engine, which keeps the circuit alive
     pyQNoisyEngineT.def(
         "__copy__",
         [](const QNoisyEngineT<T, NoiseModel>& self) {
@@ -102,7 +102,7 @@ void declare_QNoisyEngineT(py::module& m, const std::string& type) {
 /* Noisy engine factory */
 inline void declare_noisy_engine_factory(py::module& m, const std::string& name,
                                          const std::string& prefix) {
-    // map each noise model type to its registered engine class
+    // Map each noise model type to its registered engine class
     py::dict classes;
 
     for (const char* type :
@@ -112,7 +112,7 @@ inline void declare_noisy_engine_factory(py::module& m, const std::string& name,
         classes[m.attr(type)] = m.attr((prefix + type).c_str());
     }
 
-    // construct through the bound class to preserve keep_alive
+    // Construct through the bound class to preserve keep_alive
     m.def(
         name.c_str(),
         [classes](py::object qc, py::object noise) {
@@ -180,7 +180,7 @@ inline void init_classes_qnoisy_engine(py::module_& m) {
     declare_noisy_engine_factory(m, "QDensityNoisyEngine",
                                  "_QDensityNoisyEngine_");
 
-    // backwards compatibility
+    // Backwards compatibility
     m.attr("QNoisyEngine") = m.attr("QKetNoisyEngine");
 }
 

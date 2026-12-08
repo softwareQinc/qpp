@@ -44,7 +44,7 @@ class WhileContext {
     ~WhileContext() = default;
     WhileContext(WhileContext&&) = default;
 
-    // factory to construct the context wrapper w/ via this member function
+    // Factory to construct the context wrapper w/ via this member function
     static WhileContext pyCreate(qpp::QCircuit& qc, qpp::cond_pred_t pred);
 
     py::object enter();
@@ -131,7 +131,7 @@ inline void init_classes_qcircuit(py::module_& m) {
                    "Adds n additional classical dits before qudit pos",
                    py::arg("n"), py::arg("pos"));
 
-    // wrap context manager
+    // Wrap context manager
     auto pyWhileContext = py::class_<WhileContext>(m, "CondWhile");
     pyWhileContext.def("__enter__", &WhileContext::enter)
         .def("__exit__", &WhileContext::exit);
