@@ -1,4 +1,7 @@
 {
   "extraPaths": ["pyqpp/python"],
-  "reportUnusedCallResult": "none"
+  "reportAny": "none",
+  "reportExplicitAny": "none",
+  "reportUnusedCallResult": "none",
+  "typeCheckingMode": "recommended"
 }
