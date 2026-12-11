@@ -596,10 +596,10 @@ apply_diag(const Eigen::MatrixBase<Derived1>& state,
         throw exception::ZeroSize("qpp::apply_diag()", "target");
     }
 
-    // check square matrix for the gate
-    if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::apply_diag()", "A");
-    }
+    // check vector for the gate
+    if (!internal::check_vector(rA)) {
+    throw exception::MatrixNotVector("qpp::apply_diag()", "A");
+}
 
     // check that dimension is valid
     if (!internal::check_dims(dims)) {
@@ -633,10 +633,10 @@ apply_diag(const Eigen::MatrixBase<Derived1>& state,
     for (idx i = 0; i < gate_size; ++i) {
         subsys_dims[i] = dims[target[i]];
     }
-    if (!internal::check_dims_match_mat(subsys_dims, rA)) {
-        throw exception::MatrixMismatchSubsys("qpp::apply_diag()",
-                                              "A/dims/target");
-    }
+    if (static_cast<idx>(rA.size()) != qpp::prod(subsys_dims)) {
+    throw exception::MatrixMismatchSubsys("qpp::apply_diag()",
+                                          "A/dims/target");
+}
     // END EXCEPTION CHECKS
 
     apply_diag_inplace(cstate, A, target, dims);
