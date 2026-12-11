@@ -539,3 +539,26 @@ TEST(qpp_TFQ, AllTests) {
     EXPECT_LT((QFT(TFQ(psi)) - psi).norm(), tests::tol_tight);
     EXPECT_LT((TFQ(QFT(prj(psi))) - prj(psi)).norm(), tests::tol_tight);
 }
+
+TEST(qpp_apply_diag, AllTests) {
+    const std::vector<idx> dims{3, 2};
+    const ket psi = randket(6);
+    const cmat rho = randrho(6);
+    const ket diag = ket::Random(6);
+    const cmat diag_mat = diag.asDiagonal();
+
+    ket psi_expected = psi;
+    apply_diag_inplace(psi_expected, diag, {0, 1}, dims);
+    EXPECT_LT((apply_diag(psi, diag, {0, 1}, dims) - psi_expected).norm(),
+              tests::tol_tight);
+
+    cmat rho_expected = rho;
+    apply_diag_inplace(rho_expected, diag, {0, 1}, dims);
+    EXPECT_LT((apply_diag(rho, diag, {0, 1}, dims) - rho_expected).norm(),
+              tests::tol_tight);
+
+    EXPECT_THROW(apply_diag(psi, diag_mat, {0, 1}, dims),
+                 exception::MatrixNotVector);
+    EXPECT_THROW(apply_diag(psi, ket::Random(3), {0, 1}, dims),
+                 exception::MatrixMismatchSubsys);
+}
