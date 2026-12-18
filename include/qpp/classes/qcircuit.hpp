@@ -7100,25 +7100,36 @@ inline void append_ucr(QCircuit& qc, char axis, const std::vector<idx>& ctrl,
     auto k = static_cast<idx>(ctrl.size());
     idx L = idx{1} << k;
     std::vector<realT> theta = ucr_gray_angles(alpha);
-    for (idx i = 0; i < L; ++i) {
-        if (std::abs(theta[i]) > chop) {
-            if (axis == 'Y') {
-                qc.gate(gates.RY(theta[i]), target, "RY");
-            } else {
-                qc.gate(gates.RZ(theta[i]), target, "RZ");
+
+    // append CNOTs corresponding to the changed control bits
+    auto append_cnots = [&](idx diff) {
+        for (idx b = 0; diff != 0; ++b, diff >>= 1) {
+            if (diff & 1) {
+                qc.gate(gates.CNOT, ctrl[k - 1 - b], target, "CNOT");
             }
         }
-        if (k == 0) {
-            break;
+    };
+
+    idx prev_gray = 0;
+    for (idx i = 0; i < L; ++i) {
+        if (std::abs(theta[i]) <= chop) {
+            continue;
         }
-        // the control is the bit flipped between consecutive Gray codes
-        idx diff = gray_code(i) ^ gray_code((i + 1) % L);
-        idx b = 0;
-        while ((diff >> b) != 1) {
-            ++b;
+
+        idx gray = gray_code(i);
+        append_cnots(prev_gray ^ gray);
+
+        if (axis == 'Y') {
+            qc.gate(gates.RY(theta[i]), target, "RY");
+        } else {
+            qc.gate(gates.RZ(theta[i]), target, "RZ");
         }
-        qc.gate(gates.CNOT, ctrl[k - 1 - b], target, "CNOT");
+
+        prev_gray = gray;
     }
+
+    // close the Gray-code cycle
+    append_cnots(prev_gray);
 }
 } /* namespace internal */
 
