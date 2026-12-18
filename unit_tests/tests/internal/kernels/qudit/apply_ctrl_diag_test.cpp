@@ -36,23 +36,39 @@ idx digit(idx basis, idx subsystem, idx d, idx n) {
     return (basis / power(d, n - 1 - subsystem)) % d;
 }
 
-// Oracle: for each computational-basis state |x>, the diagonal entry is
-// A[target(x)] raised to the collective shifted control value.
-// This deliberately does not reconstruct spectator/control base offsets.
+// Oracle: apply the diagonal gate raised to the common shifted control
+// value if all shifted controls agree; otherwise apply the identity
 cplx diagonal_factor(idx basis, const dyn_col_vect<cplx>& A,
                      const TestCase& tc) {
-    idx control_value = 0;
-    for (std::size_t j = 0; j < tc.ctrl.size(); ++j) {
-        control_value *= tc.d;
-        control_value +=
-            (digit(basis, tc.ctrl[j], tc.d, tc.n) + tc.shift[j]) % tc.d;
+    if (tc.ctrl.empty()) {
+        return 1;
+    }
+
+    const idx control_value =
+        (digit(basis, tc.ctrl[0], tc.d, tc.n) + tc.shift[0]) % tc.d;
+
+    for (std::size_t j = 1; j < tc.ctrl.size(); ++j) {
+        if ((digit(basis, tc.ctrl[j], tc.d, tc.n) + tc.shift[j]) % tc.d !=
+            control_value) {
+            return 1;
+        }
+    }
+
+    if (control_value == 0) {
+        return 1;
     }
 
     idx target_value = 0;
     for (idx q : tc.target) {
         target_value = target_value * tc.d + digit(basis, q, tc.d, tc.n);
     }
-    return std::pow(A(target_value), static_cast<realT>(control_value));
+
+    cplx result = 1;
+    for (idx r = 0; r < control_value; ++r) {
+        result *= A(target_value);
+    }
+
+    return result;
 }
 
 dyn_col_vect<cplx> make_diagonal(const TestCase& tc) {

@@ -32,7 +32,6 @@
 #ifndef QPP_INTERNAL_KERNELS_QUDIT_APPLY_CTRL_DIAG_HPP_
 #define QPP_INTERNAL_KERNELS_QUDIT_APPLY_CTRL_DIAG_HPP_
 
-#include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <complex>
@@ -46,6 +45,31 @@
 #include "qpp/types.hpp"
 
 namespace qpp::internal::kernels::qudit {
+/**
+ * @brief Returns the common shifted control value, or zero if they differ
+ *
+ * A zero exponent corresponds to the identity operation
+ *
+ * @param c_val Base-d encoding of the control qudit values
+ * @param shift Control shifts in the same order as the control qudits
+ * @param d Control qudit dimension
+ * @return Common shifted control value, or zero
+ */
+inline idx ctrl_diag_power(idx c_val, const std::vector<idx>& shift, idx d) {
+    if (shift.empty()) {
+        return 0;
+    }
+
+    const idx power = (c_val % d + shift.back()) % d;
+    for (idx j = static_cast<idx>(shift.size()); j > 1; --j) {
+        c_val /= d;
+        if ((c_val % d + shift[j - 2]) % d != power) {
+            return 0;
+        }
+    }
+    return power;
+}
+
 /**
  * @brief Applies the controlled 1-qudit diagonal gate \a A to the qudit \a i of
  * the multi-partite state vector \a state in-place
@@ -133,6 +157,10 @@ apply_ctrl_psi_1q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
 #endif // QPP_ENABLE_OPENMP
     for (idx m = 0; m < spectator_dim; ++m) {
         for (idx c_val = 0; c_val < ctrl_dim; ++c_val) {
+            const idx joint_ctrl_power = ctrl_diag_power(c_val, shift, d);
+            if (joint_ctrl_power == 0) {
+                continue;
+            }
 
             idx i_base = 0;
 
@@ -152,15 +180,6 @@ apply_ctrl_psi_1q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
                 idx q_val = temp_c % d;
                 temp_c /= d;
                 i_base += q_val * d_pow[n - 1 - ctrl[j]];
-            }
-
-            // Reconstruct the actual collective integer value 'c' of the
-            // controls
-            idx joint_ctrl_power = 0;
-            for (idx j = 0; j < ctrl_size; ++j) {
-                idx q_val = (c_val / d_pow[ctrl_size - 1 - j]) % d;
-                idx effective_val = (q_val + shift[j]) % d;
-                joint_ctrl_power = (joint_ctrl_power * d) + effective_val;
             }
 
             // 3 & 4. Directly update the d coefficients of the target qudit
@@ -272,6 +291,10 @@ apply_ctrl_psi_2q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
 #endif // QPP_ENABLE_OPENMP
     for (idx m = 0; m < spectator_dim; ++m) {
         for (idx c_val = 0; c_val < ctrl_dim; ++c_val) {
+            const idx joint_ctrl_power = ctrl_diag_power(c_val, shift, d);
+            if (joint_ctrl_power == 0) {
+                continue;
+            }
 
             idx i_base = 0;
 
@@ -291,15 +314,6 @@ apply_ctrl_psi_2q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
                 idx q_val = temp_c % d;
                 temp_c /= d;
                 i_base += q_val * d_pow[n - 1 - ctrl[q]];
-            }
-
-            // Reconstruct the actual collective integer value 'c' of the
-            // controls
-            idx joint_ctrl_power = 0;
-            for (idx q = 0; q < ctrl_size; ++q) {
-                idx q_val = (c_val / d_pow[ctrl_size - 1 - q]) % d;
-                idx effective_val = (q_val + shift[q]) % d;
-                joint_ctrl_power = (joint_ctrl_power * d) + effective_val;
             }
 
             // 3 & 4. Unrolled execution across the d^2 element dimensions of
@@ -377,15 +391,10 @@ template <typename Derived1, typename Derived2>
     }
     assert(static_cast<idx>(state.size()) == D && "State size mismatch");
 
-    if (k > 1) {
-        std::vector<idx> sorted_target = target;
-        std::sort(sorted_target.begin(), sorted_target.end());
-        assert(std::unique(sorted_target.begin(), sorted_target.end()) ==
-                   sorted_target.end() &&
-               "Target qudit indices must be distinct");
-    }
-
     std::set<idx> target_set(target.begin(), target.end());
+    assert(target_set.size() == target.size() &&
+           "Target qudit indices must be distinct");
+
     std::set<idx> ctrl_set;
     for (idx c_idx = 0; c_idx < ctrl_size; ++c_idx) {
         const idx c = ctrl[c_idx];
@@ -425,6 +434,10 @@ template <typename Derived1, typename Derived2>
 #endif // QPP_ENABLE_OPENMP
     for (idx m = 0; m < spectator_dim; ++m) {
         for (idx c_val = 0; c_val < ctrl_dim; ++c_val) {
+            const idx joint_ctrl_power = ctrl_diag_power(c_val, shift, d);
+            if (joint_ctrl_power == 0) {
+                continue;
+            }
 
             idx i_base = 0;
 
@@ -441,7 +454,6 @@ template <typename Derived1, typename Derived2>
             // 2. Map control configurations left-to-right to match global
             // indexing
             idx temp_c = c_val;
-            idx joint_ctrl_power = 0;
 
             // We unpack temp_c from right to left, but assign it to controls
             // from right to left to preserve standard positional significance.
@@ -451,16 +463,6 @@ template <typename Derived1, typename Derived2>
 
                 // Add to base index placement
                 i_base += q_val * d_pow[n - 1 - ctrl[j]];
-            }
-
-            // Reconstruct the actual collective integer value 'c' of the
-            // controls based on their literal appearance order in the ctrl
-            // vector
-            for (idx j = 0; j < ctrl_size; ++j) {
-                // Extract what q_val actually was for ctrl[j]
-                idx q_val = (c_val / d_pow[ctrl_size - 1 - j]) % d;
-                idx effective_val = (q_val + shift[j]) % d;
-                joint_ctrl_power = (joint_ctrl_power * d) + effective_val;
             }
 
             // 3. Pre-extract the component-wise powers of the diagonal matrix
@@ -573,11 +575,10 @@ apply_ctrl_rho_1q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
     // modifications Because k = 1, dimA == d
     dyn_mat<typename Derived2::Scalar> A_powers(d, ctrl_dim);
     for (idx c_val = 0; c_val < ctrl_dim; ++c_val) {
-        idx joint_ctrl_power = 0;
-        for (idx j = 0; j < ctrl_size; ++j) {
-            idx q_val = (c_val / d_pow[ctrl_size - 1 - j]) % d;
-            idx effective_val = (q_val + shift[j]) % d;
-            joint_ctrl_power = (joint_ctrl_power * d) + effective_val;
+        const idx joint_ctrl_power = ctrl_diag_power(c_val, shift, d);
+        if (joint_ctrl_power == 0) {
+            A_powers.col(c_val).setOnes();
+            continue;
         }
         for (idx r = 0; r < d; ++r) {
             A_powers(r, c_val) =
@@ -741,11 +742,10 @@ apply_ctrl_rho_2q_diag_inplace(Eigen::MatrixBase<Derived1>& state,
     // configurations
     dyn_mat<typename Derived2::Scalar> A_powers(dimA, ctrl_dim);
     for (idx c_val = 0; c_val < ctrl_dim; ++c_val) {
-        idx joint_ctrl_power = 0;
-        for (idx q = 0; q < ctrl_size; ++q) {
-            idx q_val = (c_val / d_pow[ctrl_size - 1 - q]) % d;
-            idx effective_val = (q_val + shift[q]) % d;
-            joint_ctrl_power = (joint_ctrl_power * d) + effective_val;
+        const idx joint_ctrl_power = ctrl_diag_power(c_val, shift, d);
+        if (joint_ctrl_power == 0) {
+            A_powers.col(c_val).setOnes();
+            continue;
         }
         for (idx r = 0; r < dimA; ++r) {
             A_powers(r, c_val) =
@@ -942,11 +942,10 @@ template <typename Derived1, typename Derived2>
     // OMP loops
     dyn_mat<typename Derived2::Scalar> A_powers(dimA, ctrl_dim);
     for (idx c_val = 0; c_val < ctrl_dim; ++c_val) {
-        idx joint_ctrl_power = 0;
-        for (idx j = 0; j < ctrl_size; ++j) {
-            idx q_val = (c_val / d_pow[ctrl_size - 1 - j]) % d;
-            idx effective_val = (q_val + shift[j]) % d;
-            joint_ctrl_power = (joint_ctrl_power * d) + effective_val;
+        const idx joint_ctrl_power = ctrl_diag_power(c_val, shift, d);
+        if (joint_ctrl_power == 0) {
+            A_powers.col(c_val).setOnes();
+            continue;
         }
         for (idx r = 0; r < dimA; ++r) {
             A_powers(r, c_val) =

@@ -1,5 +1,16 @@
 # Changelog
 
+## Version 8.0.1 - 18 December 2026
+
+- Fixed input validation in `qpp::apply_diag()`, see
+  [PR #204](https://github.com/softwareQinc/qpp/pull/204)
+- Added a comprehensive suite of unit tests for previously untested functions
+  and overloads in [`qpp/operations.hpp`](include/qpp/operations.hpp)
+- Bugfixes in
+  - [`qpp::applyCTRL_diag()`](include/qpp/operations.hpp)
+  - [`qpp::choi2kraus()`](include/qpp/operations.hpp)
+  - [`qpp::choi2super()`](include/qpp/operations.hpp)
+
 ## Version 8.0.0 - 6 December 2026
 
 - **pyqpp** is now available on [PyPI](https://pypi.org/)
@@ -16,7 +27,7 @@
   are now always enabled
 - All high-performance functions now delegate to dedicated, fully unit-tested
   kernels
-- Further bug fixes and extensive unit testing across a comprehensive matrix of
+- Further bugfixes and extensive unit testing across a comprehensive matrix of
   numeric type configurations, with the addition of the
   [unit_tests/test_types.sh](unit_tests/test_types.sh) testing script
 

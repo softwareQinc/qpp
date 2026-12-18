@@ -598,8 +598,8 @@ apply_diag(const Eigen::MatrixBase<Derived1>& state,
 
     // check vector for the gate
     if (!internal::check_vector(rA)) {
-    throw exception::MatrixNotVector("qpp::apply_diag()", "A");
-}
+        throw exception::MatrixNotVector("qpp::apply_diag()", "A");
+    }
 
     // check that dimension is valid
     if (!internal::check_dims(dims)) {
@@ -634,9 +634,9 @@ apply_diag(const Eigen::MatrixBase<Derived1>& state,
         subsys_dims[i] = dims[target[i]];
     }
     if (static_cast<idx>(rA.size()) != qpp::prod(subsys_dims)) {
-    throw exception::MatrixMismatchSubsys("qpp::apply_diag()",
-                                          "A/dims/target");
-}
+        throw exception::MatrixMismatchSubsys("qpp::apply_diag()",
+                                              "A/dims/target");
+    }
     // END EXCEPTION CHECKS
 
     apply_diag_inplace(cstate, A, target, dims);
@@ -1221,16 +1221,15 @@ template <typename Derived1, typename Derived2>
                                       "ctrl/shift");
     }
 
-    std::vector<idx> internal_shift =
+    const std::vector<idx> internal_shift =
         shift.has_value() ? shift.value() : std::vector<idx>(ctrl.size(), 0);
 
     if (shift.has_value()) {
-        for (idx& elem : internal_shift) {
+        for (idx elem : internal_shift) {
             if (elem >= d) {
                 throw exception::OutOfRange("qpp::applyCTRL_diag_inplace()",
                                             "shift");
             }
-            elem = (d - elem) % d; // invert shift mod D
         }
     }
     // END EXCEPTION CHECKS
@@ -2057,7 +2056,7 @@ inline std::vector<cmat> choi2kraus(const cmat& A) {
         throw exception::MatrixNotSquare("qpp::choi2kraus()", "A");
     }
     // check equal dimensions
-    idx D = internal::get_num_subsys(static_cast<idx>(A.rows()), 2);
+    idx D = internal::get_dim_subsys(static_cast<idx>(A.rows()), 2);
     if (D * D != static_cast<idx>(A.rows())) {
         throw exception::DimsInvalid("qpp::choi2kraus()", "A");
     }
@@ -2130,7 +2129,7 @@ inline cmat choi2super(const cmat& A) {
         throw exception::MatrixNotSquare("qpp::choi2super()", "A");
     }
     // check equal dimensions
-    idx D = internal::get_num_subsys(static_cast<idx>(A.rows()), 2);
+    idx D = internal::get_dim_subsys(static_cast<idx>(A.rows()), 2);
     if (D * D != static_cast<idx>(A.rows())) {
         throw exception::DimsInvalid("qpp::choi2super()", "A");
     }

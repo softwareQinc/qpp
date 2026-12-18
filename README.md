@@ -1,6 +1,6 @@
 # Quantum++
 
-## Version 8.0.0 - 6 December 2026
+## Version 8.0.1 - 18 December 2026
 
 [![CI](https://github.com/softwareQinc/qpp/actions/workflows/ci.yml/badge.svg)](https://github.com/softwareQinc/qpp/actions/workflows/ci.yml)
 [![Coverage](https://codecov.io/gh/softwareQinc/qpp/branch/main/graph/badge.svg)](https://codecov.io/gh/softwareQinc/qpp/tree/main)
