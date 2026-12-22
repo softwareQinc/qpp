@@ -1,5 +1,11 @@
 # Changelog
 
+## Upcoming release
+
+- Simplified [GoogleTest](https://github.com/google/googletest) and
+  [Catch2](https://github.com/catchorg/Catch2) integration to fetch them only
+  if they are not already installed
+
 ## Version 8.0.1 - 18 December 2026
 
 - Fixed input validation in `qpp::apply_diag()`, see

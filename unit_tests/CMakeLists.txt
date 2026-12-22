@@ -1,26 +1,28 @@
 set(TARGET_NAME "unit_tests")
 
-include(FetchContent)
-message(STATUS "Fetching GoogleTest...")
-FetchContent_Declare(
-  googletest
-  GIT_REPOSITORY https://github.com/google/googletest.git
-  GIT_TAG main
-  GIT_PROGRESS TRUE
-  GIT_SHALLOW TRUE)
+find_package(GTest QUIET)
+if(NOT GTest_FOUND)
+  include(FetchContent)
+  message(STATUS "Fetching GoogleTest...")
+  FetchContent_Declare(
+    googletest
+    GIT_REPOSITORY https://github.com/google/googletest.git
+    GIT_TAG main
+    GIT_PROGRESS TRUE
+    GIT_SHALLOW TRUE)
 
-if(MSVC)
-  # Ensure Google Test uses the Shared C Runtime (/MD or /MDd) to prevent linker
-  # and runtime errors due to mixed CRT usage between the main project and the
-  # GTest libraries.
+  if(MSVC)
+    # Use the shared C runtime (/MD or /MDd) to avoid CRT mismatches between the
+    # main project and GoogleTest
 
-  # cmake-lint: disable=C0103
-  set(gtest_force_shared_crt
-      ON
-      CACHE BOOL "Force Google Test to use shared C Runtime on MSVC" FORCE)
+    # cmake-lint: disable=C0103
+    set(gtest_force_shared_crt
+        ON
+        CACHE BOOL "Force GoogleTest to use shared C runtime on MSVC" FORCE)
+  endif()
+
+  FetchContent_MakeAvailable(googletest)
 endif()
-
-FetchContent_MakeAvailable(googletest)
 
 file(GLOB_RECURSE TEST_SOURCES "tests/*.cpp" "tests/MATLAB/*.cpp"
      "tests/classes/*.cpp" "tests/qasm/*.cpp")
