@@ -1,7 +1,7 @@
 /*
  * This file is part of Quantum++.
  *
- * Copyright (c) 2017 - 2026 softwareQ Inc. All rights reserved.
+ * Copyright (c) 2017 - 2027 softwareQ Inc. All rights reserved.
  *
  * MIT License
  *
@@ -203,6 +203,35 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
         }
 
         return {measured, true};
+    }
+
+    /**
+     * @brief Repeatedly attempts a measurement until its post-selection
+     * condition is satisfied or the retry limit is reached
+     *
+     * @tparam F Callable type returning whether the measurement attempt
+     * satisfies the post-selection condition
+     * @param attempt_measurement Callable performing a measurement attempt
+     * @return True if the measurement result should be committed, false if
+     * post-selection is enforced and the retry limit is reached without success
+     */
+    template <typename F>
+    bool retry_measurement_(F attempt_measurement) {
+        for (idx attempt = 1;; ++attempt) {
+            if (attempt_measurement()) {
+                return true;
+            }
+
+            if (!qeng_st_.ensure_post_selection_) {
+                qeng_st_.post_select_ok_ = false;
+                return true;
+            }
+
+            if (attempt >= qeng_st_.max_post_selection_reps_) {
+                qeng_st_.post_select_ok_ = false;
+                return false;
+            }
+        }
     }
 
   protected:
@@ -544,7 +573,7 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
         std::vector<idx> ctrl_rel_pos;
         std::vector<idx> target_rel_pos = get_relative_pos_(gate_step.target_);
 
-        auto h_tbl = this->qc_ptr_->get_cmat_hash_tbl();
+        const auto& h_tbl = this->qc_ptr_->get_cmat_hash_tbl();
         idx d = this->qc_ptr_->get_d();
 
         using GType = internal::QCircuitGateStep::Type;
@@ -558,13 +587,14 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
             case GType::TWO:
             case GType::THREE:
             case GType::JOINT:
-                apply_inplace(qeng_st_.qstate_, h_tbl[gate_step.gate_hash_],
+                apply_inplace(qeng_st_.qstate_, h_tbl.at(gate_step.gate_hash_),
                               target_rel_pos, d);
                 break;
             case GType::FAN:
                 for (idx m = 0; m < static_cast<idx>(gate_step.target_.size());
                      ++m) {
-                    apply_inplace(qeng_st_.qstate_, h_tbl[gate_step.gate_hash_],
+                    apply_inplace(qeng_st_.qstate_,
+                                  h_tbl.at(gate_step.gate_hash_),
                                   {target_rel_pos[m]}, d);
                 }
                 break;
@@ -576,63 +606,42 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
         if (QCircuit::is_CTRL(gate_step)) {
             ctrl_rel_pos = get_relative_pos_(gate_step.ctrl_.value());
             bool is_fan = (gate_step.gate_type_ == GType::CTRL_FAN);
-            is_fan
-                ? applyCTRL_fan_inplace(
-                      qeng_st_.qstate_, h_tbl[gate_step.gate_hash_],
-                      ctrl_rel_pos, target_rel_pos, d, gate_step.shift_)
-                : applyCTRL_inplace(qeng_st_.qstate_,
-                                    h_tbl[gate_step.gate_hash_], ctrl_rel_pos,
-                                    target_rel_pos, d, gate_step.shift_);
+            is_fan ? applyCTRL_fan_inplace(
+                         qeng_st_.qstate_, h_tbl.at(gate_step.gate_hash_),
+                         ctrl_rel_pos, target_rel_pos, d, gate_step.shift_)
+                   : applyCTRL_inplace(
+                         qeng_st_.qstate_, h_tbl.at(gate_step.gate_hash_),
+                         ctrl_rel_pos, target_rel_pos, d, gate_step.shift_);
         }
 
         // classically-controlled gate
         if (QCircuit::is_cCTRL(gate_step)) {
-            bool is_fan = (gate_step.gate_type_ == GType::cCTRL_FAN);
-            bool should_apply = true;
-            idx first_dit;
-            // we have a shift
-            if (gate_step.shift_.has_value()) {
-                first_dit = (qeng_st_.dits_[(gate_step.ctrl_.value())[0]] +
-                             gate_step.shift_.value()[0]) %
-                            d;
-                for (idx m = 1;
-                     m < static_cast<idx>(gate_step.ctrl_.value().size());
-                     ++m) {
-                    if ((qeng_st_.dits_[(gate_step.ctrl_.value())[m]] +
-                         gate_step.shift_.value()[m]) %
-                            d !=
-                        first_dit) {
-                        should_apply = false;
-                        break;
-                    }
+            const auto& ctrl = gate_step.ctrl_.value();
+            const auto& shift = gate_step.shift_;
+
+            auto effective_dit = [&](idx i) {
+                const idx value = qeng_st_.dits_[ctrl[i]];
+                return shift ? (value + (*shift)[i]) % d : value;
+            };
+
+            const idx exponent = effective_dit(0);
+
+            for (idx i = 1; i < static_cast<idx>(ctrl.size()); ++i) {
+                if (effective_dit(i) != exponent) {
+                    return;
                 }
             }
-            // no shift
-            else {
-                first_dit = qeng_st_.dits_[(gate_step.ctrl_.value())[0]];
-                for (idx m = 1;
-                     m < static_cast<idx>(gate_step.ctrl_.value().size());
-                     ++m) {
-                    if (qeng_st_.dits_[(gate_step.ctrl_.value())[m]] !=
-                        first_dit) {
-                        should_apply = false;
-                        break;
-                    }
+
+            const cmat U = powm(h_tbl.at(gate_step.gate_hash_), exponent);
+
+            if (gate_step.gate_type_ == GType::cCTRL_FAN) {
+                for (idx qudit : target_rel_pos) {
+                    apply_inplace(qeng_st_.qstate_, U, {qudit}, d);
                 }
+            } else {
+                apply_inplace(qeng_st_.qstate_, U, target_rel_pos, d);
             }
-            if (should_apply) {
-                cmat U = powm(h_tbl[gate_step.gate_hash_], first_dit);
-                if (is_fan) {
-                    for (idx qudit : target_rel_pos) {
-                        apply_inplace(qeng_st_.qstate_, U, {qudit}, d);
-                    }
-                } else {
-                    apply_inplace(qeng_st_.qstate_,
-                                  powm(h_tbl[gate_step.gate_hash_], first_dit),
-                                  target_rel_pos, d);
-                }
-            }
-        } // end if classically-controlled gate
+        }
     }
 
     /**
@@ -641,191 +650,85 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      * @param measurement_step Instance of
      * qpp::internal::QCircuitMeasurementStep
      */
-    virtual void visit_measurement_step_(
-        const internal::QCircuitMeasurementStep& measurement_step) {
-        std::vector<idx> target_rel_pos =
-            get_relative_pos_(measurement_step.target_);
-
-        idx mres = 0;
-        std::vector<idx> results;
-        std::vector<realT> probs;
-        std::vector<T> states;
-        T qstate;
-
-        auto h_tbl = this->qc_ptr_->get_cmat_hash_tbl();
-        idx d = this->qc_ptr_->get_d();
-
-        bool destructive =
-            internal::is_destructive_measurement(measurement_step);
-
+    virtual void
+    visit_measurement_step_(const internal::QCircuitMeasurementStep& step) {
         using MType = internal::QCircuitMeasurementStep::Type;
-        MType mstep_type_ = measurement_step.measurement_type_;
 
-        idx max_post_select_idx = 0;
-        switch (mstep_type_) {
-            case MType::NONE:
-                break;
+        const auto target = get_relative_pos_(step.target_);
+        const idx d = this->qc_ptr_->get_d();
+        const bool destructive = internal::is_destructive_measurement(step);
+        const bool post_select = internal::is_post_selection(step);
+        const idx c_reg = step.c_reg_;
 
-            case MType::MEASURE:
-            case MType::MEASURE_ND:
-            case MType::POST_SELECT:
-            case MType::POST_SELECT_ND:
-                max_post_select_idx = 0;
-            REPEAT_POST_SELECT:
-                std::tie(results, probs, qstate) = measure_seq(
-                    qeng_st_.qstate_, target_rel_pos, d, destructive);
+        // Computational-basis measurements
+        if (internal::is_projective_measurement(step)) {
+            std::vector<idx> results;
+            std::vector<realT> probs;
+            T state;
 
-                // POST_SELECT(_ND)
-                if (mstep_type_ == MType::POST_SELECT ||
-                    mstep_type_ == MType::POST_SELECT_ND) {
-                    // post-selection failed
-                    if (results[0] != measurement_step.ps_vals_.value()[0]) {
-                        ++max_post_select_idx;
-                        if (!qeng_st_.ensure_post_selection_) {
-                            qeng_st_.post_select_ok_ = false;
-                        } else if (max_post_select_idx <
-                                   qeng_st_.max_post_selection_reps_) {
-                            goto REPEAT_POST_SELECT;
-                        }
-                    }
-                }
-                qeng_st_.qstate_ = std::move(qstate);
-                qeng_st_.dits_[measurement_step.c_reg_] = results[0];
-                qeng_st_.probs_[measurement_step.c_reg_] = probs[0];
-                if (destructive) {
-                    set_measured_destructively_(measurement_step.target_[0]);
-                }
-                break;
+            if (!retry_measurement_([&] {
+                    std::tie(results, probs, state) =
+                        measure_seq(qeng_st_.qstate_, target, d, destructive);
 
-            case MType::MEASURE_MANY:
-            case MType::MEASURE_MANY_ND:
-            case MType::POST_SELECT_MANY:
-            case MType::POST_SELECT_MANY_ND:
-                max_post_select_idx = 0;
-            REPEAT_POST_SELECT_MANY:
-                std::tie(results, probs, qstate) = measure_seq(
-                    qeng_st_.qstate_, target_rel_pos, d, destructive);
+                    return !post_select || results == step.ps_vals_.value();
+                })) {
+                return;
+            }
 
-                // POST_SELECT_MANY(_ND)
-                if (mstep_type_ == MType::POST_SELECT_MANY ||
-                    mstep_type_ == MType::POST_SELECT_MANY_ND) {
-                    // post-selection failed
-                    if (results != measurement_step.ps_vals_.value()) {
-                        ++max_post_select_idx;
-                        if (!qeng_st_.ensure_post_selection_) {
-                            qeng_st_.post_select_ok_ = false;
-                        } else if (max_post_select_idx <
-                                   qeng_st_.max_post_selection_reps_) {
-                            goto REPEAT_POST_SELECT_MANY;
-                        } else {
-                            qeng_st_.post_select_ok_ = false;
-                            return;
-                        }
-                    }
-                }
+            qeng_st_.qstate_ = std::move(state);
 
-                qeng_st_.qstate_ = std::move(qstate);
-                std::copy(
-                    results.begin(), results.end(),
-                    std::next(qeng_st_.dits_.begin(), measurement_step.c_reg_));
-                std::copy(probs.begin(), probs.end(),
-                          std::next(qeng_st_.probs_.begin(),
-                                    measurement_step.c_reg_));
-                if (destructive) {
-                    for (idx target : measurement_step.target_) {
-                        set_measured_destructively_(target);
-                    }
-                }
-                break;
+            std::copy(results.begin(), results.end(),
+                      std::next(qeng_st_.dits_.begin(), c_reg));
+            std::copy(probs.begin(), probs.end(),
+                      std::next(qeng_st_.probs_.begin(), c_reg));
+        }
 
-            case MType::MEASURE_V:
-            case MType::MEASURE_V_ND:
-            case MType::POST_SELECT_V:
-            case MType::POST_SELECT_V_ND:
-                max_post_select_idx = 0;
-            REPEAT_POST_SELECT_V:
-                std::tie(mres, probs, states) = measure(
-                    qeng_st_.qstate_, h_tbl[measurement_step.mats_hash_[0]],
-                    target_rel_pos, d, destructive);
+        // Arbitrary-basis measurements
+        else if (internal::is_measurement(step)) {
+            const auto& V =
+                this->qc_ptr_->get_cmat_hash_tbl().at(step.mats_hash_[0]);
 
-                // POST_SELECT_V(_ND)
-                if (mstep_type_ == MType::POST_SELECT_V ||
-                    mstep_type_ == MType::POST_SELECT_V_ND) {
-                    // post-selection failed
-                    if (mres != measurement_step.ps_vals_.value()[0]) {
-                        ++max_post_select_idx;
-                        if (!qeng_st_.ensure_post_selection_) {
-                            qeng_st_.post_select_ok_ = false;
-                        } else if (max_post_select_idx <
-                                   qeng_st_.max_post_selection_reps_) {
-                            goto REPEAT_POST_SELECT_V;
-                        }
-                    }
-                }
+            idx result = 0;
+            std::vector<realT> probs;
+            std::vector<T> states;
 
-                qeng_st_.qstate_ = states[mres];
-                qeng_st_.dits_[measurement_step.c_reg_] = mres;
-                qeng_st_.probs_[measurement_step.c_reg_] = probs[mres];
-                if (destructive) {
-                    set_measured_destructively_(measurement_step.target_[0]);
-                }
-                break;
+            if (!retry_measurement_([&] {
+                    std::tie(result, probs, states) =
+                        measure(qeng_st_.qstate_, V, target, d, destructive);
 
-            case MType::MEASURE_V_JOINT:
-            case MType::MEASURE_V_JOINT_ND:
-            case MType::POST_SELECT_V_JOINT:
-            case MType::POST_SELECT_V_JOINT_ND:
-                max_post_select_idx = 0;
-            REPEAT_POST_SELECT_V_JOINT:
-                std::tie(mres, probs, states) = measure(
-                    qeng_st_.qstate_, h_tbl[measurement_step.mats_hash_[0]],
-                    target_rel_pos, d, destructive);
+                    return !post_select || result == step.ps_vals_.value()[0];
+                })) {
+                return;
+            }
 
-                // POST_SELECT_V(_ND)
-                if (mstep_type_ == MType::POST_SELECT_V_JOINT ||
-                    mstep_type_ == MType::POST_SELECT_V_JOINT_ND) {
-                    // post-selection failed
-                    if (mres != measurement_step.ps_vals_.value()[0]) {
-                        ++max_post_select_idx;
-                        if (!qeng_st_.ensure_post_selection_) {
-                            qeng_st_.post_select_ok_ = false;
-                        } else if (max_post_select_idx <
-                                   qeng_st_.max_post_selection_reps_) {
-                            goto REPEAT_POST_SELECT_V_JOINT;
-                        }
-                    }
-                }
+            qeng_st_.qstate_ = std::move(states[result]);
+            qeng_st_.dits_[c_reg] = result;
+            qeng_st_.probs_[c_reg] = probs[result];
+        }
 
-                qeng_st_.qstate_ = states[mres];
-                qeng_st_.dits_[measurement_step.c_reg_] = mres;
-                qeng_st_.probs_[measurement_step.c_reg_] = probs[mres];
-                if (destructive) {
-                    for (idx target : measurement_step.target_) {
-                        set_measured_destructively_(target);
-                    }
-                }
-                break;
+        // Reset
+        else if (step.measurement_type_ == MType::RESET ||
+                 step.measurement_type_ == MType::RESET_MANY) {
+            qeng_st_.qstate_ = qpp::reset(qeng_st_.qstate_, target, d);
+            return;
+        }
 
-            case MType::RESET:
-            case MType::RESET_MANY:
-                qeng_st_.qstate_ =
-                    qpp::reset(qeng_st_.qstate_, target_rel_pos, d);
-                break;
+        // Discard
+        else if (step.measurement_type_ == MType::DISCARD ||
+                 step.measurement_type_ == MType::DISCARD_MANY) {
+            std::tie(std::ignore, std::ignore, qeng_st_.qstate_) =
+                measure_seq(qeng_st_.qstate_, target, d);
+        } else {
+            return;
+        }
 
-            case MType::DISCARD:
-                std::tie(std::ignore, std::ignore, qeng_st_.qstate_) =
-                    measure_seq(qeng_st_.qstate_, target_rel_pos, d);
-                set_measured_destructively_(measurement_step.target_[0]);
-                break;
-            case MType::DISCARD_MANY:
-                std::tie(std::ignore, std::ignore, qeng_st_.qstate_) =
-                    measure_seq(qeng_st_.qstate_, target_rel_pos, d);
-                for (idx target : measurement_step.target_) {
-                    set_measured_destructively_(target);
-                }
-                break;
-        } // end switch on measurement type
-    };
+        // Common bookkeeping for destructive measurements
+        if (destructive) {
+            for (idx t : step.target_) {
+                set_measured_destructively_(t);
+            }
+        }
+    }
 
     /**
      * @brief Executes qpp::internal::QCircuitRuntimeStep
