@@ -32,10 +32,18 @@
 #ifndef QPP_CLASSES_REVERSIBLE_HPP_
 #define QPP_CLASSES_REVERSIBLE_HPP_
 
+#include <algorithm>
+#include <array>
+#include <bitset>
 #include <cassert>
+#include <cstddef>
+#include <initializer_list>
+#include <limits>
+#include <optional>
 #include <ostream>
 #include <random>
-#include <unordered_map>
+#include <string>
+#include <string_view>
 #include <vector>
 
 #include "qpp/types.hpp"
@@ -52,19 +60,22 @@ namespace qpp {
  * @note qpp::DynamicBitset assumes that the first bit (location 0 in the
  * bitset) is on the right (least significant bit), and the last bit (location
  * n-1 in the bitset) is on the left (most significant bit); that is, assumes
- * little-endian order.
+ * little-endian order
  * @note qpp::DynamicBitset does not perform any exception checking (only
- * asserts in Debug mode). This is due to performance considerations.
- * @note The interface mimics std::bitset<>.
+ * asserts in Debug mode). This is due to performance considerations
+ * @note The interface mimics std::bitset<>
  */
 class DynamicBitset : public IDisplay {
   public:
     using value_type = unsigned int; ///< type of the storage elements
     using storage_type = std::vector<value_type>; ///< type of the storage
+
   protected:
-    idx storage_size_;          ///< storage size
-    idx n_;                     ///< number of bits
-    std::vector<value_type> v_; ///< storage space
+    static constexpr idx word_bits_ = std::numeric_limits<value_type>::digits;
+
+    idx storage_size_; ///< storage size
+    idx n_;            ///< number of bits
+    storage_type v_;   ///< storage space
 
     /**
      * @brief Index of the \a pos bit in the storage space
@@ -72,7 +83,7 @@ class DynamicBitset : public IDisplay {
      * @param pos Bit location
      * @return Index of the \a pos bit in the storage space
      */
-    static idx index_(idx pos) { return pos / (sizeof(value_type) * CHAR_BIT); }
+    static idx index_(idx pos) noexcept { return pos / word_bits_; }
 
     /**
      * @brief Offset of the \a pos bit in the storage space relative to its
@@ -82,8 +93,24 @@ class DynamicBitset : public IDisplay {
      * @return Offset of the \a pos bit in the storage space relative to its
      * index
      */
-    static idx offset_(idx pos) {
-        return pos % (sizeof(value_type) * CHAR_BIT);
+    static idx offset_(idx pos) noexcept { return pos % word_bits_; }
+
+    // Mask of a single bit in its storage word
+    static value_type bit_mask_(idx pos) noexcept {
+        return value_type{1} << offset_(pos);
+    }
+
+    // The last word contains only size() % word_bits_ logical bits
+    // Preserve the existing extra storage word for word-aligned sizes
+    value_type last_word_mask_() const noexcept {
+        return (value_type{1} << offset_(n_)) - value_type{1};
+    }
+
+    // Keep unused storage bits zero after bulk operations
+    void clear_padding_() noexcept { v_.back() &= last_word_mask_(); }
+
+    static idx popcount_(value_type word) noexcept {
+        return static_cast<idx>(std::bitset<word_bits_>{word}.count());
     }
 
   public:
@@ -93,9 +120,8 @@ class DynamicBitset : public IDisplay {
      * @param n Number of bits in the bitset
      */
     explicit DynamicBitset(idx n)
-        : storage_size_{
-              static_cast<idx>((n / (sizeof(value_type) * CHAR_BIT)) + 1)},
-          n_{n}, v_(storage_size_) {}
+        : storage_size_{static_cast<idx>(index_(n) + 1)}, n_{n},
+          v_(storage_size_) {}
 
     /**
      * @brief Constructs a dynamic bitset instance out of a string
@@ -108,10 +134,9 @@ class DynamicBitset : public IDisplay {
     explicit DynamicBitset(std::string str, char zero = '0',
                            [[maybe_unused]] char one = '1')
         : DynamicBitset{static_cast<idx>(str.size())} {
-        idx n = str.size();
-        for (idx i = 0; i < n; ++i) {
+        for (idx i = 0; i < size(); ++i) {
             assert(str[i] == zero || str[i] == one);
-            this->set(n - 1 - i, str[i] != zero);
+            set(size() - 1 - i, str[i] != zero);
         }
     }
 
@@ -125,7 +150,8 @@ class DynamicBitset : public IDisplay {
     /**
      * @brief Raw storage space of the bitset
      *
-     * @return Const reference to the underlying storage space
+     * @return Const reference to the underlying storage space, whose unused
+     * bits are zero
      */
     const storage_type& data() const { return v_; }
 
@@ -151,11 +177,8 @@ class DynamicBitset : public IDisplay {
      */
     idx count() const noexcept {
         idx result = 0;
-        idx bitset_size = size();
-        for (idx i = 0; i < bitset_size; ++i) {
-            if (get(i)) {
-                ++result;
-            }
+        for (auto word : v_) {
+            result += popcount_(word);
         }
 
         return result;
@@ -170,7 +193,7 @@ class DynamicBitset : public IDisplay {
     bool get(idx pos) const noexcept {
         assert(pos < size());
 
-        return static_cast<value_type>(1) & (v_[index_(pos)] >> offset_(pos));
+        return (v_[index_(pos)] & bit_mask_(pos)) != 0;
     }
 
     /**
@@ -179,15 +202,8 @@ class DynamicBitset : public IDisplay {
      * @return True if none of the bits are set
      */
     bool none() const noexcept {
-        bool result = true;
-        idx bitset_storage_size = storage_size();
-        for (idx i = 0; i < bitset_storage_size; ++i) {
-            if (v_[i]) {
-                return false;
-            }
-        }
-
-        return result;
+        return std::none_of(v_.begin(), v_.end(),
+                            [](value_type word) { return word != 0; });
     }
 
     /**
@@ -196,15 +212,12 @@ class DynamicBitset : public IDisplay {
      * @return True if all of the bits are set
      */
     bool all() const noexcept {
-        bool result = true;
-        idx bitset_storage_size = storage_size();
-        for (idx i = 0; i < bitset_storage_size; ++i) {
-            if (~v_[i]) {
-                return false;
-            }
-        }
-
-        return result;
+        return std::all_of(v_.begin(), v_.end() - 1,
+                           [](value_type word) {
+                               return word ==
+                                      std::numeric_limits<value_type>::max();
+                           }) &&
+               v_.back() == last_word_mask_();
     }
 
     /**
@@ -225,13 +238,13 @@ class DynamicBitset : public IDisplay {
     DynamicBitset& set(idx pos, bool value = true) {
         assert(pos < size());
 
+        auto& word = v_[index_(pos)];
+        const auto mask = bit_mask_(pos);
         if (value) {
-            v_[index_(pos)] |= (static_cast<value_type>(1) << offset_(pos));
+            word |= mask;
         } else {
-            v_[index_(pos)] &= ~(static_cast<value_type>(1) << offset_(pos));
+            word &= ~mask;
         }
-
-        //        v_[index_(pos)] &= ~(!value << offset_(pos));
 
         return *this;
     }
@@ -242,10 +255,8 @@ class DynamicBitset : public IDisplay {
      * @return Reference to the current instance
      */
     DynamicBitset& set() noexcept {
-        idx bitset_storage_size = storage_size();
-        for (idx i = 0; i < bitset_storage_size; ++i) {
-            v_[i] = ~static_cast<value_type>(0);
-        }
+        std::fill(v_.begin(), v_.end(), std::numeric_limits<value_type>::max());
+        clear_padding_();
 
         return *this;
     }
@@ -261,8 +272,7 @@ class DynamicBitset : public IDisplay {
     DynamicBitset& rand(idx pos, realT p = realT{0.5}) {
         assert(pos < size());
 
-        std::random_device rd;
-        std::mt19937 gen{rd()};
+        std::mt19937 gen{std::random_device{}()};
         std::bernoulli_distribution d(p);
 
         set(pos, d(gen));
@@ -277,9 +287,11 @@ class DynamicBitset : public IDisplay {
      * @return Reference to the current instance
      */
     DynamicBitset& rand(realT p = realT{0.5}) {
-        idx bitset_size = size();
-        for (idx i = 0; i < bitset_size; ++i) {
-            this->rand(i, p);
+        std::mt19937 gen{std::random_device{}()};
+        std::bernoulli_distribution d(p);
+
+        for (idx i = 0; i < size(); ++i) {
+            set(i, d(gen));
         }
 
         return *this;
@@ -291,13 +303,7 @@ class DynamicBitset : public IDisplay {
      * @param pos Position in the bitset
      * @return Reference to the current instance
      */
-    DynamicBitset& reset(idx pos) {
-        assert(pos < size());
-
-        v_[index_(pos)] &= ~(static_cast<value_type>(1) << offset_(pos));
-
-        return *this;
-    }
+    DynamicBitset& reset(idx pos) { return set(pos, false); }
 
     /**
      * @brief Set all bits to false
@@ -305,10 +311,7 @@ class DynamicBitset : public IDisplay {
      * @return Reference to the current instance
      */
     virtual DynamicBitset& reset() noexcept {
-        idx bitset_storage_size = storage_size();
-        for (idx i = 0; i < bitset_storage_size; ++i) {
-            v_[i] = 0;
-        }
+        std::fill(v_.begin(), v_.end(), value_type{0});
 
         return *this;
     }
@@ -322,7 +325,7 @@ class DynamicBitset : public IDisplay {
     DynamicBitset& flip(idx pos) {
         assert(pos < size());
 
-        v_[index_(pos)] ^= static_cast<value_type>(1) << offset_(pos);
+        v_[index_(pos)] ^= bit_mask_(pos);
 
         return *this;
     }
@@ -333,10 +336,10 @@ class DynamicBitset : public IDisplay {
      * @return Reference to the current instance
      */
     DynamicBitset& flip() noexcept {
-        idx bitset_storage_size = storage_size();
-        for (idx i = 0; i < bitset_storage_size; ++i) {
-            v_[i] = ~v_[i];
+        for (auto& word : v_) {
+            word = ~word;
         }
+        clear_padding_();
 
         return *this;
     }
@@ -351,15 +354,7 @@ class DynamicBitset : public IDisplay {
     bool operator==(const DynamicBitset& rhs) const noexcept {
         assert(size() == rhs.size());
 
-        bool result = true;
-        idx n = std::min(storage_size(), rhs.storage_size());
-        for (idx i = 0; i < n; ++i) {
-            if (v_[i] != rhs.v_[i]) {
-                return false;
-            }
-        }
-
-        return result;
+        return size() == rhs.size() && v_ == rhs.v_;
     }
 
     /**
@@ -375,19 +370,16 @@ class DynamicBitset : public IDisplay {
     /**
      * @brief Number of places the two bitsets differ (Hamming distance)
      *
-     * @param rhs DynamicBitset against which the the Hamming distance is
+     * @param rhs DynamicBitset against which the Hamming distance is
      * computed
      * @return Hamming distance
      */
     idx operator-(const DynamicBitset& rhs) const noexcept {
-        idx result = 0;
-        idx bitset_size = size();
-        assert(bitset_size == rhs.size());
+        assert(size() == rhs.size());
 
-        for (idx i = 0; i < bitset_size; ++i) {
-            if (get(i) != rhs.get(i)) {
-                ++result;
-            }
+        idx result = 0;
+        for (idx i = 0; i < storage_size(); ++i) {
+            result += popcount_(v_[i] ^ rhs.v_[i]);
         }
 
         return result;
@@ -402,12 +394,9 @@ class DynamicBitset : public IDisplay {
      * @return Bitset as a string
      */
     virtual std::string to_string(char zero = '0', char one = '1') const {
-        std::string result;
-        idx bitset_size = size();
-        result.resize(bitset_size);
-
-        for (idx i = bitset_size; i-- > 0;) {
-            result[bitset_size - i - 1] = get(i) ? one : zero;
+        std::string result(size(), zero);
+        for (idx i = 0; i < size(); ++i) {
+            result[size() - 1 - i] = get(i) ? one : zero;
         }
 
         return result;
@@ -421,7 +410,7 @@ class DynamicBitset : public IDisplay {
      * (displays the bitset bit by bit), with the first bit (location 0 in the
      * bitset) on the right (least significant bit), and the last bit (location
      * n-1 in the bitset) on the left (most significant bit); that is,
-     * little-endian order.
+     * little-endian order
      *
      * @param os Output stream passed by reference
      * @return Reference to the output stream
@@ -437,19 +426,84 @@ class DynamicBitset : public IDisplay {
  *
  * @note Computations are done on-the-fly, that is, gates are not stored, but
  * applied at once on the internal bit state of the circuit. This allows
- * simulation of very large circuits (with billions of bits and gates).
+ * simulation of very large circuits (with billions of bits and gates)
  *
  * @note qpp::BitCircuit assumes that the first bit (bit at position 0) is on
  * the left (most significant bit), and the last bit (bit at position n-1) is on
- * the right (least significant bit); that is, assumes big-endian order.
+ * the right (least significant bit); that is, assumes big-endian order
+ * @note Each gate invocation is counted once, regardless of the input bit
+ * values. Depth is computed using greedy, non-overlapping layers in gate order
  * @note qpp::BitCircuit does not perform any exception checking (only asserts
  * in Debug mode). This is due to performance considerations.
  */
 class BitCircuit : public DynamicBitset, public IJSON {
-    std::unordered_map<std::string, idx> count_{}; ///< gate counts
-    std::unordered_map<std::string, idx> depth_{}; ///< gate depths
-    DynamicBitset bNOT_, bCNOT_, bSWAP_, bTOF_, bFRED_,
-        btotal_; ///< used for depth calculations
+    enum class Gate { NOT, CNOT, SWAP, TOF, FRED };
+
+    // Same order as Gate.
+    static constexpr std::array<std::string_view, 5> gate_names_{
+        "NOT", "CNOT", "SWAP", "TOF", "FRED"};
+
+    // Counts and greedy, non-overlapping gate layers for one gate category
+    struct GateStats {
+        idx count = 0;
+        idx depth = 0;
+        DynamicBitset occupied;
+
+        explicit GateStats(idx n) : occupied{n} {}
+
+        void record(std::initializer_list<idx> bits) {
+            if (count++ == 0) {
+                depth = 1;
+            } else if (std::any_of(bits.begin(), bits.end(),
+                                   [this](idx i) { return occupied.get(i); })) {
+                occupied.reset();
+                ++depth;
+            }
+
+            for (idx i : bits) {
+                occupied.set(i);
+            }
+        }
+
+        void reset() noexcept {
+            count = depth = 0;
+            occupied.reset();
+        }
+    };
+
+    std::array<GateStats, gate_names_.size()> gate_stats_{
+        GateStats{size()}, GateStats{size()}, GateStats{size()},
+        GateStats{size()}, GateStats{size()}};
+    GateStats total_stats_{size()};
+
+    void record_gate_(Gate gate, std::initializer_list<idx> bits) {
+        gate_stats_[static_cast<std::size_t>(gate)].record(bits);
+        total_stats_.record(bits);
+    }
+
+    const GateStats*
+    get_gate_stats_(const std::optional<std::string>& name) const noexcept {
+        // Retain the old internal total key for backward compatibility
+        if (!name || *name == __FILE__ "__total__") {
+            return &total_stats_;
+        }
+
+        std::string_view key = *name;
+        if (key == "X") {
+            key = "NOT";
+        }
+
+        const auto it = std::find(gate_names_.begin(), gate_names_.end(), key);
+        return it == gate_names_.end() ? nullptr
+                                       : &gate_stats_[it - gate_names_.begin()];
+    }
+
+    // Swap state bits without recording additional gates
+    void swap_bits_(idx i, idx j) {
+        if (get(i) != get(j)) {
+            flip(i).flip(j);
+        }
+    }
 
   public:
     /**
@@ -457,9 +511,7 @@ class BitCircuit : public DynamicBitset, public IJSON {
      *
      * @param n Number of classical bits
      */
-    explicit BitCircuit(idx n)
-        : DynamicBitset{n}, bNOT_{n}, bCNOT_{n}, bSWAP_{n}, bTOF_{n}, bFRED_{n},
-          btotal_{n} {}
+    explicit BitCircuit(idx n) : DynamicBitset{n} {}
 
     /**
      * @brief Constructs a bit circuit instance out of a string
@@ -471,13 +523,10 @@ class BitCircuit : public DynamicBitset, public IJSON {
      */
     explicit BitCircuit(std::string str, char zero = '0',
                         [[maybe_unused]] char one = '1')
-        : DynamicBitset{static_cast<idx>(str.size())}, bNOT_{size()},
-          bCNOT_{size()}, bSWAP_{size()}, bTOF_{size()}, bFRED_{size()},
-          btotal_{size()} {
-        idx n = str.size();
-        for (idx i = 0; i < n; ++i) {
+        : BitCircuit{static_cast<idx>(str.size())} {
+        for (idx i = 0; i < size(); ++i) {
             assert(str[i] == zero || str[i] == one);
-            this->set(i, str[i] != zero);
+            set(i, str[i] != zero);
         }
     }
 
@@ -488,8 +537,7 @@ class BitCircuit : public DynamicBitset, public IJSON {
      * @param dynamic_bitset Dynamic bitset
      */
     explicit BitCircuit(const DynamicBitset& dynamic_bitset)
-        : DynamicBitset{dynamic_bitset}, bNOT_{size()}, bCNOT_{size()},
-          bSWAP_{size()}, bTOF_{size()}, bFRED_{size()}, btotal_{size()} {}
+        : DynamicBitset{dynamic_bitset} {}
 
     /**
      * @brief Not gate (bit flip)
@@ -498,13 +546,7 @@ class BitCircuit : public DynamicBitset, public IJSON {
      * @param i Bit position in the circuit
      * @return Reference to the current instance
      */
-    BitCircuit& X(idx i) {
-        assert(i < size());
-
-        NOT(i);
-
-        return *this;
-    }
+    BitCircuit& X(idx i) { return NOT(i); }
 
     /**
      * @brief Default virtual destructor
@@ -519,41 +561,8 @@ class BitCircuit : public DynamicBitset, public IJSON {
      * @return Reference to the current instance
      */
     BitCircuit& NOT(idx i) {
-        assert(i < size());
-
         flip(i);
-        ++count_["NOT"];
-        ++count_[__FILE__ "__total__"];
-
-        // compute the depth
-        if (count_["NOT"] == 1) {
-            depth_["NOT"] = 1;
-        }
-        // apply the gate
-        bNOT_.flip(i);
-        // check whether gates overlap
-        if (!bNOT_.get(i)) {
-            // reset the b bitset
-            bNOT_ = DynamicBitset{n_};
-            // set to true the locations of the last gate
-            bNOT_.set(i);
-            ++depth_["NOT"];
-        }
-
-        // compute the total depth
-        if (count_[__FILE__ "__total__"] == 1) {
-            depth_[__FILE__ "__total__"] = 1;
-        }
-        // apply the gate
-        btotal_.flip(i);
-        // check whether gates overlap
-        if (!btotal_.get(i)) {
-            // reset the b bitset
-            btotal_ = DynamicBitset{n_};
-            // set to true the locations of the last gate
-            btotal_.set(i);
-            ++depth_[__FILE__ "__total__"];
-        }
+        record_gate_(Gate::NOT, {i});
 
         return *this;
     }
@@ -566,45 +575,12 @@ class BitCircuit : public DynamicBitset, public IJSON {
      * @return Reference to the current instance
      */
     BitCircuit& CNOT(idx ctrl, idx target) {
-        [[maybe_unused]] auto n = size();
-        assert(ctrl < n && target < n);
+        assert(ctrl < size() && target < size());
         assert(ctrl != target);
 
-        v_[index_(target)] ^=
-            (static_cast<value_type>(1) & (v_[index_(ctrl)] >> offset_(ctrl)))
-            << offset_(target);
-        ++count_["CNOT"];
-        ++count_[__FILE__ "__total__"];
-
-        // compute the depth
-        if (count_["CNOT"] == 1) {
-            depth_["CNOT"] = 1;
-        }
-        // apply the gate
-        bCNOT_.flip(ctrl).flip(target);
-        // check whether gates overlap
-        if (!bCNOT_.get(ctrl) || !bCNOT_.get(target)) {
-            // reset the b bitset
-            bCNOT_ = DynamicBitset{n_};
-            // set to true the locations of the last gate
-            bCNOT_.set(ctrl).set(target);
-            ++depth_["CNOT"];
-        }
-
-        // compute the total depth
-        if (count_[__FILE__ "__total__"] == 1) {
-            depth_[__FILE__ "__total__"] = 1;
-        }
-        // apply the gate
-        btotal_.flip(ctrl).flip(target);
-        // check whether gates overlap
-        if (!btotal_.get(ctrl) || !btotal_.get(target)) {
-            // reset the b bitset
-            btotal_ = DynamicBitset{n_};
-            // set to true the locations of the last gate
-            btotal_.set(ctrl).set(target);
-            ++depth_[__FILE__ "__total__"];
-        }
+        v_[index_(target)] ^= static_cast<value_type>(get(ctrl))
+                              << offset_(target);
+        record_gate_(Gate::CNOT, {ctrl, target});
 
         return *this;
     }
@@ -618,46 +594,13 @@ class BitCircuit : public DynamicBitset, public IJSON {
      * @return Reference to the current instance
      */
     BitCircuit& TOF(idx i, idx j, idx k) {
-        [[maybe_unused]] auto n = size();
-        assert(i < n && j < n && k < n);
+        assert(i < size() && j < size() && k < size());
         assert(i != j && i != k && j != k);
 
         v_[index_(k)] ^=
-            ((static_cast<value_type>(1) & (v_[index_(j)] >> offset_(j))) &
-             (static_cast<value_type>(1) & (v_[index_(i)] >> offset_(i))))
+            (static_cast<value_type>(get(i)) & static_cast<value_type>(get(j)))
             << offset_(k);
-        ++count_["TOF"];
-        ++count_[__FILE__ "__total__"];
-
-        // compute the depth
-        if (count_["TOF"] == 1) {
-            depth_["TOF"] = 1;
-        }
-        // apply the gate
-        bTOF_.flip(i).flip(j).flip(k);
-        // check whether gates overlap
-        if (!bTOF_.get(i) || !bTOF_.get(j) || !bTOF_.get(k)) {
-            // reset the b bitset
-            bTOF_ = DynamicBitset{n_};
-            // set to true the locations of the last gate
-            bTOF_.set(i).set(j).set(k);
-            ++depth_["TOF"];
-        }
-
-        // compute the total depth
-        if (count_[__FILE__ "__total__"] == 1) {
-            depth_[__FILE__ "__total__"] = 1;
-        }
-        // apply the gate
-        btotal_.flip(i).flip(j).flip(k);
-        // check whether gates overlap
-        if (!btotal_.get(i) || !btotal_.get(j) || !btotal_.get(k)) {
-            // reset the b bitset
-            btotal_ = DynamicBitset{n_};
-            // set to true the locations of the last gate
-            btotal_.set(i).set(j).set(k);
-            ++depth_[__FILE__ "__total__"];
-        }
+        record_gate_(Gate::TOF, {i, j, k});
 
         return *this;
     }
@@ -670,46 +613,11 @@ class BitCircuit : public DynamicBitset, public IJSON {
      * @return Reference to the current instance
      */
     BitCircuit& SWAP(idx i, idx j) {
-        [[maybe_unused]] auto n = size();
-        assert(i < n && j < n);
+        assert(i < size() && j < size());
         assert(i != j);
 
-        if (get(i) != get(j)) {
-            X(i);
-            X(j);
-        }
-        ++count_["SWAP"];
-        ++count_[__FILE__ "__total__"];
-
-        // compute the depth
-        if (count_["SWAP"] == 1) {
-            depth_["SWAP"] = 1;
-        }
-        // apply the gate
-        bSWAP_.flip(i).flip(j);
-        // check whether gates overlap
-        if (!bSWAP_.get(i) || !bSWAP_.get(j)) {
-            // reset the b bitset
-            bSWAP_ = DynamicBitset{n_};
-            // set to true the locations of the last gate
-            bSWAP_.set(i).set(j);
-            ++depth_["SWAP"];
-        }
-
-        // compute the total depth
-        if (count_[__FILE__ "__total__"] == 1) {
-            depth_[__FILE__ "__total__"] = 1;
-        }
-        // apply the gate
-        btotal_.flip(i).flip(j);
-        // check whether gates overlap
-        if (!btotal_.get(i) || !btotal_.get(j)) {
-            // reset the b bitset
-            btotal_ = DynamicBitset{n_};
-            // set to true the locations of the last gate
-            btotal_.set(i).set(j);
-            ++depth_[__FILE__ "__total__"];
-        }
+        swap_bits_(i, j);
+        record_gate_(Gate::SWAP, {i, j});
 
         return *this;
     }
@@ -723,45 +631,13 @@ class BitCircuit : public DynamicBitset, public IJSON {
      * @return Reference to the current instance
      */
     BitCircuit& FRED(idx i, idx j, idx k) {
-        [[maybe_unused]] auto n = size();
-        assert(i < n && j < n && k < n);
+        assert(i < size() && j < size() && k < size());
         assert(i != j && i != k && j != k);
 
         if (get(i)) {
-            SWAP(j, k);
+            swap_bits_(j, k);
         }
-        ++count_["FRED"];
-        ++count_[__FILE__ "__total__"];
-
-        // compute the depth
-        if (count_["FRED"] == 1) {
-            depth_["FRED"] = 1;
-        }
-        // apply the gate
-        bFRED_.flip(i).flip(j).flip(k);
-        // check whether gates overlap
-        if (!bFRED_.get(i) || !bFRED_.get(j) || !bFRED_.get(k)) {
-            // reset the b bitset
-            bFRED_ = DynamicBitset{n_};
-            // set to true the locations of the last gate
-            bFRED_.set(i).set(j).set(k);
-            ++depth_["FRED"];
-        }
-
-        // compute the total depth
-        if (count_[__FILE__ "__total__"] == 1) {
-            depth_[__FILE__ "__total__"] = 1;
-        }
-        // apply the gate
-        btotal_.flip(i).flip(j).flip(k);
-        // check whether gates overlap
-        if (!btotal_.get(i) || !btotal_.get(j) || !btotal_.get(k)) {
-            // reset the b bitset
-            btotal_ = DynamicBitset{n_};
-            // set to true the locations of the last gate
-            btotal_.set(i).set(j).set(k);
-            ++depth_[__FILE__ "__total__"];
-        }
+        record_gate_(Gate::FRED, {i, j, k});
 
         return *this;
     }
@@ -772,7 +648,11 @@ class BitCircuit : public DynamicBitset, public IJSON {
      * @return Reference to the current instance
      */
     BitCircuit& reset() noexcept override {
-        *this = BitCircuit{n_};
+        DynamicBitset::reset();
+        for (auto& stats : gate_stats_) {
+            stats.reset();
+        }
+        total_stats_.reset();
 
         return *this;
     }
@@ -787,24 +667,9 @@ class BitCircuit : public DynamicBitset, public IJSON {
      * @return Gate count
      */
     idx get_gate_count(std::optional<std::string> name = std::nullopt) const {
-        idx result;
+        const auto* stats = get_gate_stats_(name);
 
-        if (name.has_value()) {
-            try {
-                result =
-                    (name == "X") ? count_.at("NOT") : count_.at(name.value());
-            } catch (...) {
-                return 0;
-            }
-        } else {
-            try {
-                result = count_.at(__FILE__ "__total__");
-            } catch (...) {
-                return 0;
-            }
-        }
-
-        return result;
+        return stats ? stats->count : 0;
     }
 
     /**
@@ -816,24 +681,9 @@ class BitCircuit : public DynamicBitset, public IJSON {
      * @return Gate depth
      */
     idx get_gate_depth(std::optional<std::string> name = std::nullopt) const {
-        idx result;
+        const auto* stats = get_gate_stats_(name);
 
-        if (name.has_value()) {
-            try {
-                result =
-                    (name == "X") ? depth_.at("NOT") : depth_.at(name.value());
-            } catch (...) {
-                return 0;
-            }
-        } else {
-            try {
-                result = depth_.at(__FILE__ "__total__");
-            } catch (...) {
-                return 0;
-            }
-        }
-
-        return result;
+        return stats ? stats->depth : 0;
     }
     // end getters
 
@@ -845,7 +695,7 @@ class BitCircuit : public DynamicBitset, public IJSON {
      * @param enclosed_in_curly_brackets If true, encloses the result in curly
      * brackets
      * @return String containing the JSON representation of the state of the
-     * engine
+     * circuit
      */
     std::string to_JSON(bool enclosed_in_curly_brackets = true) const override {
         std::string result;
@@ -878,11 +728,8 @@ class BitCircuit : public DynamicBitset, public IJSON {
      * @return Bits in the bit circuit as a string
      */
     std::string to_string(char zero = '0', char one = '1') const override {
-        std::string result;
-        idx bitset_size = size();
-        result.resize(bitset_size);
-
-        for (idx i = 0; i < bitset_size; ++i) {
+        std::string result(size(), zero);
+        for (idx i = 0; i < size(); ++i) {
             result[i] = get(i) ? one : zero;
         }
 
@@ -897,7 +744,7 @@ class BitCircuit : public DynamicBitset, public IJSON {
      * with the first bit (at position 0, or top of the circuit) on the left
      * (most significant bit), and the last bit (at position n-1, or bottom of
      * the circuit) on the right (least significant bit); that is, big-endian
-     * order.
+     * order
      *
      * @param os Output stream passed by reference
      * @return Reference to the output stream
