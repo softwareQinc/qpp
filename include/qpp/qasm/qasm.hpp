@@ -385,6 +385,8 @@ class Context {
      * @return Pointer to a value
      */
     Value* lookup(const ast::symbol& id, const parser::Position& loc) {
+        static constexpr char func_name[] = "qpp::qasm::Context::lookup()";
+
         for (auto table = env_.rbegin(); table != env_.rend(); table++) {
             auto it = table->val_.find(id);
             if (it != table->val_.end()) {
@@ -395,8 +397,7 @@ class Context {
         std::stringstream context;
         context << "Bad lookup during QCircuit translation : " << loc << " , "
                 << id;
-        throw exception::CustomException("qpp::qasm::Context::lookup()",
-                                         context.str());
+        throw exception::CustomException(func_name, context.str());
     }
 
     /**
@@ -698,10 +699,11 @@ class QCircuitBuilder final : public ast::Visitor {
     }
 
     void visit(ast::OracleDecl& decl) override {
+        static constexpr char func_name[] = "qpp:qasm::QCircuitBuilder::visit()";
+
         std::stringstream context;
         context << "Oracle declarations not supported : " << decl.pos();
-        throw exception::NotImplemented("qpp:qasm::QCircuitBuilder::visit()",
-                                        context.str());
+        throw exception::NotImplemented(func_name, context.str());
     }
 
     void visit(ast::RegisterDecl& decl) override {
@@ -715,10 +717,11 @@ class QCircuitBuilder final : public ast::Visitor {
     }
 
     void visit(ast::AncillaDecl& decl) override {
+        static constexpr char func_name[] = "qpp:qasm::QCircuitBuilder::visit()";
+
         std::stringstream context;
         context << "Ancilla declarations not supported : " << decl.pos();
-        throw exception::NotImplemented("qpp:qasm::QCircuitBuilder::visit()",
-                                        context.str());
+        throw exception::NotImplemented(func_name, context.str());
     }
 
     // Program

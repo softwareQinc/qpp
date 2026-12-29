@@ -193,10 +193,12 @@ class Gates final : public internal::Singleton<const Gates> // const Singleton
      * @return Generalized Z gate for qudits
      */
     cmat Zd(idx D = 2) const {
+        static constexpr char func_name[] = "qpp::Gates::Zd()";
+
         // EXCEPTION CHECKS
         // check valid dimension
         if (D == 0) {
-            throw exception::DimsInvalid("qpp::Gates::Zd()", "D");
+            throw exception::DimsInvalid(func_name, "D");
         }
         // END EXCEPTION CHECKS
 
@@ -219,10 +221,12 @@ class Gates final : public internal::Singleton<const Gates> // const Singleton
      * @return SWAP gate for qudits
      */
     [[qpp::parallel]] cmat SWAPd(idx D = 2) const {
+        static constexpr char func_name[] = "qpp::Gates::SWAPd()";
+
         // EXCEPTION CHECKS
         // check valid dimension
         if (D == 0) {
-            throw exception::DimsInvalid("qpp::Gates::SWAPd()", "D");
+            throw exception::DimsInvalid(func_name, "D");
         }
         // END EXCEPTION CHECKS
 
@@ -256,10 +260,12 @@ class Gates final : public internal::Singleton<const Gates> // const Singleton
      * @return Fourier transform gate for qudits
      */
     [[qpp::parallel]] cmat Fd(idx D = 2) const {
+        static constexpr char func_name[] = "qpp::Gates::Fd()";
+
         // EXCEPTION CHECKS
         // check valid dimension
         if (D == 0) {
-            throw exception::DimsInvalid("qpp::Gates::Fd()", "D");
+            throw exception::DimsInvalid(func_name, "D");
         }
         // END EXCEPTION CHECKS
 
@@ -299,17 +305,19 @@ class Gates final : public internal::Singleton<const Gates> // const Singleton
      * @return Modular multiplication gate
      */
     [[qpp::parallel]] cmat MODMUL(idx a, idx N, idx n) const {
+        static constexpr char func_name[] = "qpp::Gates::MODMUL()";
+
         // check co-primality (unitarity) only in DEBUG version
         assert(gcd(a, N) == 1);
         // EXCEPTION CHECKS
         // check valid arguments
         if (N < 3 || a >= N) {
-            throw exception::OutOfRange("qpp::Gates::MODMUL()", "a/N");
+            throw exception::OutOfRange(func_name, "a/N");
         }
 
         // check enough qubits
         if (n < static_cast<idx>(std::ceil(std::log2(N)))) {
-            throw exception::OutOfRange("qpp::Gates::MODMUL()", "n/N");
+            throw exception::OutOfRange(func_name, "n/N");
         }
         // END EXCEPTION CHECKS
 
@@ -348,10 +356,12 @@ class Gates final : public internal::Singleton<const Gates> // const Singleton
      * @return Generalized X gate for qudits
      */
     cmat Xd(idx D = 2) const {
+        static constexpr char func_name[] = "qpp::Gates::Xd()";
+
         // EXCEPTION CHECKS
         // check valid dimension
         if (D == 0) {
-            throw exception::DimsInvalid("qpp::Gates::Xd()", "D");
+            throw exception::DimsInvalid(func_name, "D");
         }
         // END EXCEPTION CHECKS
 
@@ -373,10 +383,12 @@ class Gates final : public internal::Singleton<const Gates> // const Singleton
      */
     template <typename Derived = cmat>
     Derived Id(idx D = 2) const {
+        static constexpr char func_name[] = "qpp::Gates::Id()";
+
         // EXCEPTION CHECKS
         // check valid dimension
         if (D == 0) {
-            throw exception::DimsInvalid("qpp::Gates::Id()", "D");
+            throw exception::DimsInvalid(func_name, "D");
         }
         // END EXCEPTION CHECKS
 
@@ -399,33 +411,34 @@ class Gates final : public internal::Singleton<const Gates> // const Singleton
     dyn_mat<typename Derived::Scalar> GATE(const Eigen::MatrixBase<Derived>& A,
                                            const std::vector<idx>& target,
                                            const std::vector<idx>& dims) const {
+        static constexpr char func_name[] = "qpp::Gates::GATE()";
+
         const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
         // EXCEPTION CHECKS
         // check matrix zero-size
         if (!internal::check_nonzero_size(rA)) {
-            throw exception::ZeroSize("qpp::Gates::GATE()", "A");
+            throw exception::ZeroSize(func_name, "A");
         }
 
         // check square matrix
         if (!internal::check_square_mat(rA)) {
-            throw exception::MatrixNotSquare("qpp::Gates::GATE()", "A");
+            throw exception::MatrixNotSquare(func_name, "A");
         }
 
         // check zero-size
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::Gates::GATE()", "target");
+            throw exception::ZeroSize(func_name, "target");
         }
 
         // check that dims is a valid dimension vector
         if (!internal::check_dims(dims)) {
-            throw exception::DimsInvalid("qpp::Gates::GATE()", "dims");
+            throw exception::DimsInvalid(func_name, "dims");
         }
 
         // check that target is valid w.r.t. dims
         if (!internal::check_subsys_match_dims(target, dims)) {
-            throw exception::SubsysMismatchDims("qpp::Gates::GATE()",
-                                                "dims/target");
+            throw exception::SubsysMismatchDims(func_name, "dims/target");
         }
 
         // check that target list match the dimension of the matrix
@@ -437,8 +450,7 @@ class Gates final : public internal::Singleton<const Gates> // const Singleton
         }
 
         if (rA.rows() != static_cast<Index>(DA)) {
-            throw exception::MatrixMismatchSubsys("qpp::Gates::GATE()",
-                                                  "A/dims/target");
+            throw exception::MatrixMismatchSubsys(func_name, "A/dims/target");
         }
         // END EXCEPTION CHECKS
 
@@ -549,10 +561,12 @@ class Gates final : public internal::Singleton<const Gates> // const Singleton
     dyn_mat<typename Derived::Scalar> GATE(const Eigen::MatrixBase<Derived>& A,
                                            const std::vector<idx>& target,
                                            idx n, idx d = 2) const {
+        static constexpr char func_name[] = "qpp::Gates::GATE()";
+
         // EXCEPTION CHECKS
         // check valid local dimension
         if (d == 0) {
-            throw exception::DimsInvalid("qpp::Gates::GATE()", "d");
+            throw exception::DimsInvalid(func_name, "d");
         }
         // END EXCEPTION CHECKS
 
@@ -582,35 +596,37 @@ class Gates final : public internal::Singleton<const Gates> // const Singleton
     CTRL(const Eigen::MatrixBase<Derived>& A, const std::vector<idx>& ctrl,
          const std::vector<idx>& target, idx n, idx d = 2,
          std::optional<std::vector<idx>> shift = std::nullopt) const {
+        static constexpr char func_name[] = "qpp::Gates::CTRL()";
+
         const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
         // EXCEPTION CHECKS
         // check matrix zero-size
         if (!internal::check_nonzero_size(rA)) {
-            throw exception::ZeroSize("qpp::Gates::CTRL()", "A");
+            throw exception::ZeroSize(func_name, "A");
         }
 
         // check square matrix
         if (!internal::check_square_mat(rA)) {
-            throw exception::MatrixNotSquare("qpp::Gates::CTRL()", "A");
+            throw exception::MatrixNotSquare(func_name, "A");
         }
 
         // check lists zero-size
         if (ctrl.empty()) {
-            throw exception::ZeroSize("qpp::Gates::CTRL()", "ctrl");
+            throw exception::ZeroSize(func_name, "ctrl");
         }
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::Gates::CTRL()", "target");
+            throw exception::ZeroSize(func_name, "target");
         }
 
         // check out of range
         if (n == 0) {
-            throw exception::OutOfRange("qpp::Gates::CTRL()", "n");
+            throw exception::OutOfRange(func_name, "n");
         }
 
         // check valid local dimension
         if (d == 0) {
-            throw exception::DimsInvalid("qpp::Gates::CTRL()", "d");
+            throw exception::DimsInvalid(func_name, "d");
         }
 
         // ctrl + gate subsystem vector
@@ -624,8 +640,7 @@ class Gates final : public internal::Singleton<const Gates> // const Singleton
         for (idx elem_ctrl : ctrl) {
             for (idx elem_target : target) {
                 if (elem_ctrl == elem_target) {
-                    throw exception::OutOfRange("qpp::Gates::CTRL()",
-                                                "ctrl/target");
+                    throw exception::OutOfRange(func_name, "ctrl/target");
                 }
             }
         }
@@ -634,25 +649,23 @@ class Gates final : public internal::Singleton<const Gates> // const Singleton
         // check that ctrl + gate subsystem is valid
         // with respect to local dimensions
         if (!internal::check_subsys_match_dims(ctrlgate, dims)) {
-            throw exception::SubsysMismatchDims("qpp::Gates::CTRL()",
-                                                "ctrl/dims");
+            throw exception::SubsysMismatchDims(func_name, "ctrl/dims");
         }
 
         // check that target list match the dimension of the matrix
         idx DA = rA.rows();
         if (DA != internal::ipow_rounded<idx>(d, target.size())) {
-            throw exception::MatrixMismatchSubsys("qpp::Gates::CTRL()",
-                                                  "A/d/target");
+            throw exception::MatrixMismatchSubsys(func_name, "A/d/target");
         }
 
         // check shift
         if (shift.has_value() && (shift.value().size() != ctrl.size())) {
-            throw exception::SizeMismatch("qpp::Gates::CTRL()", "ctrl/shift");
+            throw exception::SizeMismatch(func_name, "ctrl/shift");
         }
         if (shift.has_value()) {
             for (idx& elem : shift.value()) {
                 if (elem >= d) {
-                    throw exception::OutOfRange("qpp::Gates::CTRL()", "shift");
+                    throw exception::OutOfRange(func_name, "shift");
                 }
                 // invert shift mod D
                 elem = (d - elem) % d;
@@ -736,33 +749,34 @@ class Gates final : public internal::Singleton<const Gates> // const Singleton
     dyn_mat<typename Derived::Scalar>
     expandout(const Eigen::MatrixBase<Derived>& A, idx pos,
               const std::vector<idx>& dims) const {
+        static constexpr char func_name[] = "qpp::Gates::expandout()";
+
         const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
         // EXCEPTION CHECKS
         // check zero-size
         if (!internal::check_nonzero_size(rA)) {
-            throw exception::ZeroSize("qpp::Gates::expandout()", "A");
+            throw exception::ZeroSize(func_name, "A");
         }
 
         // check that dims is a valid dimension vector
         if (!internal::check_dims(dims)) {
-            throw exception::DimsInvalid("qpp::Gates::expandout()", "dims");
+            throw exception::DimsInvalid(func_name, "dims");
         }
 
         // check square matrix
         if (!internal::check_square_mat(rA)) {
-            throw exception::MatrixNotSquare("qpp::Gates::expandout()", "A");
+            throw exception::MatrixNotSquare(func_name, "A");
         }
 
         // check that position is valid
         if (pos + 1 > static_cast<idx>(dims.size())) {
-            throw exception::OutOfRange("qpp::Gates::expandout()", "dims/pos");
+            throw exception::OutOfRange(func_name, "dims/pos");
         }
 
         // check that dims[pos] match the dimension of A
         if (static_cast<idx>(rA.rows()) != dims[pos]) {
-            throw exception::DimsMismatchMatrix("qpp::Gates::expandout()",
-                                                "A/dims");
+            throw exception::DimsMismatchMatrix(func_name, "A/dims");
         }
         // END EXCEPTION CHECKS
 
@@ -817,15 +831,17 @@ class Gates final : public internal::Singleton<const Gates> // const Singleton
     dyn_mat<typename Derived::Scalar>
     expandout(const Eigen::MatrixBase<Derived>& A, idx pos, idx n,
               idx d = 2) const {
+        static constexpr char func_name[] = "qpp::Gates::expandout()";
+
         // EXCEPTION CHECKS
         // check zero size
         if (!internal::check_nonzero_size(A)) {
-            throw exception::ZeroSize("qpp::Gates::expandout()", "A");
+            throw exception::ZeroSize(func_name, "A");
         }
 
         // check valid dims
         if (d == 0) {
-            throw exception::DimsInvalid("qpp::Gates::expandout()", "d");
+            throw exception::DimsInvalid(func_name, "d");
         }
         // END EXCEPTION CHECKS
 
@@ -844,10 +860,12 @@ class Gates final : public internal::Singleton<const Gates> // const Singleton
      * @return Optional name of the gate
      */
     std::optional<std::string> get_name(const cmat& U) const {
+        static constexpr char func_name[] = "qpp::Gates::get_name()";
+
         // EXCEPTION CHECKS
         // check zero size
         if (!internal::check_nonzero_size(U)) {
-            throw exception::ZeroSize("qpp::Gates::get_name()", "U");
+            throw exception::ZeroSize(func_name, "U");
         }
 
         // check square matrix

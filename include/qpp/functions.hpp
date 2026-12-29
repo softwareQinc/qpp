@@ -40,6 +40,7 @@
 #include <numeric>
 #include <optional>
 #include <stdexcept>
+#include <string>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -63,12 +64,14 @@ namespace qpp {
 template <typename Derived>
 dyn_mat<typename Derived::Scalar>
 transpose(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::transpose()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::transpose()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -85,12 +88,14 @@ transpose(const Eigen::MatrixBase<Derived>& A) {
 template <typename Derived>
 dyn_mat<typename Derived::Scalar>
 conjugate(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::conjugate()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::conjugate()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -106,12 +111,14 @@ conjugate(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 dyn_mat<typename Derived::Scalar> adjoint(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::adjoint()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::adjoint()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -127,17 +134,19 @@ dyn_mat<typename Derived::Scalar> adjoint(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 dyn_mat<typename Derived::Scalar> inverse(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::inverse()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::inverse()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::inverse()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -152,17 +161,19 @@ dyn_mat<typename Derived::Scalar> inverse(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 typename Derived::Scalar trace(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::trace()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::trace()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::trace()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -178,17 +189,19 @@ typename Derived::Scalar trace(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 typename Derived::Scalar det(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::det()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::det()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::det()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -206,17 +219,19 @@ typename Derived::Scalar det(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 typename Derived::Scalar logdet(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::logdet()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::logdet()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::logdet()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -241,12 +256,14 @@ typename Derived::Scalar logdet(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 typename Derived::Scalar sum(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::sum()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::sum()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -262,12 +279,14 @@ typename Derived::Scalar sum(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 typename Derived::Scalar prod(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::prod()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::prod()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -282,12 +301,14 @@ typename Derived::Scalar prod(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 realT norm(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::norm()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::norm()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -304,12 +325,14 @@ realT norm(const Eigen::MatrixBase<Derived>& A) {
 template <typename Derived>
 dyn_mat<typename Derived::Scalar>
 normalize(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::normalize()";
+
     const auto& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::normalize()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -318,17 +341,19 @@ normalize(const Eigen::MatrixBase<Derived>& A) {
     if (internal::check_vector(rA)) {
         realT normA = norm(rA);
         if (normA == 0) {
-            throw std::overflow_error("qpp::normalize(): Division by zero!");
+            throw std::overflow_error(std::string{func_name} +
+                                      ": Division by zero!");
         }
         result = rA / normA;
     } else if (internal::check_square_mat(rA)) {
         typename Derived::Scalar traceA = trace(rA);
         if (std::abs(traceA) == 0) {
-            throw std::overflow_error("qpp::normalize(): Division by zero!");
+            throw std::overflow_error(std::string{func_name} +
+                                      ": Division by zero!");
         }
         result = rA / trace(rA);
     } else {
-        throw exception::MatrixNotSquareNorVector("qpp::normalize()", "A");
+        throw exception::MatrixNotSquareNorVector(func_name, "A");
     }
 
     return result;
@@ -345,17 +370,19 @@ normalize(const Eigen::MatrixBase<Derived>& A) {
 template <typename Derived>
 [[qpp::critical]] std::pair<dyn_col_vect<cplx>, cmat>
 eig(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::eig()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::eig()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::eig()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -373,17 +400,19 @@ eig(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 dyn_col_vect<cplx> evals(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::evals()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::evals()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::evals()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -399,17 +428,19 @@ dyn_col_vect<cplx> evals(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 cmat evects(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::evects()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::evects()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::evects()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -429,17 +460,19 @@ cmat evects(const Eigen::MatrixBase<Derived>& A) {
 template <typename Derived>
 [[qpp::critical]] std::pair<dyn_col_vect<realT>, cmat>
 heig(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::heig()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::heig()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::heig()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -457,17 +490,19 @@ heig(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 dyn_col_vect<realT> hevals(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::hevals()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::hevals()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::hevals()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -483,17 +518,19 @@ dyn_col_vect<realT> hevals(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 cmat hevects(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::hevects()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::hevects()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::hevects()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -512,12 +549,14 @@ cmat hevects(const Eigen::MatrixBase<Derived>& A) {
 template <typename Derived>
 [[qpp::critical]] std::tuple<cmat, dyn_col_vect<realT>, cmat>
 svd(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::svd()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::svd()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -536,12 +575,14 @@ svd(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 dyn_col_vect<realT> svals(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::svals()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::svals()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -557,12 +598,14 @@ dyn_col_vect<realT> svals(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 [[qpp::critical]] cmat svdU(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::svdU()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::svdU()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -578,12 +621,14 @@ template <typename Derived>
  */
 template <typename Derived>
 [[qpp::critical]] cmat svdV(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::svdV()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::svdV()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -610,17 +655,19 @@ template <typename Derived>
  */
 template <typename Derived, typename Callable>
 [[qpp::critical]] cmat funm(const Eigen::MatrixBase<Derived>& A, Callable&& f) {
+    static constexpr char func_name[] = "qpp::funm()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::funm()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::funm()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -661,17 +708,19 @@ template <typename Derived>
  */
 template <typename Derived>
 cmat sqrtm(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::sqrtm()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::sqrtm()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::sqrtm()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -686,17 +735,19 @@ cmat sqrtm(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 cmat absm(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::absm()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::absm()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::absm()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -711,17 +762,19 @@ cmat absm(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 cmat expm(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::expm()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::expm()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::expm()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -736,17 +789,19 @@ cmat expm(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 cmat logm(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::logm()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::logm()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::logm()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -761,17 +816,19 @@ cmat logm(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 cmat sinm(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::sinm()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::sinm()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::sinm()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -786,17 +843,19 @@ cmat sinm(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 cmat cosm(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::cosm()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::cosm()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::cosm()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -816,17 +875,19 @@ cmat cosm(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 cmat spectralpowm(const Eigen::MatrixBase<Derived>& A, const cplx z) {
+    static constexpr char func_name[] = "qpp::spectralpowm()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::spectralpowm()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::spectralpowm()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -862,15 +923,17 @@ cmat spectralpowm(const Eigen::MatrixBase<Derived>& A, const cplx z) {
 template <typename Derived>
 dyn_mat<typename Derived::Scalar> powm(const Eigen::MatrixBase<Derived>& A,
                                        idx n) {
+    static constexpr char func_name[] = "qpp::powm()";
+
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(A)) {
-        throw exception::ZeroSize("qpp::powm()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(A)) {
-        throw exception::MatrixNotSquare("qpp::powm()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -910,15 +973,17 @@ dyn_mat<typename Derived::Scalar> powm(const Eigen::MatrixBase<Derived>& A,
  */
 template <typename Derived>
 realT schatten(const Eigen::MatrixBase<Derived>& A, realT p) {
+    static constexpr char func_name[] = "qpp::schatten()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::schatten()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     if (p < 1) {
-        throw exception::OutOfRange("qpp::schatten()", "p");
+        throw exception::OutOfRange(func_name, "p");
     }
     // END EXCEPTION CHECKS
 
@@ -978,27 +1043,29 @@ cmat sqrtm_psd(const Eigen::MatrixBase<Derived>& A) {
 template <typename Derived1, typename Derived2>
 realT fidelity(const Eigen::MatrixBase<Derived1>& A,
                const Eigen::MatrixBase<Derived2>& B) {
+    static constexpr char func_name[] = "qpp::fidelity()";
+
     const dyn_mat<typename Derived1::Scalar>& rA = A.derived();
     const dyn_mat<typename Derived2::Scalar>& rB = B.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::fidelity()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     if (!internal::check_nonzero_size(rB)) {
-        throw exception::ZeroSize("qpp::fidelity()", "B");
+        throw exception::ZeroSize(func_name, "B");
     }
     // check kets or density matrices
     if (!internal::check_cvector(rA) && !internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquareNorCvector("qpp::fidelity()", "A");
+        throw exception::MatrixNotSquareNorCvector(func_name, "A");
     }
     if (!internal::check_cvector(rB) && !internal::check_square_mat(rB)) {
-        throw exception::MatrixNotSquareNorCvector("qpp::fidelity()", "B");
+        throw exception::MatrixNotSquareNorCvector(func_name, "B");
     }
     // check equal dimensions
     if (rA.rows() != rB.rows()) {
-        throw exception::DimsNotEqual("qpp::fidelity()", "A/B");
+        throw exception::DimsNotEqual(func_name, "A/B");
     }
     // END EXCEPTION CHECKS
 
@@ -1042,29 +1109,29 @@ realT fidelity(const Eigen::MatrixBase<Derived1>& A,
 template <typename Derived1, typename Derived2>
 realT trace_distance(const Eigen::MatrixBase<Derived1>& A,
                      const Eigen::MatrixBase<Derived2>& B) {
+    static constexpr char func_name[] = "qpp::trace_distance()";
+
     const dyn_mat<typename Derived1::Scalar>& rA = A.derived();
     const dyn_mat<typename Derived2::Scalar>& rB = B.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::trace_distance()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     if (!internal::check_nonzero_size(rB)) {
-        throw exception::ZeroSize("qpp::trace_distance()", "B");
+        throw exception::ZeroSize(func_name, "B");
     }
     // check kets or density matrices
     if (!internal::check_cvector(rA) && !internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquareNorCvector("qpp::trace_distance()",
-                                                   "A");
+        throw exception::MatrixNotSquareNorCvector(func_name, "A");
     }
     if (!internal::check_cvector(rB) && !internal::check_square_mat(rB)) {
-        throw exception::MatrixNotSquareNorCvector("qpp::trace_distance()",
-                                                   "B");
+        throw exception::MatrixNotSquareNorCvector(func_name, "B");
     }
     // check equal dimensions
     if (rA.rows() != rB.rows()) {
-        throw exception::DimsNotEqual("qpp::trace_distance()", "A/B");
+        throw exception::DimsNotEqual(func_name, "A/B");
     }
     // END EXCEPTION CHECKS
 
@@ -1105,16 +1172,18 @@ realT trace_distance(const Eigen::MatrixBase<Derived1>& A,
  */
 template <typename Derived>
 realT purity(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::purity()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::purity()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // check ket or density matrix
     if (!internal::check_cvector(rA) && !internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquareNorCvector("qpp::purity()", "A");
+        throw exception::MatrixNotSquareNorCvector(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -1141,12 +1210,14 @@ template <typename OutputScalar, typename Derived>
 [[qpp::parallel]] dyn_mat<OutputScalar>
 cwise(const Eigen::MatrixBase<Derived>& A,
       OutputScalar (*f)(typename Derived::Scalar)) {
+    static constexpr char func_name[] = "qpp::cwise()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::cwise()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -1207,14 +1278,16 @@ template <typename T, typename... Args>
 template <typename Derived>
 [[qpp::critical]] dyn_mat<typename Derived::Scalar>
 kron(const std::vector<Derived>& As) {
+    static constexpr char func_name[] = "qpp::kron()";
+
     // EXCEPTION CHECKS
     if (As.empty()) {
-        throw exception::ZeroSize("qpp::kron()", "As");
+        throw exception::ZeroSize(func_name, "As");
     }
 
     for (auto&& elem : As) {
         if (!internal::check_nonzero_size(elem)) {
-            throw exception::ZeroSize("qpp::kron()", "A");
+            throw exception::ZeroSize(func_name, "A");
         }
     }
     // END EXCEPTION CHECKS
@@ -1256,17 +1329,19 @@ kron(const std::initializer_list<Derived>& As) {
 template <typename Derived>
 dyn_mat<typename Derived::Scalar> kronpow(const Eigen::MatrixBase<Derived>& A,
                                           idx n) {
+    static constexpr char func_name[] = "qpp::kronpow()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::kronpow()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check out of range
     if (n == 0) {
-        throw exception::OutOfRange("qpp::kronpow()", "n");
+        throw exception::OutOfRange(func_name, "n");
     }
     // END EXCEPTION CHECKS
 
@@ -1315,14 +1390,16 @@ dyn_mat<typename T::Scalar> dirsum(const T& head, const Args&... tail) {
  */
 template <typename Derived>
 dyn_mat<typename Derived::Scalar> dirsum(const std::vector<Derived>& As) {
+    static constexpr char func_name[] = "qpp::dirsum()";
+
     // EXCEPTION CHECKS
     if (As.empty()) {
-        throw exception::ZeroSize("qpp::dirsum()", "As");
+        throw exception::ZeroSize(func_name, "As");
     }
 
     for (auto&& elem : As) {
         if (!internal::check_nonzero_size(elem)) {
-            throw exception::ZeroSize("qpp::dirsum()", "A");
+            throw exception::ZeroSize(func_name, "A");
         }
     }
     // END EXCEPTION CHECKS
@@ -1374,17 +1451,19 @@ dirsum(const std::initializer_list<Derived>& As) {
 template <typename Derived>
 dyn_mat<typename Derived::Scalar> dirsumpow(const Eigen::MatrixBase<Derived>& A,
                                             idx n) {
+    static constexpr char func_name[] = "qpp::dirsumpow()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::dirsumpow()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check out of range
     if (n == 0) {
-        throw exception::OutOfRange("qpp::dirsumpow()", "n");
+        throw exception::OutOfRange(func_name, "n");
     }
     // END EXCEPTION CHECKS
 
@@ -1407,6 +1486,8 @@ dyn_mat<typename Derived::Scalar> dirsumpow(const Eigen::MatrixBase<Derived>& A,
 template <typename Derived>
 dyn_mat<typename Derived::Scalar> reshape(const Eigen::MatrixBase<Derived>& A,
                                           idx rows, idx cols) {
+    static constexpr char func_name[] = "qpp::reshape()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     idx Arows = static_cast<idx>(rA.rows());
@@ -1415,11 +1496,11 @@ dyn_mat<typename Derived::Scalar> reshape(const Eigen::MatrixBase<Derived>& A,
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::reshape()");
+        throw exception::ZeroSize(func_name);
     }
 
     if (Arows * Acols != rows * cols) {
-        throw exception::SizeMismatch("qpp::reshape()", "A");
+        throw exception::SizeMismatch(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -1442,34 +1523,36 @@ dyn_mat<typename Derived::Scalar> reshape(const Eigen::MatrixBase<Derived>& A,
 template <typename Derived1, typename Derived2>
 dyn_mat<typename Derived1::Scalar> comm(const Eigen::MatrixBase<Derived1>& A,
                                         const Eigen::MatrixBase<Derived2>& B) {
+    static constexpr char func_name[] = "qpp::comm()";
+
     const dyn_mat<typename Derived1::Scalar>& rA = A.derived();
     const dyn_mat<typename Derived2::Scalar>& rB = B.derived();
 
     // EXCEPTION CHECKS
     // check types
     if (!std::is_same_v<typename Derived1::Scalar, typename Derived2::Scalar>) {
-        throw exception::TypeMismatch("qpp::comm()", "A/B");
+        throw exception::TypeMismatch(func_name, "A/B");
     }
 
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::comm()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     if (!internal::check_nonzero_size(rB)) {
-        throw exception::ZeroSize("qpp::comm()", "B");
+        throw exception::ZeroSize(func_name, "B");
     }
 
     // check square matrices
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::comm()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     if (!internal::check_square_mat(rB)) {
-        throw exception::MatrixNotSquare("qpp::comm()", "B");
+        throw exception::MatrixNotSquare(func_name, "B");
     }
 
     // check equal dimensions
     if (rA.rows() != rB.rows()) {
-        throw exception::DimsNotEqual("qpp::comm()", "A/B");
+        throw exception::DimsNotEqual(func_name, "A/B");
     }
     // END EXCEPTION CHECKS
 
@@ -1492,34 +1575,36 @@ template <typename Derived1, typename Derived2>
 dyn_mat<typename Derived1::Scalar>
 anticomm(const Eigen::MatrixBase<Derived1>& A,
          const Eigen::MatrixBase<Derived2>& B) {
+    static constexpr char func_name[] = "qpp::anticomm()";
+
     const dyn_mat<typename Derived1::Scalar>& rA = A.derived();
     const dyn_mat<typename Derived2::Scalar>& rB = B.derived();
 
     // EXCEPTION CHECKS
     // check types
     if (!std::is_same_v<typename Derived1::Scalar, typename Derived2::Scalar>) {
-        throw exception::TypeMismatch("qpp::anticomm()", "A/B");
+        throw exception::TypeMismatch(func_name, "A/B");
     }
 
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::anticomm()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     if (!internal::check_nonzero_size(rB)) {
-        throw exception::ZeroSize("qpp::anticomm()", "B");
+        throw exception::ZeroSize(func_name, "B");
     }
 
     // check square matrices
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::anticomm()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     if (!internal::check_square_mat(rB)) {
-        throw exception::MatrixNotSquare("qpp::anticomm()", "B");
+        throw exception::MatrixNotSquare(func_name, "B");
     }
 
     // check equal dimensions
     if (rA.rows() != rB.rows()) {
-        throw exception::DimsNotEqual("qpp::anticomm()", "A/B");
+        throw exception::DimsNotEqual(func_name, "A/B");
     }
     // END EXCEPTION CHECKS
 
@@ -1537,17 +1622,19 @@ anticomm(const Eigen::MatrixBase<Derived1>& A,
  */
 template <typename Derived>
 dyn_mat<typename Derived::Scalar> prj(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::prj()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::prj()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check column vector
     if (!internal::check_cvector(rA)) {
-        throw exception::MatrixNotCvector("qpp::prj()", "A");
+        throw exception::MatrixNotCvector(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -1568,27 +1655,29 @@ dyn_mat<typename Derived::Scalar> prj(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename Derived>
 dyn_mat<typename Derived::Scalar> grams(const std::vector<Derived>& As) {
+    static constexpr char func_name[] = "qpp::grams()";
+
     // EXCEPTION CHECKS
     // check empty list
     if (!internal::check_nonzero_size(As)) {
-        throw exception::ZeroSize("qpp::grams()", "As");
+        throw exception::ZeroSize(func_name, "As");
     }
 
     for (auto&& elem : As) {
         if (!internal::check_nonzero_size(elem)) {
-            throw exception::ZeroSize("qpp::grams()", "A");
+            throw exception::ZeroSize(func_name, "A");
         }
     }
 
     // check that As[0] is a column vector
     if (!internal::check_cvector(As[0])) {
-        throw exception::MatrixNotCvector("qpp::grams()", "As[0]");
+        throw exception::MatrixNotCvector(func_name, "As[0]");
     }
 
     // now check that all the rest match the size of the first vector
     for (auto&& elem : As) {
         if (elem.rows() != As[0].rows() || elem.cols() != 1) {
-            throw exception::DimsNotEqual("qpp::grams()", "A");
+            throw exception::DimsNotEqual(func_name, "A");
         }
     }
     // END EXCEPTION CHECKS
@@ -1654,11 +1743,13 @@ grams(const std::initializer_list<Derived>& As) {
  */
 template <typename Derived>
 dyn_mat<typename Derived::Scalar> grams(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::grams()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::grams()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -1686,32 +1777,34 @@ dyn_mat<typename Derived::Scalar> grams(const Eigen::MatrixBase<Derived>& A) {
  */
 template <typename T, typename U = T, typename V = T>
 [[qpp::critical]] std::vector<V> n2multiidx(T n, const std::vector<U>& dims) {
+    static constexpr char func_name[] = "qpp::n2multiidx()";
+
     // EXCEPTION CHECKS
     static_assert(std::is_integral_v<T>, "T must be an integral value");
     static_assert(std::is_integral_v<U>, "U must be an integral value");
     static_assert(std::is_integral_v<V>, "V must be an integral value");
 
     if (n < 0) {
-        throw exception::OutOfRange("qpp::n2multiidx()", "n");
+        throw exception::OutOfRange(func_name, "n");
     }
 
     if (dims.size() > internal::maxn) {
-        throw exception::OutOfRange("qpp::n2multiidx()", "dims/maxn");
+        throw exception::OutOfRange(func_name, "dims/maxn");
     }
 
     for (auto val : dims) {
         if (val < 0) {
-            throw exception::OutOfRange("qpp::n2multiidx()", "dims");
+            throw exception::OutOfRange(func_name, "dims");
         }
     }
 
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::n2multiidx()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
 
     if (n >= std::accumulate(dims.begin(), dims.end(), static_cast<T>(1),
                              std::multiplies<>{})) {
-        throw exception::OutOfRange("qpp::n2multiidx()", "n");
+        throw exception::OutOfRange(func_name, "n");
     }
     // END EXCEPTION CHECKS
 
@@ -1738,6 +1831,8 @@ template <typename T, typename U = T, typename V = T>
 template <typename V, typename T = V, typename U = T>
 [[qpp::critical]] T multiidx2n(const std::vector<V>& midx,
                                const std::vector<U>& dims) {
+    static constexpr char func_name[] = "qpp::multiidx2n()";
+
     static_assert(std::is_integral_v<T>, "T must be an integral value");
     static_assert(std::is_integral_v<U>, "U must be an integral value");
     static_assert(std::is_integral_v<V>, "V must be an integral value");
@@ -1745,31 +1840,31 @@ template <typename V, typename T = V, typename U = T>
     // EXCEPTION CHECKS
     for (auto val : midx) {
         if (val < 0) {
-            throw exception::OutOfRange("qpp::multiidx2n()", "midx");
+            throw exception::OutOfRange(func_name, "midx");
         }
     }
 
     for (auto val : dims) {
         if (val < 0) {
-            throw exception::OutOfRange("qpp::multiidx2n()", "dims");
+            throw exception::OutOfRange(func_name, "dims");
         }
     }
 
     if (midx.size() != dims.size()) {
-        throw exception::SizeMismatch("qpp::multiidx2n()", "dims/midx");
+        throw exception::SizeMismatch(func_name, "dims/midx");
     }
 
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::multiidx2n()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
 
     if (dims.size() > internal::maxn) {
-        throw exception::OutOfRange("qpp::multiidx2n()", "dims/maxn");
+        throw exception::OutOfRange(func_name, "dims/maxn");
     }
 
     for (idx i = 0; i < static_cast<idx>(dims.size()); ++i) {
         if (static_cast<idx>(midx[i]) >= dims[i]) {
-            throw exception::OutOfRange("qpp::multiidx2n()", "dims/midx");
+            throw exception::OutOfRange(func_name, "dims/midx");
         }
     }
     // END EXCEPTION CHECKS
@@ -1790,6 +1885,8 @@ template <typename V, typename T = V, typename U = T>
  * @return Multi-partite qudit state vector, as a complex dynamic column vector
  */
 inline ket mket(const std::vector<idx>& mask, const std::vector<idx>& dims) {
+    static constexpr char func_name[] = "qpp::mket()";
+
     idx n = mask.size();
 
     idx D = std::accumulate(dims.begin(), dims.end(), static_cast<idx>(1),
@@ -1798,20 +1895,20 @@ inline ket mket(const std::vector<idx>& mask, const std::vector<idx>& dims) {
     // EXCEPTION CHECKS
     // check zero size
     if (n == 0) {
-        throw exception::ZeroSize("qpp::mket()", "mask");
+        throw exception::ZeroSize(func_name, "mask");
     }
     // check valid dims
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::mket()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
     // check mask and dims have the same size
     if (mask.size() != dims.size()) {
-        throw exception::SizeMismatch("qpp::mket()", "dims/mask");
+        throw exception::SizeMismatch(func_name, "dims/mask");
     }
     // check mask is a valid vector
     for (idx i = 0; i < n; ++i) {
         if (mask[i] >= dims[i]) {
-            throw exception::SubsysMismatchDims("qpp::mket()", "dims/mask");
+            throw exception::SubsysMismatchDims(func_name, "dims/mask");
         }
     }
     // END EXCEPTION CHECKS
@@ -1837,24 +1934,26 @@ inline ket mket(const std::vector<idx>& mask, const std::vector<idx>& dims) {
  * @return Multi-partite qudit state vector, as a complex dynamic column vector
  */
 inline ket mket(const std::vector<idx>& mask, idx d = 2) {
+    static constexpr char func_name[] = "qpp::mket()";
+
     idx n = mask.size();
     idx D = internal::ipow_rounded(d, n);
 
     // EXCEPTION CHECKS
     // check zero size
     if (n == 0) {
-        throw exception::ZeroSize("qpp::mket()", "mask");
+        throw exception::ZeroSize(func_name, "mask");
     }
 
     // check valid dims
     if (d == 0) {
-        throw exception::DimsInvalid("qpp::mket()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
 
     // check mask is a valid vector
     for (idx i = 0; i < n; ++i) {
         if (mask[i] >= d) {
-            throw exception::SubsysMismatchDims("qpp::mket()", "d/mask");
+            throw exception::SubsysMismatchDims(func_name, "d/mask");
         }
     }
     // END EXCEPTION CHECKS
@@ -1882,6 +1981,8 @@ inline ket mket(const std::vector<idx>& mask, idx d = 2) {
  * matrix
  */
 inline cmat mprj(const std::vector<idx>& mask, const std::vector<idx>& dims) {
+    static constexpr char func_name[] = "qpp::mprj()";
+
     idx n = mask.size();
 
     idx D = std::accumulate(dims.begin(), dims.end(), static_cast<idx>(1),
@@ -1890,20 +1991,20 @@ inline cmat mprj(const std::vector<idx>& mask, const std::vector<idx>& dims) {
     // EXCEPTION CHECKS
     // check zero size
     if (n == 0) {
-        throw exception::ZeroSize("qpp::mprj()", "mask");
+        throw exception::ZeroSize(func_name, "mask");
     }
     // check valid dims
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::mprj()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
     // check mask and dims have the same size
     if (mask.size() != dims.size()) {
-        throw exception::SizeMismatch("qpp::mprj()", "dims/mask");
+        throw exception::SizeMismatch(func_name, "dims/mask");
     }
     // check mask is a valid vector
     for (idx i = 0; i < n; ++i) {
         if (mask[i] >= dims[i]) {
-            throw exception::SubsysMismatchDims("qpp::mprj()", "dims/mask");
+            throw exception::SubsysMismatchDims(func_name, "dims/mask");
         }
     }
     // END EXCEPTION CHECKS
@@ -1930,24 +2031,26 @@ inline cmat mprj(const std::vector<idx>& mask, const std::vector<idx>& dims) {
  * matrix
  */
 inline cmat mprj(const std::vector<idx>& mask, idx d = 2) {
+    static constexpr char func_name[] = "qpp::mprj()";
+
     idx n = mask.size();
     idx D = internal::ipow_rounded(d, n);
 
     // EXCEPTION CHECKS
     // check zero size
     if (n == 0) {
-        throw exception::ZeroSize("qpp::mprj()", "mask");
+        throw exception::ZeroSize(func_name, "mask");
     }
 
     // check valid dims
     if (d == 0) {
-        throw exception::DimsInvalid("qpp::mprj()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
 
     // check mask is a valid vector
     for (idx i = 0; i < n; ++i) {
         if (mask[i] >= d) {
-            throw exception::SubsysMismatchDims("qpp::mprj()", "d/mask");
+            throw exception::SubsysMismatchDims(func_name, "d/mask");
         }
     }
     // END EXCEPTION CHECKS
@@ -2005,12 +2108,14 @@ abssq(const Container& c,
 */
 template <typename Derived>
 std::vector<realT> abssq(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::abssq()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::abssq()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -2129,16 +2234,18 @@ T prod(const std::initializer_list<T>& Ts) {
 template <typename Derived>
 dyn_col_vect<typename Derived::Scalar>
 rho2pure(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::rho2pure()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::rho2pure()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::rho2pure()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -2167,13 +2274,15 @@ rho2pure(const Eigen::MatrixBase<Derived>& A) {
  * \f$\{0, 1, \ldots, n - 1\}\f$
  */
 inline std::vector<idx> complement(std::vector<idx> subsys, idx n) {
+    static constexpr char func_name[] = "qpp::complement()";
+
     // EXCEPTION CHECKS
     if (n < static_cast<idx>(subsys.size())) {
-        throw exception::OutOfRange("qpp::complement()", "n");
+        throw exception::OutOfRange(func_name, "n");
     }
     for (idx s : subsys) {
         if (s >= n) {
-            throw exception::OutOfRange("qpp::complement()", "n/subsys");
+            throw exception::OutOfRange(func_name, "n/subsys");
         }
     }
     // END EXCEPTION CHECKS
@@ -2201,12 +2310,14 @@ inline std::vector<idx> complement(std::vector<idx> subsys, idx n) {
  */
 template <typename Derived>
 std::vector<realT> rho2bloch(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::rho2bloch()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check qubit matrix
     if (!internal::check_qubit_matrix(rA)) {
-        throw exception::NotQubitMatrix("qpp::rho2bloch()", "A");
+        throw exception::NotQubitMatrix(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -2231,10 +2342,12 @@ std::vector<realT> rho2bloch(const Eigen::MatrixBase<Derived>& A) {
  * @return Qubit density matrix
  */
 inline cmat bloch2rho(const std::vector<realT>& r) {
+    static constexpr char func_name[] = "qpp::bloch2rho";
+
     // EXCEPTION CHECKS
     // check 3-dimensional vector
     if (r.size() != 3) {
-        throw exception::CustomException("qpp::bloch2rho",
+        throw exception::CustomException(func_name,
                                          "r is not a 3-dimensional vector");
     }
     // END EXCEPTION CHECKS
@@ -2271,27 +2384,29 @@ template <typename Derived>
 std::optional<std::vector<idx>> zket2dits(const Eigen::MatrixBase<Derived>& psi,
                                           const std::vector<idx>& dims,
                                           realT precision = 1e-12) {
+    static constexpr char func_name[] = "qpp::zket2dits()";
+
     const dyn_col_vect<typename Derived::Scalar>& rpsi = psi.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rpsi)) {
-        throw exception::ZeroSize("qpp::zket2dits()", "psi");
+        throw exception::ZeroSize(func_name, "psi");
     }
 
     // check column vector
     if (!internal::check_cvector(rpsi)) {
-        throw exception::MatrixNotCvector("qpp::zket2dits()", "psi");
+        throw exception::MatrixNotCvector(func_name, "psi");
     }
 
     // check that dims is a valid dimension vector
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::zket2dits()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
 
     // check that dims match psi column vector
     if (!internal::check_dims_match_cvect(dims, rpsi)) {
-        throw exception::DimsMismatchCvector("qpp::zket2dits()", "dims/psi");
+        throw exception::DimsMismatchCvector(func_name, "dims/psi");
     }
     // END EXCEPTION CHECKS
 
@@ -2329,17 +2444,19 @@ std::optional<std::vector<idx>> zket2dits(const Eigen::MatrixBase<Derived>& psi,
 template <typename Derived>
 std::optional<std::vector<idx>> zket2dits(const Eigen::MatrixBase<Derived>& psi,
                                           idx d = 2, realT precision = 1e-12) {
+    static constexpr char func_name[] = "qpp::zket2dits()";
+
     const dyn_col_vect<typename Derived::Scalar>& rpsi = psi.derived();
 
     // EXCEPTION CHECKS
     // check zero size
     if (!internal::check_nonzero_size(rpsi)) {
-        throw exception::ZeroSize("qpp::zket2dits()", "psi");
+        throw exception::ZeroSize(func_name, "psi");
     }
 
     // check valid dims
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::zket2dits()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // END EXCEPTION CHECKS
     idx n = internal::get_num_subsys(static_cast<idx>(rpsi.rows()), d);
@@ -2363,6 +2480,8 @@ template <typename Derived>
 dirac_t<typename Derived::Scalar> dirac(const Eigen::MatrixBase<Derived>& A,
                                         std::vector<idx> dims_rows,
                                         std::vector<idx> dims_cols) {
+    static constexpr char func_name[] = "qpp::dirac()";
+
     const auto& rA = A.derived();
 
     // EXCEPTION CHECKS
@@ -2376,17 +2495,17 @@ dirac_t<typename Derived::Scalar> dirac(const Eigen::MatrixBase<Derived>& A,
 
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::dirac()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check row subsystem dimensions
     if (!internal::check_dims(dims_rows)) {
-        throw exception::DimsInvalid("qpp::dirac()", "dims_rows");
+        throw exception::DimsInvalid(func_name, "dims_rows");
     }
 
     // check column subsystem dimensions
     if (!internal::check_dims(dims_cols)) {
-        throw exception::DimsInvalid("qpp::dirac()", "dims_cols");
+        throw exception::DimsInvalid(func_name, "dims_cols");
     }
 
     idx D_rows = prod(dims_rows);
@@ -2395,13 +2514,13 @@ dirac_t<typename Derived::Scalar> dirac(const Eigen::MatrixBase<Derived>& A,
     // check row matching dimensions
     if (D_rows != static_cast<idx>(A.rows())) {
         // check that dims match state column vector
-        throw exception::MatrixMismatchSubsys("qpp::dirac()", "dims_rows/A");
+        throw exception::MatrixMismatchSubsys(func_name, "dims_rows/A");
     }
 
     // check column matching dimensions
     if (D_cols != static_cast<idx>(A.cols())) {
         // check that dims match state column vector
-        throw exception::MatrixMismatchSubsys("qpp::dirac()", "dims_cols/A");
+        throw exception::MatrixMismatchSubsys(func_name, "dims_cols/A");
     }
     // END EXCEPTION CHECKS
 
@@ -2470,16 +2589,18 @@ dirac_t<typename Derived::Scalar> dirac(const Eigen::MatrixBase<Derived>& A,
 template <typename Derived>
 dirac_t<typename Derived::Scalar> dirac(const Eigen::MatrixBase<Derived>& A,
                                         idx d = 2) {
+    static constexpr char func_name[] = "qpp::dirac()";
+
     const auto& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::dirac()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // check valid dims
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::dirac()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // END EXCEPTION CHECKS
 
@@ -2507,33 +2628,35 @@ dirac_t<typename Derived::Scalar> dirac(const Eigen::MatrixBase<Derived>& A,
 template <typename Derived1, typename Derived2>
 realT expect(const Eigen::MatrixBase<Derived1>& H,
              const Eigen::MatrixBase<Derived2>& state) {
+    static constexpr char func_name[] = "qpp::expect()";
+
     const auto& rH = H.derived();
     const auto& rstate = state.derived();
 
     // EXCEPTION CHECKS
     // check zero size
     if (!internal::check_nonzero_size(rH)) {
-        throw exception::ZeroSize("qpp::expect", "H");
+        throw exception::ZeroSize(func_name, "H");
     }
 
     if (!internal::check_nonzero_size(rstate)) {
-        throw exception::ZeroSize("qpp::expect", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rH)) {
-        throw exception::MatrixNotSquare("qpp::expect", "H");
+        throw exception::MatrixNotSquare(func_name, "H");
     }
 
     // check state vector or density matrix
     if (!internal::check_cvector(rstate) &&
         !internal::check_square_mat(rstate)) {
-        throw exception::MatrixNotSquareNorCvector("qpp::expect", "state");
+        throw exception::MatrixNotSquareNorCvector(func_name, "state");
     }
 
     // check dimensions
     if (rH.rows() != rstate.rows()) {
-        throw exception::DimsMismatchMatrix("qpp::expect", "H/state");
+        throw exception::DimsMismatchMatrix(func_name, "H/state");
     }
     // END EXCEPTION CHECKS
 
@@ -2557,6 +2680,8 @@ inline namespace literals {
  */
 template <char... Bits>
 ket operator""_ket() {
+    static constexpr char func_name[] = R"xxx(qpp::operator ""_ket())xxx";
+
     constexpr idx n = sizeof...(Bits);
     constexpr char bits[n + 1] = {Bits..., '\0'};
     qpp::ket q = qpp::ket::Zero(internal::ipow_rounded<idx>(2, n));
@@ -2565,8 +2690,7 @@ ket operator""_ket() {
     // check valid multi-partite qubit state
     for (idx i = 0; i < n; ++i) {
         if (bits[i] != '0' && bits[i] != '1') {
-            throw exception::OutOfRange(R"xxx(qpp::operator ""_ket())xxx",
-                                        "Bits");
+            throw exception::OutOfRange(func_name, "Bits");
         }
     }
     // END EXCEPTION CHECKS
@@ -2588,6 +2712,8 @@ ket operator""_ket() {
  */
 template <char... Bits>
 bra operator""_bra() {
+    static constexpr char func_name[] = R"xxx(qpp::operator ""_bra())xxx";
+
     constexpr idx n = sizeof...(Bits);
     constexpr char bits[n + 1] = {Bits..., '\0'};
     qpp::bra q = qpp::ket::Zero(internal::ipow_rounded<idx>(2, n));
@@ -2596,8 +2722,7 @@ bra operator""_bra() {
     // check valid multi-partite qubit state
     for (idx i = 0; i < n; ++i) {
         if (bits[i] != '0' && bits[i] != '1') {
-            throw exception::OutOfRange(R"xxx(qpp::operator ""_bra())xxx",
-                                        "Bits");
+            throw exception::OutOfRange(func_name, "Bits");
         }
     }
     // END EXCEPTION CHECKS
@@ -2621,6 +2746,8 @@ bra operator""_bra() {
  */
 template <char... Bits>
 cmat operator""_prj() {
+    static constexpr char func_name[] = R"xxx(qpp::operator ""_prj())xxx";
+
     constexpr idx n = sizeof...(Bits);
     constexpr char bits[n + 1] = {Bits..., '\0'};
 
@@ -2628,8 +2755,7 @@ cmat operator""_prj() {
     // check valid multi-partite qubit state
     for (idx i = 0; i < n; ++i) {
         if (bits[i] != '0' && bits[i] != '1') {
-            throw exception::OutOfRange(R"xxx(qpp::operator ""_prj())xxx",
-                                        "Bits");
+            throw exception::OutOfRange(func_name, "Bits");
         }
     }
     // END EXCEPTION CHECKS
@@ -2666,12 +2792,14 @@ void hash_combine(std::size_t& seed, const T& v) {
 template <typename Derived>
 std::size_t hash_eigen(const Eigen::MatrixBase<Derived>& A,
                        std::size_t seed = 0) {
+    static constexpr char func_name[] = "qpp::hash_eigen()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::hash_eigen()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // END EXCEPTION CHECKS
 

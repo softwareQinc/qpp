@@ -49,9 +49,11 @@ namespace qpp {
  * @return Real vector consisting of a uniform distribution of size \a N
  */
 inline std::vector<realT> uniform(idx N) {
+    static constexpr char func_name[] = "qpp::uniform()";
+
     // EXCEPTION CHECKS
     if (N == 0) {
-        throw exception::ZeroSize("qpp::uniform()", "N");
+        throw exception::ZeroSize(func_name, "N");
     }
     // END EXCEPTION CHECKS
 
@@ -67,9 +69,11 @@ inline std::vector<realT> uniform(idx N) {
  * @return Real vector consisting of the marginal distribution of \a X
  */
 inline std::vector<realT> marginalX(const rmat& probXY) {
+    static constexpr char func_name[] = "qpp::marginalX()";
+
     // EXCEPTION CHECKS
     if (!internal::check_nonzero_size(probXY)) {
-        throw exception::ZeroSize("qpp::marginalX()", "probXY");
+        throw exception::ZeroSize(func_name, "probXY");
     }
     // END EXCEPTION CHECKS
 
@@ -92,9 +96,11 @@ inline std::vector<realT> marginalX(const rmat& probXY) {
  * @return Real vector consisting of the marginal distribution of \a Y
  */
 inline std::vector<realT> marginalY(const rmat& probXY) {
+    static constexpr char func_name[] = "qpp::marginalY()";
+
     // EXCEPTION CHECKS
     if (!internal::check_nonzero_size(probXY)) {
-        throw exception::ZeroSize("qpp::marginalY()", "probXY");
+        throw exception::ZeroSize(func_name, "probXY");
     }
     // END EXCEPTION CHECKS
 
@@ -113,12 +119,14 @@ inline std::vector<realT> marginalY(const rmat& probXY) {
 template <typename Container>
 realT avg(const std::vector<realT>& prob, const Container& X,
           std::enable_if_t<is_iterable_v<Container>>* = nullptr) {
+    static constexpr char func_name[] = "qpp::avg()";
+
     // EXCEPTION CHECKS
     if (!internal::check_nonzero_size(prob)) {
-        throw exception::ZeroSize("qpp::avg()", "prob");
+        throw exception::ZeroSize(func_name, "prob");
     }
     if (!internal::check_matching_sizes(prob, X)) {
-        throw exception::SizeMismatch("qpp::avg()", "prob/X");
+        throw exception::SizeMismatch(func_name, "prob/X");
     }
     // END EXCEPTION CHECKS
 
@@ -143,18 +151,20 @@ realT avg(const std::vector<realT>& prob, const Container& X,
 template <typename Container>
 realT cov(const rmat& probXY, const Container& X, const Container& Y,
           std::enable_if_t<is_iterable_v<Container>>* = nullptr) {
+    static constexpr char func_name[] = "qpp::cov()";
+
     // EXCEPTION CHECKS
     if (!internal::check_nonzero_size(X)) {
-        throw exception::ZeroSize("qpp::cov()", "X");
+        throw exception::ZeroSize(func_name, "X");
     }
     if (!internal::check_nonzero_size(Y)) {
-        throw exception::ZeroSize("qpp::cov()", "Y");
+        throw exception::ZeroSize(func_name, "Y");
     }
     if (static_cast<idx>(probXY.rows()) != static_cast<idx>(X.size())) {
-        throw exception::SizeMismatch("qpp::cov()", "probXY/X");
+        throw exception::SizeMismatch(func_name, "probXY/X");
     }
     if (static_cast<idx>(probXY.cols()) != static_cast<idx>(Y.size())) {
-        throw exception::SizeMismatch("qpp::cov()", "probXY/Y");
+        throw exception::SizeMismatch(func_name, "probXY/Y");
     }
     // END EXCEPTION CHECKS
 
@@ -182,12 +192,14 @@ realT cov(const rmat& probXY, const Container& X, const Container& Y,
 template <typename Container>
 realT var(const std::vector<realT>& prob, const Container& X,
           std::enable_if_t<is_iterable_v<Container>>* = nullptr) {
+    static constexpr char func_name[] = "qpp::var()";
+
     // EXCEPTION CHECKS
     if (!internal::check_nonzero_size(prob)) {
-        throw exception::ZeroSize("qpp::var()", "prob");
+        throw exception::ZeroSize(func_name, "prob");
     }
     if (!internal::check_matching_sizes(prob, X)) {
-        throw exception::SizeMismatch("qpp::var()", "prob/X");
+        throw exception::SizeMismatch(func_name, "prob/X");
     }
     // END EXCEPTION CHECKS
 
@@ -211,12 +223,14 @@ realT var(const std::vector<realT>& prob, const Container& X,
 template <typename Container>
 realT sigma(const std::vector<realT>& prob, const Container& X,
             std::enable_if_t<is_iterable_v<Container>>* = nullptr) {
+    static constexpr char func_name[] = "qpp::sigma()";
+
     // EXCEPTION CHECKS
     if (!internal::check_nonzero_size(prob)) {
-        throw exception::ZeroSize("qpp::sigma()", "prob");
+        throw exception::ZeroSize(func_name, "prob");
     }
     if (!internal::check_matching_sizes(prob, X)) {
-        throw exception::SizeMismatch("qpp::sigma()", "prob/X");
+        throw exception::SizeMismatch(func_name, "prob/X");
     }
     // END EXCEPTION CHECKS
 
@@ -236,18 +250,20 @@ realT sigma(const std::vector<realT>& prob, const Container& X,
 template <typename Container>
 realT cor(const rmat& probXY, const Container& X, const Container& Y,
           std::enable_if_t<is_iterable_v<Container>>* = nullptr) {
+    static constexpr char func_name[] = "qpp::cor()";
+
     // EXCEPTION CHECKS
     if (!internal::check_nonzero_size(X)) {
-        throw exception::ZeroSize("qpp::cor()", "X");
+        throw exception::ZeroSize(func_name, "X");
     }
     if (!internal::check_nonzero_size(Y)) {
-        throw exception::ZeroSize("qpp::cor()", "Y");
+        throw exception::ZeroSize(func_name, "Y");
     }
     if (static_cast<idx>(probXY.rows()) != static_cast<idx>(X.size())) {
-        throw exception::SizeMismatch("qpp::cor()", "probXY/X");
+        throw exception::SizeMismatch(func_name, "probXY/X");
     }
     if (static_cast<idx>(probXY.cols()) != static_cast<idx>(Y.size())) {
-        throw exception::SizeMismatch("qpp::cor()", "probXY/Y");
+        throw exception::SizeMismatch(func_name, "probXY/Y");
     }
     // END EXCEPTION CHECKS
 

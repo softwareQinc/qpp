@@ -100,6 +100,8 @@ class NoiseBase {
     void
     compute_probs_(const cmat& state, const std::vector<idx>& target,
                    std::optional<std::string> caller = std::nullopt) const {
+        static constexpr char func_name[] = "qpp::NoiseBase::compute_probs_()";
+
         if (!std::is_same_v<NoiseType::StateDependent, noise_type>) {
             return; // no-op
         }
@@ -108,7 +110,7 @@ class NoiseBase {
 
         if (!internal::check_nonzero_size(state)) {
             throw exception::ZeroSize(caller.value_or(""),
-                                      "qpp::NoiseBase::compute_probs_()/state");
+                                      std::string{func_name} + "/state");
         }
         // END EXCEPTION CHECKS
 
@@ -132,6 +134,8 @@ class NoiseBase {
     cmat
     compute_state_(const cmat& state, const std::vector<idx>& target,
                    std::optional<std::string> caller = std::nullopt) const {
+        static constexpr char func_name[] = "qpp::NoiseBase::compute_state_()";
+
         cmat result;
         idx D = static_cast<idx>(state.rows());
 
@@ -146,7 +150,7 @@ class NoiseBase {
         //************ Exception: not ket nor density matrix ************//
         else {
             throw exception::MatrixNotSquareNorCvector(
-                caller.value_or(""), "qpp::NoiseBase::compute_state_()/state");
+                caller.value_or(""), std::string{func_name} + "/state");
         }
 
         // now do the actual noise generation
@@ -174,21 +178,21 @@ class NoiseBase {
         typename std::enable_if_t<
             std::is_same_v<NoiseType::StateDependent, U>>* = nullptr)
         : Ks_{Ks}, probs_(Ks.size()) {
+        static constexpr char func_name[] = "qpp::NoiseBase::NoiseBase()";
+
         // EXCEPTION CHECKS
         if (Ks.empty()) {
-            throw exception::ZeroSize("qpp::NoiseBase::NoiseBase()", "Ks");
+            throw exception::ZeroSize(func_name, "Ks");
         }
         if (!internal::check_nonzero_size(Ks[0])) {
-            throw exception::ZeroSize("qpp::NoiseBase::NoiseBase()", "Ks[0]");
+            throw exception::ZeroSize(func_name, "Ks[0]");
         }
         if (!internal::check_square_mat(Ks[0])) {
-            throw exception::MatrixNotSquare("qpp::NoiseBase::NoiseBase()",
-                                             "Ks[0]");
+            throw exception::MatrixNotSquare(func_name, "Ks[0]");
         }
         for (auto&& elem : Ks) {
             if (elem.rows() != Ks[0].rows() || elem.cols() != Ks[0].rows()) {
-                throw exception::DimsNotEqual("qpp::NoiseBase::NoiseBase()",
-                                              "K");
+                throw exception::DimsNotEqual(func_name, "K");
             }
         }
         // END EXCEPTION CHECKS
@@ -210,31 +214,29 @@ class NoiseBase {
         typename std::enable_if_t<
             std::is_same_v<NoiseType::StateIndependent, U>>* = nullptr)
         : Ks_{Ks}, probs_(probs) {
+        static constexpr char func_name[] = "qpp::NoiseBase::NoiseBase()";
+
         // EXCEPTION CHECKS
         if (Ks.empty()) {
-            throw exception::ZeroSize("qpp::NoiseBase::NoiseBase()", "Ks");
+            throw exception::ZeroSize(func_name, "Ks");
         }
         if (Ks.size() != probs.size()) {
-            throw exception::SizeMismatch("qpp::NoiseBase::NoiseBase",
-                                          "Ks/probs");
+            throw exception::SizeMismatch(func_name, "Ks/probs");
         }
         if (!internal::check_nonzero_size(Ks[0])) {
-            throw exception::ZeroSize("qpp::NoiseBase::NoiseBase()", "Ks[0]");
+            throw exception::ZeroSize(func_name, "Ks[0]");
         }
         if (!internal::check_square_mat(Ks[0])) {
-            throw exception::MatrixNotSquare("qpp::NoiseBase::NoiseBase()",
-                                             "Ks[0]");
+            throw exception::MatrixNotSquare(func_name, "Ks[0]");
         }
         for (auto&& elem : Ks) {
             if (elem.rows() != Ks[0].rows() || elem.cols() != Ks[0].rows()) {
-                throw exception::DimsNotEqual("qpp::NoiseBase::NoiseBase()",
-                                              "K");
+                throw exception::DimsNotEqual(func_name, "K");
             }
         }
         for (auto&& elem : probs) {
             if (elem < 0 || elem > 1) {
-                throw exception::OutOfRange("qpp::NoiseBase::NoiseBase",
-                                            "probs");
+                throw exception::OutOfRange(func_name, "probs");
             }
         }
         // END EXCEPTION CHECKS
@@ -269,13 +271,14 @@ class NoiseBase {
      * @return Probability vector
      */
     std::vector<realT> get_probs() const {
+        static constexpr char func_name[] = "qpp::NoiseBase::get_probs()";
+
         if (generated_ ||
             std::is_same_v<NoiseType::StateIndependent, noise_type>) {
             return probs_;
         } else {
             throw exception::CustomException(
-                "qpp::NoiseBase::get_probs()",
-                "NoiseBase::operator() was not yet invoked");
+                func_name, "NoiseBase::operator() was not yet invoked");
         }
     }
 
@@ -285,12 +288,13 @@ class NoiseBase {
      * @return Index of the last occurring noise element
      */
     idx get_last_idx() const {
+        static constexpr char func_name[] = "qpp::NoiseBase::get_last_idx()";
+
         if (generated_) {
             return i_;
         } else {
             throw exception::CustomException(
-                "qpp::NoiseBase::get_last_idx()",
-                "NoiseBase::operator() was not yet invoked");
+                func_name, "NoiseBase::operator() was not yet invoked");
         }
     }
 
@@ -300,12 +304,13 @@ class NoiseBase {
      * @return Probability of the last occurring noise element
      */
     realT get_last_p() const {
+        static constexpr char func_name[] = "qpp::NoiseBase::get_last_p()";
+
         if (generated_) {
             return probs_[i_];
         } else {
             throw exception::CustomException(
-                "qpp::NoiseBase::get_last_p()",
-                "NoiseBase::operator() was not yet invoked");
+                func_name, "NoiseBase::operator() was not yet invoked");
         }
     }
 
@@ -315,12 +320,13 @@ class NoiseBase {
      * @return Last occurring noise element
      */
     cmat get_last_K() const {
+        static constexpr char func_name[] = "qpp::NoiseBase::get_last_K()";
+
         if (generated_) {
             return Ks_[i_];
         } else {
             throw exception::CustomException(
-                "qpp::NoiseBase::get_last_K()",
-                "NoiseBase::operator() was not yet invoked");
+                func_name, "NoiseBase::operator() was not yet invoked");
         }
     }
     // end getters
@@ -333,11 +339,11 @@ class NoiseBase {
      * @return Resulting state vector or density matrix
      */
     virtual cmat operator()(const cmat& state) const {
+        static constexpr char func_name[] = "qpp::NoiseBase::operator()";
+
         cmat result;
-        compute_probs_(state, std::vector<idx>{0},
-                       "qpp::NoiseBase::operator()");
-        result = compute_state_(state, std::vector<idx>{0},
-                                "qpp::NoiseBase::operator()");
+        compute_probs_(state, std::vector<idx>{0}, func_name);
+        result = compute_state_(state, std::vector<idx>{0}, func_name);
 
         return result;
     }
@@ -352,11 +358,11 @@ class NoiseBase {
      * @return Resulting state vector or density matrix
      */
     virtual cmat operator()(const cmat& state, idx target) const {
+        static constexpr char func_name[] = "qpp::NoiseBase::operator()";
+
         cmat result;
-        compute_probs_(state, std::vector<idx>{target},
-                       "qpp::NoiseBase::operator()");
-        result = compute_state_(state, std::vector<idx>{target},
-                                "qpp::NoiseBase::operator()");
+        compute_probs_(state, std::vector<idx>{target}, func_name);
+        result = compute_state_(state, std::vector<idx>{target}, func_name);
 
         return result;
     }
@@ -372,9 +378,11 @@ class NoiseBase {
      */
     virtual cmat operator()(const cmat& state,
                             const std::vector<idx>& target) const {
+        static constexpr char func_name[] = "qpp::NoiseBase::operator()";
+
         cmat result;
-        compute_probs_(state, target, "qpp::NoiseBase::operator()");
-        result = compute_state_(state, target, "qpp::NoiseBase::operator()");
+        compute_probs_(state, target, func_name);
+        result = compute_state_(state, target, func_name);
 
         return result;
     }
@@ -399,10 +407,12 @@ class QubitDepolarizingNoise : public NoiseBase<NoiseType::StateIndependent> {
                      Gates::get_no_thread_local_instance().Y,
                      Gates::get_no_thread_local_instance().Z},
                     {1 - p, p / 3, p / 3, p / 3}) {
+        static constexpr char func_name[] =
+            "qpp::QubitDepolarizingNoise::QubitDepolarizingNoise()";
+
         // EXCEPTION CHECKS
         if (p < 0 || p > 1) {
-            throw exception::OutOfRange(
-                "qpp::QubitDepolarizingNoise::QubitDepolarizingNoise()", "p");
+            throw exception::OutOfRange(func_name, "p");
         }
         // END EXCEPTION CHECKS
     }
@@ -423,10 +433,12 @@ class QubitPhaseFlipNoise : public NoiseBase<NoiseType::StateIndependent> {
         : NoiseBase({Gates::get_no_thread_local_instance().Id2,
                      Gates::get_no_thread_local_instance().Z},
                     {1 - p, p}) {
+        static constexpr char func_name[] =
+            "qpp::QubitPhaseFlipNoise::QubitPhaseFlipNoise()";
+
         // EXCEPTION CHECKS
         if (p < 0 || p > 1) {
-            throw exception::OutOfRange(
-                "qpp::QubitPhaseFlipNoise::QubitPhaseFlipNoise()", "p");
+            throw exception::OutOfRange(func_name, "p");
         }
         // END EXCEPTION CHECKS
     }
@@ -447,10 +459,12 @@ class QubitBitFlipNoise : public NoiseBase<NoiseType::StateIndependent> {
         : NoiseBase({Gates::get_no_thread_local_instance().Id2,
                      Gates::get_no_thread_local_instance().X},
                     {1 - p, p}) {
+        static constexpr char func_name[] =
+            "qpp::QubitBitFlipNoise::QubitBitFlipNoise()";
+
         // EXCEPTION CHECKS
         if (p < 0 || p > 1) {
-            throw exception::OutOfRange(
-                "qpp::QubitBitFlipNoise::QubitBitFlipNoise()", "p");
+            throw exception::OutOfRange(func_name, "p");
         }
         // END EXCEPTION CHECKS
     }
@@ -471,10 +485,12 @@ class QubitBitPhaseFlipNoise : public NoiseBase<NoiseType::StateIndependent> {
         : NoiseBase({Gates::get_no_thread_local_instance().Id2,
                      Gates::get_no_thread_local_instance().Y},
                     {1 - p, p}) {
+        static constexpr char func_name[] =
+            "qpp::QubitBitPhaseFlipNoise::QubitBitPhaseFlipNoise()";
+
         // EXCEPTION CHECKS
         if (p < 0 || p > 1) {
-            throw exception::OutOfRange(
-                "qpp::QubitBitPhaseFlipNoise::QubitBitPhaseFlipNoise()", "p");
+            throw exception::OutOfRange(func_name, "p");
         }
         // END EXCEPTION CHECKS
     }
@@ -495,11 +511,12 @@ class QubitAmplitudeDampingNoise : public NoiseBase<NoiseType::StateDependent> {
         : NoiseBase(std::vector<cmat>{
               ((cmat(2, 2)) << 1, 0, 0, std::sqrt(gamma)).finished(),
               ((cmat(2, 2)) << 0, std::sqrt(1 - gamma), 0, 0).finished()}) {
+        static constexpr char func_name[] =
+            "qpp::QubitAmplitudeDampingNoise::QubitAmplitudeDampingNoise()";
+
         // EXCEPTION CHECKS
         if (gamma < 0 || gamma > 1) {
-            throw exception::OutOfRange(
-                "qpp::QubitAmplitudeDampingNoise::QubitAmplitudeDampingNoise()",
-                "gamma");
+            throw exception::OutOfRange(func_name, "gamma");
         }
         // END EXCEPTION CHECKS
     }
@@ -520,11 +537,12 @@ class QubitPhaseDampingNoise : public NoiseBase<NoiseType::StateDependent> {
         : NoiseBase(std::vector<cmat>{
               ((cmat(2, 2)) << 1, 0, 0, std::sqrt(1 - lambda)).finished(),
               ((cmat(2, 2)) << 0, 0, 0, std::sqrt(lambda)).finished()}) {
+        static constexpr char func_name[] =
+            "qpp::QubitPhaseDampingNoise::QubitPhaseDampingNoise()";
+
         // EXCEPTION CHECKS
         if (lambda < 0 || lambda > 1) {
-            throw exception::OutOfRange(
-                "qpp::QubitPhaseDampingNoise::QubitPhaseDampingNoise()",
-                "lambda");
+            throw exception::OutOfRange(func_name, "lambda");
         }
         // END EXCEPTION CHECKS
     }
@@ -584,14 +602,15 @@ class QuditDepolarizingNoise : public NoiseBase<NoiseType::StateIndependent> {
      */
     explicit QuditDepolarizingNoise(realT p, idx D)
         : NoiseBase(fill_Ks_(D), fill_probs_(p, D)) {
+        static constexpr char func_name[] =
+            "qpp::QuditDepolarizingNoise::QuditDepolarizingNoise()";
+
         // EXCEPTION CHECKS
         if (D < 2) {
-            throw exception::OutOfRange(
-                "qpp::QuditDepolarizingNoise::QuditDepolarizingNoise()", "D");
+            throw exception::OutOfRange(func_name, "D");
         }
         if (p < 0 || p > 1) {
-            throw exception::OutOfRange(
-                "qpp::QuditDepolarizingNoise::QuditDepolarizingNoise()", "p");
+            throw exception::OutOfRange(func_name, "p");
         }
         // END EXCEPTION CHECKS
     }

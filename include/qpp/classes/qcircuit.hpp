@@ -124,13 +124,15 @@ class QCircuit : public IDisplay, public IJSON {
      * @param U Complex matrix
      */
     void add_hash_(std::size_t hashU, const cmat& U) {
+        static constexpr char func_name[] = "qpp::QCircuit::add_hash_()";
+
         // EXCEPTION CHECKS
         auto search = cmat_hash_tbl_.find(hashU);
         static internal::EqualEigen equal_eigen;
         if (search != cmat_hash_tbl_.end()) { // found the hash in the table
             // have a hash collision
             if (!equal_eigen(search->second, U)) {
-                throw exception::CustomException("qpp::QCircuit::add_hash_()",
+                throw exception::CustomException(func_name,
                                                  "Matrix hash collision");
             }
         }
@@ -255,11 +257,13 @@ class QCircuit : public IDisplay, public IJSON {
         : nq_{nq}, nc_{nc}, d_{d}, name_{std::move(name)},
           measured_nd_(nq, false), clean_qudits_(nq_, true),
           clean_dits_(nc_, true), measurement_dits_(nc_, false) {
+        static constexpr char func_name[] = "qpp::QCircuit::QCircuit()";
+
         // EXCEPTION CHECKS
         // if (nq == 0)
-        //    throw exception::ZeroSize("qpp::QCircuit::QCircuit()", "nq");
+        //    throw exception::ZeroSize(func_name, "nq");
         if (d < 2) {
-            throw exception::OutOfRange("qpp::QCircuit::QCircuit()", "d");
+            throw exception::OutOfRange(func_name, "d");
         }
         // END EXCEPTION CHECKS
 
@@ -350,9 +354,11 @@ class QCircuit : public IDisplay, public IJSON {
      * false otherwise
      */
     bool was_measured_d(idx i) const {
+        static constexpr char func_name[] = "qpp::QCircuit::was_measured_d()";
+
         // EXCEPTION CHECKS
         if (i >= nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::was_measured_d()", "i");
+            throw exception::OutOfRange(func_name, "i");
         }
         // END EXCEPTION CHECKS
 
@@ -383,10 +389,11 @@ class QCircuit : public IDisplay, public IJSON {
      * false otherwise
      */
     bool was_measured_nd(idx i) const {
+        static constexpr char func_name[] = "qpp::QCircuit::was_measured_nd()";
+
         // EXCEPTION CHECKS
         if (i >= nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::was_measured_nd()",
-                                        "i");
+            throw exception::OutOfRange(func_name, "i");
         }
         // END EXCEPTION CHECKS
 
@@ -450,11 +457,13 @@ class QCircuit : public IDisplay, public IJSON {
      * @return Gate count
      */
     idx get_gate_count(std::optional<cmat> U = std::nullopt) const {
+        static constexpr char func_name[] = "qpp::get_gate_count()";
+
         // EXCEPTION CHECKS
         // square matrix
         if (U.has_value()) {
             if (!internal::check_square_mat(U.value())) {
-                throw exception::MatrixNotSquare("qpp::get_gate_count()", "U");
+                throw exception::MatrixNotSquare(func_name, "U");
             }
         }
         // END EXCEPTION CHECKS
@@ -487,10 +496,12 @@ class QCircuit : public IDisplay, public IJSON {
      * @return Gate depth
      */
     idx get_gate_depth(std::optional<cmat> U = std::nullopt) const {
+        static constexpr char func_name[] = "qpp::get_gate_depth()";
+
         // EXCEPTION CHECKS
         // square matrix
         if (U.has_value() && !internal::check_square_mat(U.value())) {
-            throw exception::MatrixNotSquare("qpp::get_gate_depth()", "U");
+            throw exception::MatrixNotSquare(func_name, "U");
         }
         // END EXCEPTION CHECKS
 
@@ -781,9 +792,11 @@ class QCircuit : public IDisplay, public IJSON {
      * @return Reference to the current instance
      */
     QCircuit& add_qudit(idx n, idx pos) {
+        static constexpr char func_name[] = "qpp::QCircuit::add_qudit()";
+
         // EXCEPTION CHECKS
         if (pos > nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::add_qudit()", "pos");
+            throw exception::OutOfRange(func_name, "pos");
         }
         // END EXCEPTION CHECKS
 
@@ -866,9 +879,11 @@ class QCircuit : public IDisplay, public IJSON {
      * @return Reference to the current instance
      */
     QCircuit& add_dit(idx n, idx pos) {
+        static constexpr char func_name[] = "qpp::QCircuit::add_dit()";
+
         // EXCEPTION CHECKS
         if (pos > nc_) {
-            throw exception::OutOfRange("qpp::QCircuit::add_dit()", "pos");
+            throw exception::OutOfRange(func_name, "pos");
         }
         // END EXCEPTION CHECKS
 
@@ -1045,19 +1060,20 @@ class QCircuit : public IDisplay, public IJSON {
      * @return Reference to the current instance
      */
     QCircuit& cond_else() {
+        static constexpr char func_name[] = "qpp::QCircuit::cond_else()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
         if (conditional_stack_.empty() ||
             !conditional_stack_.back().start_expr ||
             conditional_stack_.back().else_expr.has_value()) {
             throw exception::InvalidConditional(
-                "qpp::QCircuit::cond_else()",
-                context + ": ELSE without a matching IF");
+                func_name, context + ": ELSE without a matching IF");
         }
         if (std::get<internal::QCircuitRuntimeStep>(
                 circuit_[conditional_stack_.back().start_expr->first])
                 .runtime_type_ == internal::QCircuitRuntimeStep::Type::WHILE) {
-            throw exception::InvalidConditional("qpp::QCircuit::cond_else()",
+            throw exception::InvalidConditional(func_name,
                                                 context + ": WHILE ELSE");
         }
         // END EXCEPTION CHECKS
@@ -1081,13 +1097,14 @@ class QCircuit : public IDisplay, public IJSON {
      * @return Reference to the current instance
      */
     QCircuit& cond_end() {
+        static constexpr char func_name[] = "qpp::QCircuit::cond_end()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
         if (conditional_stack_.empty() ||
             !conditional_stack_.back().start_expr) {
             throw exception::InvalidConditional(
-                "qpp::QCircuit::cond_end()",
-                context + ": END without a matching IF/WHILE");
+                func_name, context + ": END without a matching IF/WHILE");
         }
         // END EXCEPTION CHECKS
 
@@ -1168,29 +1185,27 @@ class QCircuit : public IDisplay, public IJSON {
      */
     QCircuit& gate(const cmat& U, idx i,
                    std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::gate()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid target
         if (i >= nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::gate()",
-                                        context + ": i");
+            throw exception::OutOfRange(func_name, context + ": i");
         }
         // check not measured before
         if (was_measured_d(i)) {
-            throw exception::QuditAlreadyMeasured("qpp::QCircuit::gate()",
-                                                  context + ": i");
+            throw exception::QuditAlreadyMeasured(func_name, context + ": i");
         }
 
         // check square matrix for the gate
         if (!internal::check_square_mat(U)) {
-            throw exception::MatrixNotSquare("qpp::QCircuit::gate()",
-                                             context + ": U");
+            throw exception::MatrixNotSquare(func_name, context + ": U");
         }
         // check correct dimension
         if (static_cast<idx>(U.rows()) != d_) {
-            throw exception::MatrixMismatchSubsys("qpp::QCircuit::gate()",
-                                                  context + ": U");
+            throw exception::MatrixMismatchSubsys(func_name, context + ": U");
         }
         // END EXCEPTION CHECKS
 
@@ -1223,28 +1238,26 @@ class QCircuit : public IDisplay, public IJSON {
      */
     QCircuit& gate(const cmat& U, idx i, idx j,
                    std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::gate()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid target
         if (i >= nq_ || j >= nq_ || i == j) {
-            throw exception::OutOfRange("qpp::QCircuit::gate()",
-                                        context + ": i/j");
+            throw exception::OutOfRange(func_name, context + ": i/j");
         }
         if (was_measured_d(i) || was_measured_d(j)) {
-            throw exception::QuditAlreadyMeasured("qpp::QCircuit::gate()",
-                                                  context + ": i/j");
+            throw exception::QuditAlreadyMeasured(func_name, context + ": i/j");
         }
 
         // check square matrix for the gate
         if (!internal::check_square_mat(U)) {
-            throw exception::MatrixNotSquare("qpp::QCircuit::gate()",
-                                             context + ": U");
+            throw exception::MatrixNotSquare(func_name, context + ": U");
         }
         // check correct dimension
         if (static_cast<idx>(U.rows()) != d_ * d_) {
-            throw exception::MatrixMismatchSubsys("qpp::QCircuit::gate()",
-                                                  context + ": U");
+            throw exception::MatrixMismatchSubsys(func_name, context + ": U");
         }
         // END EXCEPTION CHECKS
 
@@ -1279,29 +1292,28 @@ class QCircuit : public IDisplay, public IJSON {
      */
     QCircuit& gate(const cmat& U, idx i, idx j, idx k,
                    std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::gate()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid target
         if (i >= nq_ || j >= nq_ || k >= nq_ || (i == j) || (i == k) ||
             (j == k)) {
-            throw exception::OutOfRange("qpp::QCircuit::gate()",
-                                        context + ": i/j/k");
+            throw exception::OutOfRange(func_name, context + ": i/j/k");
         }
         if (was_measured_d(i) || was_measured_d(j) || was_measured_d(k)) {
-            throw exception::QuditAlreadyMeasured("qpp::QCircuit::gate()",
+            throw exception::QuditAlreadyMeasured(func_name,
                                                   context + ": i/j/k");
         }
 
         // check square matrix for the gate
         if (!internal::check_square_mat(U)) {
-            throw exception::MatrixNotSquare("qpp::QCircuit::gate()",
-                                             context + ": U");
+            throw exception::MatrixNotSquare(func_name, context + ": U");
         }
         // check correct dimension
         if (static_cast<idx>(U.rows()) != d_ * d_ * d_) {
-            throw exception::MatrixMismatchSubsys("qpp::QCircuit::gate()",
-                                                  context + ": U");
+            throw exception::MatrixMismatchSubsys(func_name, context + ": U");
         }
         // END EXCEPTION CHECKS
 
@@ -1335,40 +1347,37 @@ class QCircuit : public IDisplay, public IJSON {
      */
     QCircuit& gate_fan(const cmat& U, const std::vector<idx>& target,
                        std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::gate_fan()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid target
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::gate_fan()",
-                                      context + ": target");
+            throw exception::ZeroSize(func_name, context + ": target");
         }
         for (idx elem : target) {
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::gate_fan()",
-                                            context + ": target");
+                throw exception::OutOfRange(func_name, context + ": target");
             }
             // check target was not measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::QCircuit::gate_fan()", context + ": target");
+                throw exception::QuditAlreadyMeasured(func_name,
+                                                      context + ": target");
             }
         }
         // check no duplicates target
         if (!internal::check_no_duplicates(target)) {
-            throw exception::Duplicates("qpp::QCircuit::gate_fan()",
-                                        context + ": target");
+            throw exception::Duplicates(func_name, context + ": target");
         }
 
         // check square matrix for the gate
         if (!internal::check_square_mat(U)) {
-            throw exception::MatrixNotSquare("qpp::QCircuit::gate_fan()",
-                                             context + ": U");
+            throw exception::MatrixNotSquare(func_name, context + ": U");
         }
         // check correct dimension
         if (static_cast<idx>(U.rows()) != d_) {
-            throw exception::MatrixMismatchSubsys("qpp::QCircuit::gate_fan()",
-                                                  context + ": U");
+            throw exception::MatrixMismatchSubsys(func_name, context + ": U");
         }
         // END EXCEPTION CHECKS
 
@@ -1420,6 +1429,8 @@ class QCircuit : public IDisplay, public IJSON {
      */
     QCircuit& gate_fan(const cmat& U,
                        std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::gate_fan()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
@@ -1427,8 +1438,7 @@ class QCircuit : public IDisplay, public IJSON {
         std::vector<idx> target = get_non_measured_d();
         if (target.empty()) {
             throw exception::QuditAlreadyMeasured(
-                "qpp::QCircuit::gate_fan()",
-                context + ": all qudits have been already measured");
+                func_name, context + ": all qudits have been already measured");
         }
         // END EXCEPTION CHECKS
 
@@ -1450,6 +1460,8 @@ class QCircuit : public IDisplay, public IJSON {
      */
     QCircuit& gate(const cmat& U, const std::vector<idx>& target,
                    std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::gate()";
+
         // EXCEPTION CHECKS
         idx n = static_cast<idx>(target.size());
         idx D = internal::ipow_rounded<idx>(d_, n);
@@ -1458,35 +1470,30 @@ class QCircuit : public IDisplay, public IJSON {
 
         // check valid target
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::gate()",
-                                      context + ": target");
+            throw exception::ZeroSize(func_name, context + ": target");
         }
         for (idx elem : target) {
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::gate()",
-                                            context + ": target");
+                throw exception::OutOfRange(func_name, context + ": target");
             }
             // check target was not measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured("qpp::QCircuit::gate()",
+                throw exception::QuditAlreadyMeasured(func_name,
                                                       context + ": target");
             }
         }
         // check no duplicates target
         if (!internal::check_no_duplicates(target)) {
-            throw exception::Duplicates("qpp::QCircuit::gate()",
-                                        context + ": target");
+            throw exception::Duplicates(func_name, context + ": target");
         }
 
         // check square matrix for the gate
         if (!internal::check_square_mat(U)) {
-            throw exception::MatrixNotSquare("qpp::QCircuit::gate()",
-                                             context + ": U");
+            throw exception::MatrixNotSquare(func_name, context + ": U");
         }
         // check correct dimension
         if (static_cast<idx>(U.rows()) != D) {
-            throw exception::MatrixMismatchSubsys("qpp::QCircuit::gate()",
-                                                  context + ": U");
+            throw exception::MatrixMismatchSubsys(func_name, context + ": U");
         }
         // END EXCEPTION CHECKS
 
@@ -1520,29 +1527,28 @@ class QCircuit : public IDisplay, public IJSON {
      * @return Reference to the current instance
      */
     QCircuit& QFT(const std::vector<idx>& target, bool swap = true) {
+        static constexpr char func_name[] = "qpp::QCircuit::QFT()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid target
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::QFT()",
-                                      context + ": target");
+            throw exception::ZeroSize(func_name, context + ": target");
         }
         for (idx elem : target) {
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::QFT()",
-                                            context + ": target");
+                throw exception::OutOfRange(func_name, context + ": target");
             }
             // check target was not measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured("qpp::QCircuit::QFT()",
+                throw exception::QuditAlreadyMeasured(func_name,
                                                       context + ": target");
             }
         }
         // check no duplicates target
         if (!internal::check_no_duplicates(target)) {
-            throw exception::Duplicates("qpp::QCircuit::QFT()",
-                                        context + ": target");
+            throw exception::Duplicates(func_name, context + ": target");
         }
         // END EXCEPTION CHECKS
 
@@ -1635,29 +1641,28 @@ class QCircuit : public IDisplay, public IJSON {
      */
     QCircuit& TFQ(const std::vector<idx>& target,
                   [[maybe_unused]] bool swap = true) {
+        static constexpr char func_name[] = "qpp::QCircuit::TFQ()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid target
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::TFQ()",
-                                      context + ": target");
+            throw exception::ZeroSize(func_name, context + ": target");
         }
         for (idx elem : target) {
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::TFQ()",
-                                            context + ": target");
+                throw exception::OutOfRange(func_name, context + ": target");
             }
             // check target was not measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured("qpp::QCircuit::TFQ()",
+                throw exception::QuditAlreadyMeasured(func_name,
                                                       context + ": target");
             }
         }
         // check no duplicates target
         if (!internal::check_no_duplicates(target)) {
-            throw exception::Duplicates("qpp::QCircuit::TFQ()",
-                                        context + ": target");
+            throw exception::Duplicates(func_name, context + ": target");
         }
         // END EXCEPTION CHECKS
 
@@ -1757,64 +1762,59 @@ class QCircuit : public IDisplay, public IJSON {
     QCircuit& CTRL_fan(const cmat& U, idx ctrl, const std::vector<idx>& target,
                        std::optional<idx> shift = std::nullopt,
                        std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::CTRL_fan()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid ctrl
         if (ctrl >= nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::CTRL_fan()",
-                                        context + ": ctrl");
+            throw exception::OutOfRange(func_name, context + ": ctrl");
         }
         if (was_measured_d(ctrl)) {
-            throw exception::QuditAlreadyMeasured("qpp::QCircuit::CTRL_fan()",
+            throw exception::QuditAlreadyMeasured(func_name,
                                                   context + ": ctrl");
         }
 
         // check valid target
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::CTRL_fan()",
-                                      context + ": target");
+            throw exception::ZeroSize(func_name, context + ": target");
         }
         for (idx elem : target) {
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::CTRL_fan()",
-                                            context + ": target");
+                throw exception::OutOfRange(func_name, context + ": target");
             }
             // check target was not measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::QCircuit::CTRL_fan()", context + ": target");
+                throw exception::QuditAlreadyMeasured(func_name,
+                                                      context + ": target");
             }
         }
         // check no duplicates target
         if (!internal::check_no_duplicates(target)) {
-            throw exception::Duplicates("qpp::QCircuit::CTRL_fan()",
-                                        context + ": target");
+            throw exception::Duplicates(func_name, context + ": target");
         }
 
         // check that ctrl and target don't overlap
         for (idx elem : target) {
             if (elem == ctrl) {
-                throw exception::OutOfRange("qpp::QCircuit::CTRL_fan()",
+                throw exception::OutOfRange(func_name,
                                             context + ": ctrl/target");
             }
         }
 
         // check square matrix for the gate
         if (!internal::check_square_mat(U)) {
-            throw exception::MatrixNotSquare("qpp::QCircuit::CTRL_fan()",
-                                             context + ": U");
+            throw exception::MatrixNotSquare(func_name, context + ": U");
         }
         // check correct dimension
         if (static_cast<idx>(U.rows()) != d_) {
-            throw exception::MatrixMismatchSubsys("qpp::QCircuit::CTRL_fan()",
-                                                  context + ": U");
+            throw exception::MatrixMismatchSubsys(func_name, context + ": U");
         }
 
         // check shift
         if (shift.has_value() && shift.value() >= d_) {
-            throw exception::OutOfRange("qpp::QCircuit::CTRL_fan()",
-                                        context + ": shift");
+            throw exception::OutOfRange(func_name, context + ": shift");
         }
         // END EXCEPTION CHECKS
 
@@ -1867,58 +1867,54 @@ class QCircuit : public IDisplay, public IJSON {
                        const std::vector<idx>& target,
                        std::optional<std::vector<idx>> shift = std::nullopt,
                        std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::CTRL_fan()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid ctrl
         if (ctrl.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::CTRL_fan()",
-                                      context + ": ctrl");
+            throw exception::ZeroSize(func_name, context + ": ctrl");
         }
         for (idx elem : ctrl) {
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::CTRL_fan()",
-                                            context + ": ctrl");
+                throw exception::OutOfRange(func_name, context + ": ctrl");
             }
             // check ctrl was not measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::QCircuit::CTRL_fan()", context + ": ctrl");
+                throw exception::QuditAlreadyMeasured(func_name,
+                                                      context + ": ctrl");
             }
         }
         // check no duplicates ctrl
         if (!internal::check_no_duplicates(ctrl)) {
-            throw exception::Duplicates("qpp::QCircuit::CTRL_fan()",
-                                        context + ": ctrl");
+            throw exception::Duplicates(func_name, context + ": ctrl");
         }
 
         // check valid target
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::CTRL_fan()",
-                                      context + ": target");
+            throw exception::ZeroSize(func_name, context + ": target");
         }
         for (idx elem : target) {
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::CTRL_fan()",
-                                            context + ": target");
+                throw exception::OutOfRange(func_name, context + ": target");
             }
             // check target was not measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::QCircuit::CTRL_fan()", context + ": target");
+                throw exception::QuditAlreadyMeasured(func_name,
+                                                      context + ": target");
             }
         }
         // check no duplicates target
         if (!internal::check_no_duplicates(target)) {
-            throw exception::Duplicates("qpp::QCircuit::CTRL_fan()",
-                                        context + ": target");
+            throw exception::Duplicates(func_name, context + ": target");
         }
 
         // check that ctrl and target don't overlap
         for (idx elem_ctrl : ctrl) {
             for (idx elem_target : target) {
                 if (elem_ctrl == elem_target) {
-                    throw exception::OutOfRange("qpp::QCircuit::CTRL_fan()",
+                    throw exception::OutOfRange(func_name,
                                                 context + ": ctrl/target");
                 }
             }
@@ -1926,25 +1922,21 @@ class QCircuit : public IDisplay, public IJSON {
 
         // check square matrix for the gate
         if (!internal::check_square_mat(U)) {
-            throw exception::MatrixNotSquare("qpp::QCircuit::CTRL_fan()",
-                                             context + ": U");
+            throw exception::MatrixNotSquare(func_name, context + ": U");
         }
         // check correct dimension
         if (static_cast<idx>(U.rows()) != d_) {
-            throw exception::MatrixMismatchSubsys("qpp::QCircuit::CTRL_fan()",
-                                                  context + ": U");
+            throw exception::MatrixMismatchSubsys(func_name, context + ": U");
         }
 
         // check shift
         if (shift.has_value() && (shift.value().size() != ctrl.size())) {
-            throw exception::SizeMismatch("qpp::QCircuit::CTRL_fan()",
-                                          context + ": ctrl/shift");
+            throw exception::SizeMismatch(func_name, context + ": ctrl/shift");
         }
         if (shift.has_value()) {
             for (idx elem : shift.value()) {
                 if (elem >= d_) {
-                    throw exception::OutOfRange("qpp::QCircuit::CTRL_fan()",
-                                                context + ": shift");
+                    throw exception::OutOfRange(func_name, context + ": shift");
                 }
             }
         }
@@ -1996,6 +1988,8 @@ class QCircuit : public IDisplay, public IJSON {
                    const std::vector<idx>& target,
                    std::optional<std::vector<idx>> shift = std::nullopt,
                    std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::CTRL()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
@@ -2003,39 +1997,34 @@ class QCircuit : public IDisplay, public IJSON {
 
         // check valid ctrl
         if (ctrl.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::CTRL()",
-                                      context + ": ctrl");
+            throw exception::ZeroSize(func_name, context + ": ctrl");
         }
         for (idx elem : ctrl) {
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::CTRL()",
-                                            context + ": ctrl");
+                throw exception::OutOfRange(func_name, context + ": ctrl");
             }
             // check ctrl was not measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured("qpp::QCircuit::CTRL()",
+                throw exception::QuditAlreadyMeasured(func_name,
                                                       context + ": ctrl");
             }
         }
         // check no duplicates ctrl
         if (!internal::check_no_duplicates(ctrl)) {
-            throw exception::Duplicates("qpp::QCircuit::CTRL()",
-                                        context + ": ctrl");
+            throw exception::Duplicates(func_name, context + ": ctrl");
         }
 
         // check valid target
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::CTRL()",
-                                      context + ": target");
+            throw exception::ZeroSize(func_name, context + ": target");
         }
         for (idx elem : target) {
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::CTRL()",
-                                            context + ": target");
+                throw exception::OutOfRange(func_name, context + ": target");
             }
             // check target was not measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured("qpp::QCircuit::CTRL()",
+                throw exception::QuditAlreadyMeasured(func_name,
                                                       context + ": target");
             }
         }
@@ -2044,7 +2033,7 @@ class QCircuit : public IDisplay, public IJSON {
         for (idx elem_ctrl : ctrl) {
             for (idx elem_target : target) {
                 if (elem_ctrl == elem_target) {
-                    throw exception::OutOfRange("qpp::QCircuit::CTRL()",
+                    throw exception::OutOfRange(func_name,
                                                 context + ": ctrl/target");
                 }
             }
@@ -2052,25 +2041,21 @@ class QCircuit : public IDisplay, public IJSON {
 
         // check square matrix for the gate
         if (!internal::check_square_mat(U)) {
-            throw exception::MatrixNotSquare("qpp::QCircuit::CTRL()",
-                                             context + ": U");
+            throw exception::MatrixNotSquare(func_name, context + ": U");
         }
         // check correct dimension
         if (static_cast<idx>(U.rows()) != D_target) {
-            throw exception::MatrixMismatchSubsys("qpp::QCircuit::CTRL()",
-                                                  context + ": U");
+            throw exception::MatrixMismatchSubsys(func_name, context + ": U");
         }
 
         // check shift
         if (shift.has_value() && (shift.value().size() != ctrl.size())) {
-            throw exception::SizeMismatch("qpp::QCircuit::CTRL()",
-                                          context + ": ctrl/shift");
+            throw exception::SizeMismatch(func_name, context + ": ctrl/shift");
         }
         if (shift.has_value()) {
             for (idx elem : shift.value()) {
                 if (elem >= d_) {
-                    throw exception::OutOfRange("qpp::QCircuit::CTRL()",
-                                                context + ": shift");
+                    throw exception::OutOfRange(func_name, context + ": shift");
                 }
             }
         }
@@ -2119,70 +2104,64 @@ class QCircuit : public IDisplay, public IJSON {
     QCircuit& CTRL(const cmat& U, const std::vector<idx>& ctrl, idx target,
                    std::optional<std::vector<idx>> shift = std::nullopt,
                    std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::CTRL()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid ctrl
         if (ctrl.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::CTRL()",
-                                      context + ": ctrl");
+            throw exception::ZeroSize(func_name, context + ": ctrl");
         }
         for (idx elem : ctrl) {
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::CTRL()",
-                                            context + ": ctrl");
+                throw exception::OutOfRange(func_name, context + ": ctrl");
             }
             // check ctrl was not measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured("qpp::QCircuit::CTRL()",
+                throw exception::QuditAlreadyMeasured(func_name,
                                                       context + ": ctrl");
             }
         }
         // check no duplicates ctrl
         if (!internal::check_no_duplicates(ctrl)) {
-            throw exception::Duplicates("qpp::QCircuit::CTRL()",
-                                        context + ": ctrl");
+            throw exception::Duplicates(func_name, context + ": ctrl");
         }
 
         // check valid target
         if (target >= nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::CTRL()",
-                                        context + ": target");
+            throw exception::OutOfRange(func_name, context + ": target");
         }
         if (was_measured_d(target)) {
-            throw exception::QuditAlreadyMeasured("qpp::QCircuit::CTRL()",
+            throw exception::QuditAlreadyMeasured(func_name,
                                                   context + ": target");
         }
 
         // check that ctrl and target don't overlap
         for (idx elem : ctrl) {
             if (elem == target) {
-                throw exception::OutOfRange("qpp::QCircuit::CTRL()",
+                throw exception::OutOfRange(func_name,
                                             context + ": ctrl/target");
             }
         }
 
         // check square matrix for the gate
         if (!internal::check_square_mat(U)) {
-            throw exception::MatrixNotSquare("qpp::QCircuit::CTRL()",
-                                             context + ": U");
+            throw exception::MatrixNotSquare(func_name, context + ": U");
         }
         // check correct dimension
         if (static_cast<idx>(U.rows()) != d_) {
-            throw exception::MatrixMismatchSubsys("qpp::QCircuit::CTRL()",
-                                                  context + ": U");
+            throw exception::MatrixMismatchSubsys(func_name, context + ": U");
         }
 
         // check shift
         if (shift.has_value() && (shift.value().size() != ctrl.size())) {
-            throw exception::SizeMismatch("qpp::QCircuit::CTRL()",
-                                          context + ": ctrl/shift");
+            throw exception::SizeMismatch(func_name, context + ": ctrl/shift");
         }
         if (shift.has_value()) {
             for (idx elem : shift.value()) {
                 if (elem >= d_) {
-                    throw exception::OutOfRange("qpp::QCircuit::CTRL()",
-                                                context + ": shift");
+                    throw exception::OutOfRange(func_name, context + ": shift");
                 }
             }
         }
@@ -2229,6 +2208,8 @@ class QCircuit : public IDisplay, public IJSON {
     QCircuit& CTRL(const cmat& U, idx ctrl, const std::vector<idx>& target,
                    std::optional<idx> shift = std::nullopt,
                    std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::CTRL()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
@@ -2236,59 +2217,52 @@ class QCircuit : public IDisplay, public IJSON {
 
         // check valid ctrl
         if (ctrl >= nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::CTRL()",
-                                        context + ": ctrl");
+            throw exception::OutOfRange(func_name, context + ": ctrl");
         }
         if (was_measured_d(ctrl)) {
-            throw exception::QuditAlreadyMeasured("qpp::QCircuit::CTRL()",
+            throw exception::QuditAlreadyMeasured(func_name,
                                                   context + ": ctrl");
         }
 
         // check valid target
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::CTRL()",
-                                      context + ": target");
+            throw exception::ZeroSize(func_name, context + ": target");
         }
         for (idx elem : target) {
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::CTRL()",
-                                            context + ": target");
+                throw exception::OutOfRange(func_name, context + ": target");
             }
             // check target was not measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured("qpp::QCircuit::CTRL()",
+                throw exception::QuditAlreadyMeasured(func_name,
                                                       context + ": target");
             }
         }
         // check no duplicates target
         if (!internal::check_no_duplicates(target)) {
-            throw exception::Duplicates("qpp::QCircuit::CTRL()",
-                                        context + ": target");
+            throw exception::Duplicates(func_name, context + ": target");
         }
 
         // check that ctrl and target don't overlap
         for (idx elem : target) {
             if (elem == ctrl) {
-                throw exception::OutOfRange("qpp::QCircuit::CTRL()",
+                throw exception::OutOfRange(func_name,
                                             context + ": ctrl/target");
             }
         }
 
         // check square matrix for the gate
         if (!internal::check_square_mat(U)) {
-            throw exception::MatrixNotSquare("qpp::QCircuit::CTRL()",
-                                             context + ": U");
+            throw exception::MatrixNotSquare(func_name, context + ": U");
         }
         // check correct dimension
         if (static_cast<idx>(U.rows()) != D_target) {
-            throw exception::MatrixMismatchSubsys("qpp::QCircuit::CTRL()",
-                                                  context + ": U");
+            throw exception::MatrixMismatchSubsys(func_name, context + ": U");
         }
 
         // check shift
         if (shift.has_value() && shift.value() >= d_) {
-            throw exception::OutOfRange("qpp::QCircuit::CTRL()",
-                                        context + ": shift");
+            throw exception::OutOfRange(func_name, context + ": shift");
         }
         // END EXCEPTION CHECKS
 
@@ -2335,34 +2309,32 @@ class QCircuit : public IDisplay, public IJSON {
     QCircuit& CTRL(const cmat& U, idx ctrl, idx target,
                    std::optional<idx> shift = std::nullopt,
                    std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::CTRL()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid ctrl and target
         if (ctrl >= nq_ || target >= nq_ || ctrl == target) {
-            throw exception::OutOfRange("qpp::QCircuit::CTRL()",
-                                        context + ": ctrl/target");
+            throw exception::OutOfRange(func_name, context + ": ctrl/target");
         }
         if (was_measured_d(ctrl) || was_measured_d(target)) {
-            throw exception::QuditAlreadyMeasured("qpp::QCircuit::CTRL()",
+            throw exception::QuditAlreadyMeasured(func_name,
                                                   context + ": ctrl/target");
         }
 
         // check square matrix for the gate
         if (!internal::check_square_mat(U)) {
-            throw exception::MatrixNotSquare("qpp::QCircuit::CTRL()",
-                                             context + ": U");
+            throw exception::MatrixNotSquare(func_name, context + ": U");
         }
         // check correct dimension
         if (static_cast<idx>(U.rows()) != d_) {
-            throw exception::MatrixMismatchSubsys("qpp::QCircuit::CTRL()",
-                                                  context + ": U");
+            throw exception::MatrixMismatchSubsys(func_name, context + ": U");
         }
 
         // check shift
         if (shift.has_value() && shift.value() >= d_) {
-            throw exception::OutOfRange("qpp::QCircuit::CTRL()",
-                                        context + ": shift");
+            throw exception::OutOfRange(func_name, context + ": shift");
         }
         // END EXCEPTION CHECKS
 
@@ -2410,52 +2382,47 @@ class QCircuit : public IDisplay, public IJSON {
                         const std::vector<idx>& target,
                         std::optional<idx> shift = std::nullopt,
                         std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::cCTRL_fan()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid ctrl_dit
         if (ctrl_dit >= nc_) {
-            throw exception::OutOfRange("qpp::QCircuit::cCTRL_fan()",
-                                        context + ": ctrl_dit");
+            throw exception::OutOfRange(func_name, context + ": ctrl_dit");
         }
 
         // check valid target
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::cCTRL_fan()",
-                                      context + ": target");
+            throw exception::ZeroSize(func_name, context + ": target");
         }
         for (idx elem : target) {
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::cCTRL_fan()",
-                                            context + ": target");
+                throw exception::OutOfRange(func_name, context + ": target");
             }
             // check target was not measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::QCircuit::cCTRL_fan()", context + ": target");
+                throw exception::QuditAlreadyMeasured(func_name,
+                                                      context + ": target");
             }
         }
         // check no duplicates target
         if (!internal::check_no_duplicates(target)) {
-            throw exception::Duplicates("qpp::QCircuit::cCTRL_fan()",
-                                        context + ": target");
+            throw exception::Duplicates(func_name, context + ": target");
         }
 
         // check square matrix for the gate
         if (!internal::check_square_mat(U)) {
-            throw exception::MatrixNotSquare("qpp::QCircuit::cCTRL_fan()",
-                                             context + ": U");
+            throw exception::MatrixNotSquare(func_name, context + ": U");
         }
         // check correct dimension
         if (static_cast<idx>(U.rows()) != d_) {
-            throw exception::MatrixMismatchSubsys("qpp::QCircuit::cCTRL_fan()",
-                                                  context + ": U");
+            throw exception::MatrixMismatchSubsys(func_name, context + ": U");
         }
 
         // check shift
         if (shift.has_value() && shift >= d_) {
-            throw exception::OutOfRange("qpp::QCircuit::cCTRL_fan()",
-                                        context + ": shift");
+            throw exception::OutOfRange(func_name, context + ": shift");
         }
         // END EXCEPTION CHECKS
 
@@ -2507,69 +2474,62 @@ class QCircuit : public IDisplay, public IJSON {
                         const std::vector<idx>& target,
                         std::optional<std::vector<idx>> shift = std::nullopt,
                         std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::cCTRL_fan()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid ctrl_dits
         if (ctrl_dits.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::cCTRL_fan()",
-                                      context + ": ctrl_dits");
+            throw exception::ZeroSize(func_name, context + ": ctrl_dits");
         }
         for (idx elem : ctrl_dits) {
             if (elem >= nc_) {
-                throw exception::OutOfRange("qpp::QCircuit::cCTRL_fan()",
-                                            context + ": ctrl_dits");
+                throw exception::OutOfRange(func_name, context + ": ctrl_dits");
             }
         }
         // check no duplicates ctrl_dits
         if (!internal::check_no_duplicates(ctrl_dits)) {
-            throw exception::Duplicates("qpp::QCircuit::cCTRL_fan()",
-                                        context + ": ctrl_dits");
+            throw exception::Duplicates(func_name, context + ": ctrl_dits");
         }
 
         // check valid target
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::cCTRL_fan()",
-                                      context + ": target");
+            throw exception::ZeroSize(func_name, context + ": target");
         }
         for (idx elem : target) {
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::cCTRL_fan()",
-                                            context + ": target");
+                throw exception::OutOfRange(func_name, context + ": target");
             }
             // check target was not measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::QCircuit::cCTRL_fan()", context + ": target");
+                throw exception::QuditAlreadyMeasured(func_name,
+                                                      context + ": target");
             }
         }
         // check no duplicates target
         if (!internal::check_no_duplicates(target)) {
-            throw exception::Duplicates("qpp::QCircuit::cCTRL_fan()",
-                                        context + ": target");
+            throw exception::Duplicates(func_name, context + ": target");
         }
 
         // check square matrix for the gate
         if (!internal::check_square_mat(U)) {
-            throw exception::MatrixNotSquare("qpp::QCircuit::cCTRL_fan()",
-                                             context + ": U");
+            throw exception::MatrixNotSquare(func_name, context + ": U");
         }
         // check correct dimension
         if (static_cast<idx>(U.rows()) != d_) {
-            throw exception::MatrixMismatchSubsys("qpp::QCircuit::cCTRL_fan()",
-                                                  context + ": U");
+            throw exception::MatrixMismatchSubsys(func_name, context + ": U");
         }
 
         // check shift
         if (shift.has_value() && (shift.value().size() != ctrl_dits.size())) {
-            throw exception::SizeMismatch("qpp::QCircuit::cCTRL_fan()",
+            throw exception::SizeMismatch(func_name,
                                           context + ": ctrl_dits/shift");
         }
         if (shift.has_value()) {
             for (idx elem : shift.value()) {
                 if (elem >= d_) {
-                    throw exception::OutOfRange("qpp::QCircuit::cCTRL_fan()",
-                                                context + ": shift");
+                    throw exception::OutOfRange(func_name, context + ": shift");
                 }
             }
         }
@@ -2621,6 +2581,8 @@ class QCircuit : public IDisplay, public IJSON {
                     const std::vector<idx>& target,
                     std::optional<std::vector<idx>> shift = std::nullopt,
                     std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::cCTRL()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
@@ -2628,64 +2590,55 @@ class QCircuit : public IDisplay, public IJSON {
 
         // check valid ctrl_dits
         if (ctrl_dits.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::cCTRL()",
-                                      context + ": ctrl_dits");
+            throw exception::ZeroSize(func_name, context + ": ctrl_dits");
         }
         for (idx elem : ctrl_dits) {
             if (elem >= nc_) {
-                throw exception::OutOfRange("qpp::QCircuit::cCTRL()",
-                                            context + ": ctrl_dits");
+                throw exception::OutOfRange(func_name, context + ": ctrl_dits");
             }
         }
         // check no duplicates ctrl_dits
         if (!internal::check_no_duplicates(ctrl_dits)) {
-            throw exception::Duplicates("qpp::QCircuit::cCTRL()",
-                                        context + ": ctrl_dits");
+            throw exception::Duplicates(func_name, context + ": ctrl_dits");
         }
 
         // check valid target
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::cCTRL()",
-                                      context + ": target");
+            throw exception::ZeroSize(func_name, context + ": target");
         }
         for (idx elem : target) {
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::cCTRL()",
-                                            context + ": target");
+                throw exception::OutOfRange(func_name, context + ": target");
             }
             // check target was not measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured("qpp::QCircuit::cCTRL()",
+                throw exception::QuditAlreadyMeasured(func_name,
                                                       context + ": target");
             }
         }
         // check no duplicates target
         if (!internal::check_no_duplicates(target)) {
-            throw exception::Duplicates("qpp::QCircuit::cCTRL()",
-                                        context + ": target");
+            throw exception::Duplicates(func_name, context + ": target");
         }
 
         // check square matrix for the gate
         if (!internal::check_square_mat(U)) {
-            throw exception::MatrixNotSquare("qpp::QCircuit::cCTRL()",
-                                             context + ": U");
+            throw exception::MatrixNotSquare(func_name, context + ": U");
         }
         // check correct dimension
         if (static_cast<idx>(U.rows()) != D_target) {
-            throw exception::MatrixMismatchSubsys("qpp::QCircuit::cCTRL()",
-                                                  context + ": U");
+            throw exception::MatrixMismatchSubsys(func_name, context + ": U");
         }
 
         // check shift
         if (shift.has_value() && (shift.value().size() != ctrl_dits.size())) {
-            throw exception::SizeMismatch("qpp::QCircuit::cCTRL()",
+            throw exception::SizeMismatch(func_name,
                                           context + ": ctrl_dits/shift");
         }
         if (shift.has_value()) {
             for (idx elem : shift.value()) {
                 if (elem >= d_) {
-                    throw exception::OutOfRange("qpp::QCircuit::cCTRL()",
-                                                context + ": shift");
+                    throw exception::OutOfRange(func_name, context + ": shift");
                 }
             }
         }
@@ -2736,58 +2689,53 @@ class QCircuit : public IDisplay, public IJSON {
                     idx target,
                     std::optional<std::vector<idx>> shift = std::nullopt,
                     std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::cCTRL()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid ctrl_dits
         if (ctrl_dits.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::cCTRL()",
-                                      context + ": ctrl_dits");
+            throw exception::ZeroSize(func_name, context + ": ctrl_dits");
         }
         for (idx elem : ctrl_dits) {
             if (elem >= nc_) {
-                throw exception::OutOfRange("qpp::QCircuit::cCTRL()",
-                                            context + ": ctrl_dits");
+                throw exception::OutOfRange(func_name, context + ": ctrl_dits");
             }
         }
         // check no duplicates ctrl_dits
         if (!internal::check_no_duplicates(ctrl_dits)) {
-            throw exception::Duplicates("qpp::QCircuit::cCTRL()",
-                                        context + ": ctrl_dits");
+            throw exception::Duplicates(func_name, context + ": ctrl_dits");
         }
 
         // check valid target
         if (target >= nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::cCTRL()",
-                                        context + ": target");
+            throw exception::OutOfRange(func_name, context + ": target");
         }
         // check target was not measured before
         if (was_measured_d(target)) {
-            throw exception::QuditAlreadyMeasured("qpp::QCircuit::cCTRL()",
+            throw exception::QuditAlreadyMeasured(func_name,
                                                   context + ": target");
         }
 
         // check square matrix for the gate
         if (!internal::check_square_mat(U)) {
-            throw exception::MatrixNotSquare("qpp::QCircuit::cCTRL()",
-                                             context + ": U");
+            throw exception::MatrixNotSquare(func_name, context + ": U");
         }
         // check correct dimension
         if (static_cast<idx>(U.rows()) != d_) {
-            throw exception::MatrixMismatchSubsys("qpp::QCircuit::cCTRL()",
-                                                  context + ": U");
+            throw exception::MatrixMismatchSubsys(func_name, context + ": U");
         }
 
         // check shift
         if (shift.has_value() && (shift.value().size() != ctrl_dits.size())) {
-            throw exception::SizeMismatch("qpp::QCircuit::cCTRL()",
+            throw exception::SizeMismatch(func_name,
                                           context + ": ctrl_dits/shift");
         }
         if (shift.has_value()) {
             for (idx elem : shift.value()) {
                 if (elem >= d_) {
-                    throw exception::OutOfRange("qpp::QCircuit::cCTRL()",
-                                                context + ": shift");
+                    throw exception::OutOfRange(func_name, context + ": shift");
                 }
             }
         }
@@ -2835,6 +2783,8 @@ class QCircuit : public IDisplay, public IJSON {
     QCircuit& cCTRL(const cmat& U, idx ctrl_dit, const std::vector<idx>& target,
                     std::optional<idx> shift = std::nullopt,
                     std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::cCTRL()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
@@ -2842,47 +2792,40 @@ class QCircuit : public IDisplay, public IJSON {
 
         // check valid ctrl_dit
         if (ctrl_dit >= nc_) {
-            throw exception::OutOfRange("qpp::QCircuit::cCTRL()",
-                                        context + ": ctrl_dit");
+            throw exception::OutOfRange(func_name, context + ": ctrl_dit");
         }
 
         // check valid target
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::cCTRL()",
-                                      context + ": target");
+            throw exception::ZeroSize(func_name, context + ": target");
         }
         for (idx elem : target) {
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::cCTRL()",
-                                            context + ": target");
+                throw exception::OutOfRange(func_name, context + ": target");
             }
             // check target was not measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured("qpp::QCircuit::cCTRL()",
+                throw exception::QuditAlreadyMeasured(func_name,
                                                       context + ": target");
             }
         }
         // check no duplicates target
         if (!internal::check_no_duplicates(target)) {
-            throw exception::Duplicates("qpp::QCircuit::cCTRL()",
-                                        context + ": target");
+            throw exception::Duplicates(func_name, context + ": target");
         }
 
         // check square matrix for the gate
         if (!internal::check_square_mat(U)) {
-            throw exception::MatrixNotSquare("qpp::QCircuit::cCTRL()",
-                                             context + ": U");
+            throw exception::MatrixNotSquare(func_name, context + ": U");
         }
         // check correct dimension
         if (static_cast<idx>(U.rows()) != D_target) {
-            throw exception::MatrixMismatchSubsys("qpp::QCircuit::cCTRL()",
-                                                  context + ": U");
+            throw exception::MatrixMismatchSubsys(func_name, context + ": U");
         }
 
         // check shift
         if (shift.has_value() && shift.value() >= d_) {
-            throw exception::OutOfRange("qpp::QCircuit::cCTRL()",
-                                        context + ": shift");
+            throw exception::OutOfRange(func_name, context + ": shift");
         }
         // END EXCEPTION CHECKS
 
@@ -2930,34 +2873,32 @@ class QCircuit : public IDisplay, public IJSON {
     QCircuit& cCTRL(const cmat& U, idx ctrl_dit, idx target,
                     std::optional<idx> shift = std::nullopt,
                     std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::cCTRL()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid ctrl_dit and target
         if (ctrl_dit >= nc_ || target >= nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::cCTRL()",
-                                        context + ": ctrl/target");
+            throw exception::OutOfRange(func_name, context + ": ctrl/target");
         }
         if (was_measured_d(target)) {
-            throw exception::QuditAlreadyMeasured("qpp::QCircuit::cCTRL()",
+            throw exception::QuditAlreadyMeasured(func_name,
                                                   context + ": target");
         }
 
         // check square matrix for the gate
         if (!internal::check_square_mat(U)) {
-            throw exception::MatrixNotSquare("qpp::QCircuit::cCTRL()",
-                                             context + ": U");
+            throw exception::MatrixNotSquare(func_name, context + ": U");
         }
         // check correct dimension
         if (static_cast<idx>(U.rows()) != d_) {
-            throw exception::MatrixMismatchSubsys("qpp::QCircuit::cCTRL()",
-                                                  context + ": U");
+            throw exception::MatrixMismatchSubsys(func_name, context + ": U");
         }
 
         // check shift
         if (shift.has_value() && shift.value() >= d_) {
-            throw exception::OutOfRange("qpp::QCircuit::cCTRL()",
-                                        context + ": shift");
+            throw exception::OutOfRange(func_name, context + ": shift");
         }
         // END EXCEPTION CHECKS
 
@@ -3002,28 +2943,27 @@ class QCircuit : public IDisplay, public IJSON {
      */
     QCircuit& measure(idx target, idx c_reg, bool destructive = true,
                       std::optional<std::string> name = "mZ") {
+        static constexpr char func_name[] = "qpp::QCircuit::measure()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // measuring non-existing qudit
         if (target >= nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::measure()",
-                                        context + ": target");
+            throw exception::OutOfRange(func_name, context + ": target");
         }
         // trying to put the result into a non-existing classical slot
         if (c_reg >= nc_) {
-            throw exception::OutOfRange("qpp::QCircuit::measure()",
-                                        context + ": c_reg");
+            throw exception::OutOfRange(func_name, context + ": c_reg");
         }
         // qudit was measured before
         if (was_measured_d(target)) {
-            throw exception::QuditAlreadyMeasured("qpp::QCircuit::measure()",
+            throw exception::QuditAlreadyMeasured(func_name,
                                                   context + ": target");
         }
         // trying to measure destructively in a while loop
         if (destructive && outer_while_pos_.has_value()) {
-            throw exception::InvalidConditional("qpp::QCircuit::measure()",
-                                                context + ": while");
+            throw exception::InvalidConditional(func_name, context + ": while");
         }
         // END EXCEPTION CHECKS
 
@@ -3072,41 +3012,38 @@ class QCircuit : public IDisplay, public IJSON {
     QCircuit& measure(const std::vector<idx>& target, idx c_reg = 0,
                       bool destructive = true,
                       std::optional<std::string> name = "mZ") {
+        static constexpr char func_name[] = "qpp::QCircuit::measure()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid target
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::measure()",
-                                      context + ": target");
+            throw exception::ZeroSize(func_name, context + ": target");
         }
         for (idx elem : target) {
             // measuring non-existing qudit
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::measure()",
-                                            context + ": target");
+                throw exception::OutOfRange(func_name, context + ": target");
             }
             // qudit was measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::QCircuit::measure()", context + ": target");
+                throw exception::QuditAlreadyMeasured(func_name,
+                                                      context + ": target");
             }
         }
         // check no duplicates target
         if (!internal::check_no_duplicates(target)) {
-            throw exception::Duplicates("qpp::QCircuit::measure()",
-                                        context + ": target");
+            throw exception::Duplicates(func_name, context + ": target");
         }
         // not enough dits to store the result
         if (static_cast<idx>(target.size()) > nc_ ||
             c_reg > nc_ - static_cast<idx>(target.size())) {
-            throw exception::OutOfRange("qpp::QCircuit::measure()",
-                                        context + ": c_reg, target");
+            throw exception::OutOfRange(func_name, context + ": c_reg, target");
         }
         // trying to measure destructively in a while loop
         if (destructive && outer_while_pos_.has_value()) {
-            throw exception::InvalidConditional("qpp::QCircuit::measure()",
-                                                context + ": while");
+            throw exception::InvalidConditional(func_name, context + ": while");
         }
         // END EXCEPTION CHECKS
 
@@ -3157,19 +3094,19 @@ class QCircuit : public IDisplay, public IJSON {
      */
     QCircuit& measure_all(idx c_reg = 0, bool destructive = true,
                           std::optional<std::string> name = "mZ") {
+        static constexpr char func_name[] = "qpp::QCircuit::measure_all()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         std::vector<idx> non_measured = get_non_measured_d();
         if (non_measured.empty()) {
             throw exception::QuditAlreadyMeasured(
-                "qpp::QCircuit::measure_all()",
-                context + ": all qudits measured already");
+                func_name, context + ": all qudits measured already");
         }
         if (static_cast<idx>(non_measured.size()) > nc_ ||
             c_reg > static_cast<idx>(nc_ - non_measured.size())) {
-            throw exception::OutOfRange("qpp::QCircuit::measure_all()",
-                                        context + ": c_reg");
+            throw exception::OutOfRange(func_name, context + ": c_reg");
         }
         // END EXCEPTION CHECKS
 
@@ -3194,37 +3131,34 @@ class QCircuit : public IDisplay, public IJSON {
     QCircuit& measureV(const cmat& V, idx target, idx c_reg,
                        bool destructive = true,
                        std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::measureV()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // measuring non-existing qudit
         if (target >= nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::measureV()",
-                                        context + ": target");
+            throw exception::OutOfRange(func_name, context + ": target");
         }
         // trying to put the result into a non-existing classical slot
         if (c_reg >= nc_) {
-            throw exception::OutOfRange("qpp::QCircuit::measureV()",
-                                        context + ": c_reg");
+            throw exception::OutOfRange(func_name, context + ": c_reg");
         }
         // qudit was measured before
         if (was_measured_d(target)) {
-            throw exception::QuditAlreadyMeasured("qpp::QCircuit::measureV()",
+            throw exception::QuditAlreadyMeasured(func_name,
                                                   context + ": target");
         }
         // check matrix V
         if (V.cols() == 0) {
-            throw exception::ZeroSize("qpp::QCircuit::measureV()",
-                                      context + ": V");
+            throw exception::ZeroSize(func_name, context + ": V");
         }
         if (static_cast<idx>(V.rows()) != d_) {
-            throw exception::DimsNotEqual("qpp::QCircuit::measureV()",
-                                          context + ": V");
+            throw exception::DimsNotEqual(func_name, context + ": V");
         }
         // trying to measure destructively in a while loop
         if (destructive && outer_while_pos_.has_value()) {
-            throw exception::InvalidConditional("qpp::QCircuit::measureV()",
-                                                context + ": while");
+            throw exception::InvalidConditional(func_name, context + ": while");
         }
         // END EXCEPTION CHECKS
 
@@ -3280,56 +3214,51 @@ class QCircuit : public IDisplay, public IJSON {
     QCircuit& measureV(const cmat& V, const std::vector<idx>& target, idx c_reg,
                        bool destructive = true,
                        std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::measureV()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid target
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::measureV()",
-                                      context + ": target");
+            throw exception::ZeroSize(func_name, context + ": target");
         }
         for (idx elem : target) {
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::measureV()",
-                                            context + ": target");
+                throw exception::OutOfRange(func_name, context + ": target");
             }
             // check target was not measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::QCircuit::measureV()", context + ": target");
+                throw exception::QuditAlreadyMeasured(func_name,
+                                                      context + ": target");
             }
         }
         // check no duplicates target
         if (!internal::check_no_duplicates(target)) {
-            throw exception::Duplicates("qpp::QCircuit::measureV()",
-                                        context + ": target");
+            throw exception::Duplicates(func_name, context + ": target");
         }
         // trying to put the result into a non-existing classical slot
         if (c_reg >= nc_) {
-            throw exception::OutOfRange("qpp::QCircuit::measureV()",
-                                        context + ": c_reg");
+            throw exception::OutOfRange(func_name, context + ": c_reg");
         }
         // qudit was measured before
         for (idx elem : target) {
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::QCircuit::measureV()", context + ": target");
+                throw exception::QuditAlreadyMeasured(func_name,
+                                                      context + ": target");
             }
         }
         // check matrix V
         if (V.cols() == 0) {
-            throw exception::ZeroSize("qpp::QCircuit::measureV()",
-                                      context + ": V");
+            throw exception::ZeroSize(func_name, context + ": V");
         }
         if (V.rows() !=
             static_cast<Eigen::Index>(std::pow(d_, target.size()))) {
-            throw exception::DimsNotEqual("qpp::QCircuit::measureV()",
-                                          context + ": V");
+            throw exception::DimsNotEqual(func_name, context + ": V");
         }
         // trying to measure destructively in a while loop
         if (destructive && outer_while_pos_.has_value()) {
-            throw exception::InvalidConditional("qpp::QCircuit::measureV()",
-                                                context + ": while");
+            throw exception::InvalidConditional(func_name, context + ": while");
         }
         // END EXCEPTION CHECKS
 
@@ -3386,33 +3315,31 @@ class QCircuit : public IDisplay, public IJSON {
     QCircuit& post_select(idx target, idx ps_val, idx c_reg,
                           bool destructive = true,
                           std::optional<std::string> name = "pZ") {
+        static constexpr char func_name[] = "qpp::QCircuit::post_select()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // post-selecting non-existing qudit
         if (target >= nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::post_select()",
-                                        context + ": target");
+            throw exception::OutOfRange(func_name, context + ": target");
         }
         // post-selection value out of range
         if (ps_val >= d_) {
-            throw exception::OutOfRange("qpp::QCircuit::post_select()",
-                                        context + ": ps_val");
+            throw exception::OutOfRange(func_name, context + ": ps_val");
         }
         // trying to put the result into a non-existing classical slot
         if (c_reg >= nc_) {
-            throw exception::OutOfRange("qpp::QCircuit::post_select()",
-                                        context + ": c_reg");
+            throw exception::OutOfRange(func_name, context + ": c_reg");
         }
         // qudit was measured before
         if (was_measured_d(target)) {
-            throw exception::QuditAlreadyMeasured(
-                "qpp::QCircuit::post_select()", context + ": target");
+            throw exception::QuditAlreadyMeasured(func_name,
+                                                  context + ": target");
         }
         // trying to measure destructively in a while loop
         if (destructive && outer_while_pos_.has_value()) {
-            throw exception::InvalidConditional("qpp::QCircuit::post_select()",
-                                                context + ": while");
+            throw exception::InvalidConditional(func_name, context + ": while");
         }
         // END EXCEPTION CHECKS
 
@@ -3462,48 +3389,44 @@ class QCircuit : public IDisplay, public IJSON {
                           const std::vector<idx>& ps_vals, idx c_reg,
                           bool destructive = true,
                           std::optional<std::string> name = "pZ") {
+        static constexpr char func_name[] = "qpp::QCircuit::post_select()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid target
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::post_select()",
-                                      context + ": target");
+            throw exception::ZeroSize(func_name, context + ": target");
         }
         for (idx elem : target) {
             // post-selecting non-existing qudit
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::post_select()",
-                                            context + ": target");
+                throw exception::OutOfRange(func_name, context + ": target");
             }
             // qudit was measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::QCircuit::post_select()", context + ": target");
+                throw exception::QuditAlreadyMeasured(func_name,
+                                                      context + ": target");
             }
         }
         // check no duplicates target
         if (!internal::check_no_duplicates(target)) {
-            throw exception::Duplicates("qpp::QCircuit::post_select()",
-                                        context + ": target");
+            throw exception::Duplicates(func_name, context + ": target");
         }
         // not enough dits to store the result
         if (static_cast<idx>(target.size()) > nc_ ||
             c_reg > nc_ - static_cast<idx>(target.size())) {
-            throw exception::OutOfRange("qpp::QCircuit::post_select()",
-                                        context + ": c_reg, target");
+            throw exception::OutOfRange(func_name, context + ": c_reg, target");
         }
         // post-selection value out of range
         for (idx elem : ps_vals) {
             if (elem >= d_) {
-                throw exception::OutOfRange("qpp::QCircuit::post_select()",
-                                            context + ": ps_vals");
+                throw exception::OutOfRange(func_name, context + ": ps_vals");
             }
         }
         // trying to measure destructively in a while loop
         if (destructive && outer_while_pos_.has_value()) {
-            throw exception::InvalidConditional("qpp::QCircuit::post_select()",
-                                                context + ": while");
+            throw exception::InvalidConditional(func_name, context + ": while");
         }
         // END EXCEPTION CHECKS
 
@@ -3561,42 +3484,38 @@ class QCircuit : public IDisplay, public IJSON {
     QCircuit& post_selectV(const cmat& V, idx target, idx ps_val, idx c_reg,
                            bool destructive = true,
                            std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::post_selectV()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // measuring non-existing qudit
         if (target >= nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::post_selectV()",
-                                        context + ": target");
+            throw exception::OutOfRange(func_name, context + ": target");
         }
         // post-selection value out of range
         if (ps_val >= d_) {
-            throw exception::OutOfRange("qpp::QCircuit::post_select()",
-                                        context + ": ps_val");
+            throw exception::OutOfRange(func_name, context + ": ps_val");
         }
         // trying to put the result into a non-existing classical slot
         if (c_reg >= nc_) {
-            throw exception::OutOfRange("qpp::QCircuit::post_selectV()",
-                                        context + ": c_reg");
+            throw exception::OutOfRange(func_name, context + ": c_reg");
         }
         // qudit was measured before
         if (was_measured_d(target)) {
-            throw exception::QuditAlreadyMeasured(
-                "qpp::QCircuit::post_selectV()", context + ": target");
+            throw exception::QuditAlreadyMeasured(func_name,
+                                                  context + ": target");
         }
         // check matrix V
         if (V.cols() == 0) {
-            throw exception::ZeroSize("qpp::QCircuit::post_selectV()",
-                                      context + ": V");
+            throw exception::ZeroSize(func_name, context + ": V");
         }
         if (static_cast<idx>(V.rows()) != d_) {
-            throw exception::DimsNotEqual("qpp::QCircuit::post_selectV()",
-                                          context + ": V");
+            throw exception::DimsNotEqual(func_name, context + ": V");
         }
         // trying to measure destructively in a while loop
         if (destructive && outer_while_pos_.has_value()) {
-            throw exception::InvalidConditional("qpp::QCircuit::post_selectV()",
-                                                context + ": while");
+            throw exception::InvalidConditional(func_name, context + ": while");
         }
         // END EXCEPTION CHECKS
 
@@ -3653,66 +3572,59 @@ class QCircuit : public IDisplay, public IJSON {
     QCircuit& post_selectV(const cmat& V, const std::vector<idx>& target,
                            idx ps_val, idx c_reg, bool destructive = true,
                            std::optional<std::string> name = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::post_selectV()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid target
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::post_selectV()",
-                                      context + ": target");
+            throw exception::ZeroSize(func_name, context + ": target");
         }
         for (idx elem : target) {
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::post_selectV()",
-                                            context + ": target");
+                throw exception::OutOfRange(func_name, context + ": target");
             }
             // check target was not measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::QCircuit::post_selectV()", context + ": target");
+                throw exception::QuditAlreadyMeasured(func_name,
+                                                      context + ": target");
             }
         }
         // check no duplicates target
         if (!internal::check_no_duplicates(target)) {
-            throw exception::Duplicates("qpp::QCircuit::post_selectV()",
-                                        context + ": target");
+            throw exception::Duplicates(func_name, context + ": target");
         }
         // trying to put the result into a non-existing classical slot
         if (c_reg >= nc_) {
-            throw exception::OutOfRange("qpp::QCircuit::post_selectV()",
-                                        context + ": c_reg");
+            throw exception::OutOfRange(func_name, context + ": c_reg");
         }
         // qudit was measured before
         for (idx elem : target) {
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::QCircuit::post_selectV()", context + ": target");
+                throw exception::QuditAlreadyMeasured(func_name,
+                                                      context + ": target");
             }
         }
         // post-selection value out of range
         if (ps_val >= static_cast<idx>(V.cols())) {
-            throw exception::OutOfRange("qpp::QCircuit::post_selectV()",
-                                        context + ": ps_val");
+            throw exception::OutOfRange(func_name, context + ": ps_val");
         }
         // trying to put the result into a non-existing classical slot
         if (c_reg >= nc_) {
-            throw exception::OutOfRange("qpp::QCircuit::post_selectV()",
-                                        context + ": c_reg");
+            throw exception::OutOfRange(func_name, context + ": c_reg");
         }
         // check matrix V
         if (V.cols() == 0) {
-            throw exception::ZeroSize("qpp::QCircuit::post_selectV()",
-                                      context + ": V");
+            throw exception::ZeroSize(func_name, context + ": V");
         }
         if (V.rows() !=
             static_cast<Eigen::Index>(std::pow(d_, target.size()))) {
-            throw exception::DimsNotEqual("qpp::QCircuit::post_selectV()",
-                                          context + ": V");
+            throw exception::DimsNotEqual(func_name, context + ": V");
         }
         // trying to measure destructively in a while loop
         if (destructive && outer_while_pos_.has_value()) {
-            throw exception::InvalidConditional("qpp::QCircuit::post_selectV()",
-                                                context + ": while");
+            throw exception::InvalidConditional(func_name, context + ": while");
         }
         // END EXCEPTION CHECKS
 
@@ -3763,23 +3675,23 @@ class QCircuit : public IDisplay, public IJSON {
      * @return Reference to the current instance
      */
     QCircuit& discard(idx target, std::optional<std::string> name = "discard") {
+        static constexpr char func_name[] = "qpp::QCircuit::discard()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // discarding non-existing qudit
         if (target >= nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::discard()",
-                                        context + ": target");
+            throw exception::OutOfRange(func_name, context + ": target");
         }
         // qudit was measured before
         if (was_measured_d(target)) {
-            throw exception::QuditAlreadyMeasured("qpp::QCircuit::discard()",
+            throw exception::QuditAlreadyMeasured(func_name,
                                                   context + ": target");
         }
         // trying to discard in a while loop
         if (outer_while_pos_.has_value()) {
-            throw exception::InvalidConditional("qpp::QCircuit::discard()",
-                                                context + ": while");
+            throw exception::InvalidConditional(func_name, context + ": while");
         }
         // END EXCEPTION CHECKS
 
@@ -3809,30 +3721,29 @@ class QCircuit : public IDisplay, public IJSON {
      */
     QCircuit& discard(const std::vector<idx>& target,
                       std::optional<std::string> name = "discard") {
+        static constexpr char func_name[] = "qpp::QCircuit::discard()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid target
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::discard()",
-                                      context + ": target");
+            throw exception::ZeroSize(func_name, context + ": target");
         }
         for (idx elem : target) {
             // discarding non-existing qudit
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::discard()",
-                                            context + ": target");
+                throw exception::OutOfRange(func_name, context + ": target");
             }
             // qudit was measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::QCircuit::discard()", context + ": target");
+                throw exception::QuditAlreadyMeasured(func_name,
+                                                      context + ": target");
             }
         }
         // trying to discard in a while loop
         if (outer_while_pos_.has_value()) {
-            throw exception::InvalidConditional("qpp::QCircuit::discard()",
-                                                context + ": while");
+            throw exception::InvalidConditional(func_name, context + ": while");
         }
         // END EXCEPTION CHECKS
 
@@ -3880,17 +3791,18 @@ class QCircuit : public IDisplay, public IJSON {
      * @return Reference to the current instance
      */
     QCircuit& reset(idx target, std::optional<std::string> name = "reset") {
+        static constexpr char func_name[] = "qpp::QCircuit::reset()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // resetting non-existing qudit
         if (target >= nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::reset()",
-                                        context + ": target");
+            throw exception::OutOfRange(func_name, context + ": target");
         }
         // qudit was measured before
         if (was_measured_d(target)) {
-            throw exception::QuditAlreadyMeasured("qpp::QCircuit::reset()",
+            throw exception::QuditAlreadyMeasured(func_name,
                                                   context + ": target");
         }
         // END EXCEPTION CHECKS
@@ -3919,23 +3831,23 @@ class QCircuit : public IDisplay, public IJSON {
      */
     QCircuit& reset(const std::vector<idx>& target,
                     std::optional<std::string> name = "reset") {
+        static constexpr char func_name[] = "qpp::QCircuit::reset()";
+
         // EXCEPTION CHECKS
         std::string context{"Step " + std::to_string(get_step_count())};
 
         // check valid target
         if (target.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::reset()",
-                                      context + ": target");
+            throw exception::ZeroSize(func_name, context + ": target");
         }
         for (idx elem : target) {
             // resetting non-existing qudit
             if (elem >= nq_) {
-                throw exception::OutOfRange("qpp::QCircuit::reset()",
-                                            context + ": target");
+                throw exception::OutOfRange(func_name, context + ": target");
             }
             // qudit was measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured("qpp::QCircuit::reset()",
+                throw exception::QuditAlreadyMeasured(func_name,
                                                       context + ": target");
             }
         }
@@ -3961,13 +3873,14 @@ class QCircuit : public IDisplay, public IJSON {
      * @return Reference to the current instance
      */
     QCircuit& replicate(idx n) {
+        static constexpr char func_name[] = "qpp::QCircuit::replicate()";
+
         // EXCEPTION CHECKS
         if (n == 0) {
-            throw exception::OutOfRange("qpp::QCircuit::replicate()", "n");
+            throw exception::OutOfRange(func_name, "n");
         }
         if (this->removes_qudits()) {
-            throw exception::QuditAlreadyMeasured("qpp::QCircuit::replicate()",
-                                                  "n");
+            throw exception::QuditAlreadyMeasured(func_name, "n");
         }
         // END EXCEPTION CHECKS
 
@@ -4028,11 +3941,12 @@ class QCircuit : public IDisplay, public IJSON {
      */
     QCircuit& compose_circuit(QCircuit other, bigint pos_qudit,
                               std::optional<idx> pos_dit = std::nullopt) {
+        static constexpr char func_name[] = "qpp::QCircuit::compose_circuit()";
+
         // EXCEPTION CHECKS
         // check equal dimensions
         if (other.d_ != d_) {
-            throw exception::DimsNotEqual("qpp::QCircuit::compose_circuit()",
-                                          "other");
+            throw exception::DimsNotEqual(func_name, "other");
         }
         // check classical dits
         if (!pos_dit.has_value()) {
@@ -4040,8 +3954,7 @@ class QCircuit : public IDisplay, public IJSON {
         } else {
             if (internal::is_negative(pos_dit.value()) ||
                 pos_dit.value() > nc_) {
-                throw exception::OutOfRange("qpp::QCircuit::compose_circuit()",
-                                            "pos_dit");
+                throw exception::OutOfRange(func_name, "pos_dit");
             }
         }
         // check that overlapping qudits (in the current instance) were not
@@ -4055,8 +3968,7 @@ class QCircuit : public IDisplay, public IJSON {
                  ++i) {
                 if (was_measured_d(i)) {
                     throw exception::QuditAlreadyMeasured(
-                        "qpp::QCircuit::compose_circuit()",
-                        "Current qpp::QCircuit instance");
+                        func_name, "Current qpp::QCircuit instance");
                 }
             }
         }
@@ -4067,8 +3979,7 @@ class QCircuit : public IDisplay, public IJSON {
                 if (was_measured_d(
                         static_cast<idx>(pos_qudit + static_cast<bigint>(i)))) {
                     throw exception::QuditAlreadyMeasured(
-                        "qpp::QCircuit::compose_circuit()",
-                        "Current qpp::QCircuit instance");
+                        func_name, "Current qpp::QCircuit instance");
                 }
             }
         }
@@ -4248,57 +4159,51 @@ class QCircuit : public IDisplay, public IJSON {
     QCircuit& couple_circuit_left(QCircuit other,
                                   const std::vector<idx>& target,
                                   std::optional<idx> pos_dit = std::nullopt) {
+        static constexpr char func_name[] =
+            "qpp::QCircuit::couple_circuit_left()";
+
         // EXCEPTION CHECKS
         // check equal dimensions
         if (other.d_ != d_) {
-            throw exception::DimsNotEqual(
-                "qpp::QCircuit::couple_circuit_left()", "other");
+            throw exception::DimsNotEqual(func_name, "other");
         }
         // check classical dits
         if (!pos_dit.has_value()) {
             pos_dit = nc_;
         } else if (internal::is_negative(pos_dit.value()) ||
                    pos_dit.value() > nc_) {
-            throw exception::OutOfRange("qpp::QCircuit::couple_circuit_left()",
-                                        "pos_dit");
+            throw exception::OutOfRange(func_name, "pos_dit");
         }
         // check no measurement for the coupled circuit
         if (!other.get_measured_d().empty()) {
-            throw exception::QuditAlreadyMeasured(
-                "qpp::QCircuit::couple_circuit_left()", "other");
+            throw exception::QuditAlreadyMeasured(func_name, "other");
         }
         // check valid target
         if (static_cast<idx>(target.size()) != other.nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::couple_circuit_left()",
-                                        "target");
+            throw exception::OutOfRange(func_name, "target");
         }
         if (static_cast<idx>(target.size()) > nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::couple_circuit_left()",
-                                        "target");
+            throw exception::OutOfRange(func_name, "target");
         }
         if (!internal::check_no_duplicates(target)) {
-            throw exception::Duplicates("qpp::QCircuit::couple_circuit_left()",
-                                        "target");
+            throw exception::Duplicates(func_name, "target");
         }
         for (idx elem : target) {
             if (elem >= nq_) {
-                throw exception::OutOfRange(
-                    "qpp::QCircuit::couple_circuit_left()", "target");
+                throw exception::OutOfRange(func_name, "target");
             }
         }
         // check matching qudits (in the current instance) were not already
         // measured destructively, including in if statements
         for (idx elem = 0; elem < static_cast<idx>(target.size()); ++elem) {
             if (other.was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::QCircuit::couple_circuit_left()", "other");
+                throw exception::QuditAlreadyMeasured(func_name, "other");
             }
         }
         for (auto& m_d_if_ : other.measured_d_if_stack_) {
             if (std::reduce(m_d_if_.begin(), m_d_if_.end(), false,
                             std::bit_or<>())) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::QCircuit::couple_circuit_left()", "other");
+                throw exception::QuditAlreadyMeasured(func_name, "other");
             }
         }
         // END EXCEPTION CHECKS
@@ -4463,45 +4368,41 @@ class QCircuit : public IDisplay, public IJSON {
     QCircuit& couple_circuit_right(QCircuit other,
                                    const std::vector<idx>& target,
                                    std::optional<idx> pos_dit = std::nullopt) {
+        static constexpr char func_name[] =
+            "qpp::QCircuit::couple_circuit_right()";
+
         // EXCEPTION CHECKS
         // check equal dimensions
         if (other.d_ != d_) {
-            throw exception::DimsNotEqual(
-                "qpp::QCircuit::couple_circuit_right()", "other");
+            throw exception::DimsNotEqual(func_name, "other");
         }
         // check classical dits
         if (!pos_dit.has_value()) {
             pos_dit = nc_;
         } else if (internal::is_negative(pos_dit.value()) ||
                    pos_dit.value() > nc_) {
-            throw exception::OutOfRange("qpp::QCircuit::couple_circuit_right()",
-                                        "pos_dit");
+            throw exception::OutOfRange(func_name, "pos_dit");
         }
         // check valid target
         if (static_cast<idx>(target.size()) != other.nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::couple_circuit_right()",
-                                        "target");
+            throw exception::OutOfRange(func_name, "target");
         }
         if (static_cast<idx>(target.size()) > nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::couple_circuit_right()",
-                                        "target");
+            throw exception::OutOfRange(func_name, "target");
         }
         if (!internal::check_no_duplicates(target)) {
-            throw exception::Duplicates("qpp::QCircuit::couple_circuit_right()",
-                                        "target");
+            throw exception::Duplicates(func_name, "target");
         }
         for (idx elem : target) {
             if (elem >= nq_) {
-                throw exception::OutOfRange(
-                    "qpp::QCircuit::couple_circuit_right()", "target");
+                throw exception::OutOfRange(func_name, "target");
             }
         }
         // check matching qudits (in the current instance) were not already
         // measured destructively
         for (idx elem : target) {
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::QCircuit::couple_circuit_right()", "target");
+                throw exception::QuditAlreadyMeasured(func_name, "target");
             }
         }
         // END EXCEPTION CHECKS
@@ -4673,23 +4574,24 @@ class QCircuit : public IDisplay, public IJSON {
                          bigint pos_qudit,
                          std::optional<std::vector<idx>> shift = std::nullopt,
                          std::optional<idx> pos_dit = std::nullopt) {
+        static constexpr char func_name[] =
+            "qpp::QCircuit::compose_CTRL_circuit()";
+
         // EXCEPTION CHECKS
         // check non-empty control circuit
         if (this->get_nq() == 0) {
-            throw exception::ZeroSize("qpp::QCircuit::compose_CTRL_circuit()",
+            throw exception::ZeroSize(func_name,
                                       "Current qpp::QCircuit instance");
         }
 
         // check non-empty qc_target
         if (qc_target.get_nq() == 0) {
-            throw exception::ZeroSize("qpp::QCircuit::compose_CTRL_circuit()",
-                                      "qc_target");
+            throw exception::ZeroSize(func_name, "qc_target");
         }
 
         // check equal dimensions
         if (qc_target.d_ != d_) {
-            throw exception::DimsNotEqual(
-                "qpp::QCircuit::compose_CTRL_circuit()", "qc_target");
+            throw exception::DimsNotEqual(func_name, "qc_target");
         }
 
         // check classical dits
@@ -4698,8 +4600,7 @@ class QCircuit : public IDisplay, public IJSON {
         } else {
             if (internal::is_negative(pos_dit.value()) ||
                 pos_dit.value() > nc_) {
-                throw exception::OutOfRange(
-                    "qpp::QCircuit::compose_CTRL_circuit()", "pos_dit");
+                throw exception::OutOfRange(func_name, "pos_dit");
             }
         }
 
@@ -4714,8 +4615,7 @@ class QCircuit : public IDisplay, public IJSON {
                  ++i) {
                 if (was_measured_d(i)) {
                     throw exception::QuditAlreadyMeasured(
-                        "qpp::QCircuit::compose_CTRL_circuit()",
-                        "Current qpp::QCircuit instance");
+                        func_name, "Current qpp::QCircuit instance");
                 }
             }
         }
@@ -4727,32 +4627,27 @@ class QCircuit : public IDisplay, public IJSON {
                  ++i) {
                 if (was_measured_d(pos_qudit + i)) {
                     throw exception::QuditAlreadyMeasured(
-                        "qpp::QCircuit::compose_CTRL_circuit()",
-                        "Current qpp::QCircuit instance");
+                        func_name, "Current qpp::QCircuit instance");
                 }
             }
         }
 
         // check valid ctrl
         if (ctrl.empty()) {
-            throw exception::ZeroSize("qpp::QCircuit::compose_CTRL_circuit()",
-                                      "ctrl");
+            throw exception::ZeroSize(func_name, "ctrl");
         }
         for (idx elem : ctrl) {
             if (elem >= nq_) {
-                throw exception::OutOfRange(
-                    "qpp::QCircuit::compose_CTRL_circuit()", "ctrl");
+                throw exception::OutOfRange(func_name, "ctrl");
             }
             // check ctrl was not measured before
             if (was_measured_d(elem)) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::QCircuit::compose_CTRL_circuit()", "ctrl");
+                throw exception::QuditAlreadyMeasured(func_name, "ctrl");
             }
         }
         // check no duplicates ctrl
         if (!internal::check_no_duplicates(ctrl)) {
-            throw exception::Duplicates("qpp::QCircuit::compose_CTRL_circuit()",
-                                        "ctrl");
+            throw exception::Duplicates(func_name, "ctrl");
         }
         // check that ctrl and target do not overlap
         idx target_begin = static_cast<idx>(pos_qudit); // including it
@@ -4761,21 +4656,18 @@ class QCircuit : public IDisplay, public IJSON {
             static_cast<bigint>(qc_target.get_nq())); // excluding it
         for (idx elem : ctrl) {
             if (elem >= target_begin && elem < target_end) {
-                throw exception::OutOfRange(
-                    "qpp::QCircuit::compose_CTRL_circuit()", "ctrl/qc_target");
+                throw exception::OutOfRange(func_name, "ctrl/qc_target");
             }
         }
 
         // check shift
         if (shift.has_value() && (shift.value().size() != ctrl.size())) {
-            throw exception::SizeMismatch(
-                "qpp::QCircuit::compose_CTRL_circuit()", "ctrl/shift");
+            throw exception::SizeMismatch(func_name, "ctrl/shift");
         }
         if (shift.has_value()) {
             for (idx elem : shift.value()) {
                 if (elem >= d_) {
-                    throw exception::OutOfRange(
-                        "qpp::QCircuit::compose_CTRL_circuit()", "shift");
+                    throw exception::OutOfRange(func_name, "shift");
                 }
             }
         }
@@ -4956,14 +4848,16 @@ class QCircuit : public IDisplay, public IJSON {
      * @return Reference to the current instance
      */
     QCircuit& adjoint() {
+        static constexpr char func_name[] = "qpp::QCircuit::adjoint()";
+
         // EXCEPTION CHECKS
         if (this->has_measurements()) {
             throw exception::QuditAlreadyMeasured(
-                "qpp::QCircuit::adjoint()", "Current qpp::QCircuit instance");
+                func_name, "Current qpp::QCircuit instance");
         }
         if (this->has_runtime_steps()) {
             throw exception::CircuitContainsConditionals(
-                "qpp::QCircuit::adjoint()", "Current qpp::QCircuit instance");
+                func_name, "Current qpp::QCircuit instance");
         }
         // END EXCEPTION CHECKS
 
@@ -5013,10 +4907,12 @@ class QCircuit : public IDisplay, public IJSON {
      * false otherwise
      */
     bool is_clean_qudit(idx i) const {
+        static constexpr char func_name[] = "qpp::QCircuit::is_clean_qudit()";
+
         // EXCEPTION CHECKS
         // check valid target
         if (i >= nq_) {
-            throw exception::OutOfRange("qpp::QCircuit::is_clean_qudit()", "i");
+            throw exception::OutOfRange(func_name, "i");
         }
         // END EXCEPTION CHECKS
 
@@ -5034,10 +4930,12 @@ class QCircuit : public IDisplay, public IJSON {
      * false otherwise
      */
     bool is_clean_dit(idx i) const {
+        static constexpr char func_name[] = "qpp::QCircuit::is_clean_dit()";
+
         // EXCEPTION CHECKS
         // check valid target
         if (i >= nc_) {
-            throw exception::OutOfRange("qpp::QCircuit::is_clean_dit()", "i");
+            throw exception::OutOfRange(func_name, "i");
         }
         // END EXCEPTION CHECKS
 
@@ -5055,11 +4953,13 @@ class QCircuit : public IDisplay, public IJSON {
      * store the result of a measurement, false otherwise
      */
     bool is_measurement_dit(idx i) const {
+        static constexpr char func_name[] =
+            "qpp::QCircuit::is_measurement_dit()";
+
         // EXCEPTION CHECKS
         // check valid target
         if (i >= nc_) {
-            throw exception::OutOfRange("qpp::QCircuit::is_measurement_dit()",
-                                        "i");
+            throw exception::OutOfRange(func_name, "i");
         }
         // END EXCEPTION CHECKS
 
@@ -5134,11 +5034,13 @@ class QCircuit : public IDisplay, public IJSON {
      * @return Reference to the current instance
      */
     QCircuit& remove_clean_qudit(idx target) {
+        static constexpr char func_name[] =
+            "qpp::QCircuit::remove_clean_qudit()";
+
         // EXCEPTION CHECKS
         // check valid target and clean qudit
         if (target >= nq_ || !is_clean_qudit(target)) {
-            throw exception::OutOfRange("qpp::QCircuit::remove_clean_qudit()",
-                                        "target");
+            throw exception::OutOfRange(func_name, "target");
         }
         // END EXCEPTION CHECKS
 
@@ -5188,11 +5090,12 @@ class QCircuit : public IDisplay, public IJSON {
      * @return Reference to the current instance
      */
     QCircuit& remove_clean_dit(idx target) {
+        static constexpr char func_name[] = "qpp::QCircuit::remove_clean_dit()";
+
         // EXCEPTION CHECKS
         // check valid target and clean dit
         if (target >= nc_ || !is_clean_dit(target)) {
-            throw exception::OutOfRange("qpp::QCircuit::remove_clean_dit()",
-                                        "target");
+            throw exception::OutOfRange(func_name, "target");
         }
         // END EXCEPTION CHECKS
 
@@ -5234,13 +5137,15 @@ class QCircuit : public IDisplay, public IJSON {
      * @return Reference to the current instance
      */
     QCircuit& remove_clean_qudits(std::vector<idx> target) {
+        static constexpr char func_name[] =
+            "qpp::QCircuit::remove_clean_qudits()";
+
         // EXCEPTION CHECKS
         // check valid target
         for (idx elem : target) {
             // removing non-existing or non-clean qudit
             if (elem >= nq_ || !is_clean_qudit(elem)) {
-                throw exception::OutOfRange(
-                    "qpp::QCircuit::remove_clean_qudits()", "target");
+                throw exception::OutOfRange(func_name, "target");
             }
         }
         // END EXCEPTION CHECKS
@@ -5267,13 +5172,15 @@ class QCircuit : public IDisplay, public IJSON {
      * @return Reference to the current instance
      */
     QCircuit& remove_clean_dits(std::vector<idx> target) {
+        static constexpr char func_name[] =
+            "qpp::QCircuit::remove_clean_dits()";
+
         // EXCEPTION CHECKS
         // check valid target
         for (idx elem : target) {
             // removing non-existing or non-clean dit
             if (elem >= nc_ || !is_clean_dit(elem)) {
-                throw exception::OutOfRange(
-                    "qpp::QCircuit::remove_clean_dits()", "target");
+                throw exception::OutOfRange(func_name, "target");
             }
         }
         // END EXCEPTION CHECKS
@@ -5619,27 +5526,27 @@ class QCircuitIterator {
      * @return Reference to the current instance
      */
     QCircuitIterator& operator++() {
+        static constexpr char func_name[] =
+            "qpp::internal::QCircuitIterator::operator++()";
+
         // EXCEPTION CHECKS
         // protects against incrementing invalid iterators
         if (qc_ptr_ == nullptr) {
-            throw exception::InvalidIterator(
-                "qpp::internal::QCircuitIterator::operator++()",
-                "No qpp::QCircuit assigned");
+            throw exception::InvalidIterator(func_name,
+                                             "No qpp::QCircuit assigned");
         }
 
         idx num_steps = qc_ptr_->get_step_count();
         // protects against incrementing an empty circuit iterator
         if (num_steps == 0) {
-            throw exception::InvalidIterator(
-                "qpp::internal::QCircuitIterator::operator++()",
-                "Zero-sized qpp::QCircuit");
+            throw exception::InvalidIterator(func_name,
+                                             "Zero-sized qpp::QCircuit");
         }
 
         // protects against incrementing past the end
         if (ip_ >= num_steps) {
-            throw exception::InvalidIterator(
-                "qpp::internal::QCircuitIterator::operator++()",
-                "Incrementing past the end");
+            throw exception::InvalidIterator(func_name,
+                                             "Incrementing past the end");
         }
         // END EXCEPTION CHECKS
 
@@ -5687,24 +5594,24 @@ class QCircuitIterator {
      * @return De-referenced iterator element
      */
     value_type operator*() const {
+        static constexpr char func_name[] =
+            "qpp::internal::QCircuitIterator::operator*()";
+
         // EXCEPTION CHECKS
         // protects against de-referencing past the last element or
         // against de-referencing invalid iterators
         idx num_steps = qc_ptr_->get_step_count();
         if (qc_ptr_ == nullptr) {
-            throw exception::InvalidIterator(
-                "qpp::internal::QCircuitIterator::operator*()",
-                "No qpp::QCircuit assigned");
+            throw exception::InvalidIterator(func_name,
+                                             "No qpp::QCircuit assigned");
         }
         if (num_steps == 0) {
-            throw exception::InvalidIterator(
-                "qpp::internal::QCircuitIterator::operator*()",
-                "Zero-sized qpp::QCircuit");
+            throw exception::InvalidIterator(func_name,
+                                             "Zero-sized qpp::QCircuit");
         }
         if (ip_ >= num_steps) {
-            throw exception::InvalidIterator(
-                "qpp::internal::QCircuitIterator::operator*()",
-                "Dereferencing past the end");
+            throw exception::InvalidIterator(func_name,
+                                             "Dereferencing past the end");
         }
         // END EXCEPTION CHECKS
 
@@ -5725,23 +5632,23 @@ class QCircuitIterator {
      * @return Reference to the current instance
      */
     QCircuitIterator& advance(idx n) {
+        static constexpr char func_name[] =
+            "qpp::internal::QCircuitIterator::advance()";
+
         // EXCEPTION CHECKS
         if (qc_ptr_ == nullptr) {
-            throw exception::InvalidIterator(
-                "qpp::internal::QCircuitIterator::advance()",
-                "No qpp::QCircuit assigned");
+            throw exception::InvalidIterator(func_name,
+                                             "No qpp::QCircuit assigned");
         }
         idx num_steps = qc_ptr_->get_step_count();
         if (num_steps == 0) {
-            throw exception::InvalidIterator(
-                "qpp::internal::QCircuitIterator::advance()",
-                "Zero-sized qpp::QCircuit");
+            throw exception::InvalidIterator(func_name,
+                                             "Zero-sized qpp::QCircuit");
         }
         if (ip_ > num_steps || internal::is_negative(n) ||
             n > num_steps - ip_) {
-            throw exception::InvalidIterator(
-                "qpp::internal::QCircuitIterator::advance()",
-                "Invalid forward displacement");
+            throw exception::InvalidIterator(func_name,
+                                             "Invalid forward displacement");
         }
         // END EXCEPTION CHECKS
 
@@ -5757,22 +5664,22 @@ class QCircuitIterator {
      * @return Reference to the current instance
      */
     QCircuitIterator& jump_to(idx ip) {
+        static constexpr char func_name[] =
+            "qpp::internal::QCircuitIterator::jump_to()";
+
         // EXCEPTION CHECKS
         if (qc_ptr_ == nullptr) {
-            throw exception::InvalidIterator(
-                "qpp::internal::QCircuitIterator::jump_to()",
-                "No qpp::QCircuit assigned");
+            throw exception::InvalidIterator(func_name,
+                                             "No qpp::QCircuit assigned");
         }
         idx num_steps = qc_ptr_->get_step_count();
         if (num_steps == 0) {
-            throw exception::InvalidIterator(
-                "qpp::internal::QCircuitIterator::jump_to()",
-                "Zero-sized qpp::QCircuit");
+            throw exception::InvalidIterator(func_name,
+                                             "Zero-sized qpp::QCircuit");
         }
         if (internal::is_negative(ip) || ip > num_steps) {
-            throw exception::InvalidIterator(
-                "qpp::internal::QCircuitIterator::jump_to()",
-                "Invalid instruction position");
+            throw exception::InvalidIterator(func_name,
+                                             "Invalid instruction position");
         }
         // END EXCEPTION CHECKS
 
@@ -6097,10 +6004,12 @@ inline QCircuit compose_circuit(QCircuit qc1, const QCircuit& qc2,
                                 bigint pos_qudit,
                                 std::optional<std::string> name = std::nullopt,
                                 std::optional<idx> pos_dit = std::nullopt) {
+    static constexpr char func_name[] = "qpp::compose_circuit()";
+
     // EXCEPTION CHECKS
     // check equal dimensions
     if (qc1.get_d() != qc2.get_d()) {
-        throw exception::DimsNotEqual("qpp::compose_circuit()", "other");
+        throw exception::DimsNotEqual(func_name, "other");
     }
     // check classical dits
     if (!pos_dit.has_value()) {
@@ -6108,7 +6017,7 @@ inline QCircuit compose_circuit(QCircuit qc1, const QCircuit& qc2,
     } else {
         if (internal::is_negative(pos_dit.value()) ||
             pos_dit.value() > qc1.get_nc()) {
-            throw exception::OutOfRange("qpp::compose_circuit()", "pos_dit");
+            throw exception::OutOfRange(func_name, "pos_dit");
         }
     }
     // check that overlapping qudits (in the current instance) were not
@@ -6120,8 +6029,7 @@ inline QCircuit compose_circuit(QCircuit qc1, const QCircuit& qc2,
                           qc1.get_nq());
              ++i) {
             if (qc1.was_measured_d(i)) {
-                throw exception::QuditAlreadyMeasured("qpp::compose_circuit()",
-                                                      "qc1");
+                throw exception::QuditAlreadyMeasured(func_name, "qc1");
             }
         }
     }
@@ -6132,8 +6040,7 @@ inline QCircuit compose_circuit(QCircuit qc1, const QCircuit& qc2,
                           qc2.get_nq());
              ++i) {
             if (qc1.was_measured_d(pos_qudit + i)) {
-                throw exception::QuditAlreadyMeasured("qpp::compose_circuit()",
-                                                      "qc1");
+                throw exception::QuditAlreadyMeasured(func_name, "qc1");
             }
         }
     }
@@ -6180,44 +6087,44 @@ couple_circuit_left(QCircuit qc1, const QCircuit& qc2,
                     const std::vector<idx>& target,
                     std::optional<std::string> name = std::nullopt,
                     std::optional<idx> pos_dit = std::nullopt) {
+    static constexpr char func_name[] = "qpp::couple_circuit_left()";
+
     // EXCEPTION CHECKS
     // check equal dimensions
     if (qc1.get_d() != qc2.get_d()) {
-        throw exception::DimsNotEqual("qpp::couple_circuit_left()", "qc1/qc2");
+        throw exception::DimsNotEqual(func_name, "qc1/qc2");
     }
     // check classical dits
     if (!pos_dit.has_value()) {
         pos_dit = qc1.get_nc();
     } else if (internal::is_negative(pos_dit.value()) ||
                pos_dit.value() > qc1.get_nc()) {
-        throw exception::OutOfRange("qpp::couple_circuit_left()", "pos_dit");
+        throw exception::OutOfRange(func_name, "pos_dit");
     }
     // check no measurement for the coupled circuit
     if (!qc2.get_measured_d().empty()) {
-        throw exception::QuditAlreadyMeasured("qpp::couple_circuit_left()",
-                                              "qc2");
+        throw exception::QuditAlreadyMeasured(func_name, "qc2");
     }
     // check valid target
     if (static_cast<idx>(target.size()) != qc1.get_nq()) {
-        throw exception::OutOfRange("qpp::couple_circuit_left()", "target");
+        throw exception::OutOfRange(func_name, "target");
     }
     if (static_cast<idx>(target.size()) > qc2.get_nq()) {
-        throw exception::OutOfRange("qpp::couple_circuit_left()", "target");
+        throw exception::OutOfRange(func_name, "target");
     }
     if (!internal::check_no_duplicates(target)) {
-        throw exception::Duplicates("qpp::couple_circuit_left()", "target");
+        throw exception::Duplicates(func_name, "target");
     }
     for (idx elem : target) {
         if (elem >= qc1.get_nq()) {
-            throw exception::OutOfRange("qpp::couple_circuit_left()", "target");
+            throw exception::OutOfRange(func_name, "target");
         }
     }
     // check matching qudits (in the current instance) were not already
     // measured destructively
     for (idx elem : target) {
         if (qc1.was_measured_d(elem)) {
-            throw exception::QuditAlreadyMeasured("qpp::couple_circuit_left()",
-                                                  "target");
+            throw exception::QuditAlreadyMeasured(func_name, "target");
         }
     }
     // END EXCEPTION CHECKS
@@ -6263,41 +6170,40 @@ couple_circuit_right(QCircuit qc1, const QCircuit& qc2,
                      const std::vector<idx>& target,
                      std::optional<std::string> name = std::nullopt,
                      std::optional<idx> pos_dit = std::nullopt) {
+    static constexpr char func_name[] = "qpp::couple_circuit_right()";
 
     // EXCEPTION CHECKS
     // check equal dimensions
     if (qc1.get_d() != qc2.get_d()) {
-        throw exception::DimsNotEqual("qpp::couple_circuit_right()", "qc1/qc2");
+        throw exception::DimsNotEqual(func_name, "qc1/qc2");
     }
     // check classical dits
     if (!pos_dit.has_value()) {
         pos_dit = qc1.get_nc();
     } else if (internal::is_negative(pos_dit.value()) ||
                pos_dit.value() > qc1.get_nc()) {
-        throw exception::OutOfRange("qpp::couple_circuit_right()", "pos_dit");
+        throw exception::OutOfRange(func_name, "pos_dit");
     }
     // check valid target
     if (static_cast<idx>(target.size()) != qc1.get_nq()) {
-        throw exception::OutOfRange("qpp::couple_circuit_right()", "target");
+        throw exception::OutOfRange(func_name, "target");
     }
     if (static_cast<idx>(target.size()) > qc2.get_nq()) {
-        throw exception::OutOfRange("qpp::couple_circuit_right()", "target");
+        throw exception::OutOfRange(func_name, "target");
     }
     if (!internal::check_no_duplicates(target)) {
-        throw exception::Duplicates("qpp::couple_circuit_right()", "target");
+        throw exception::Duplicates(func_name, "target");
     }
     for (idx elem : target) {
         if (elem >= qc1.get_nq()) {
-            throw exception::OutOfRange("qpp::couple_circuit_right()",
-                                        "target");
+            throw exception::OutOfRange(func_name, "target");
         }
     }
     // check matching qudits (in the current instance) were not already
     // measured destructively
     for (idx elem : target) {
         if (qc1.was_measured_d(elem)) {
-            throw exception::QuditAlreadyMeasured("qpp::couple_circuit_right()",
-                                                  "target");
+            throw exception::QuditAlreadyMeasured(func_name, "target");
         }
     }
     // END EXCEPTION CHECKS
@@ -6351,20 +6257,20 @@ compose_CTRL_circuit(QCircuit qc_ctrl, const std::vector<idx>& ctrl,
                      std::optional<std::vector<idx>> shift = std::nullopt,
                      std::optional<idx> pos_dit = std::nullopt,
                      std::optional<std::string> name = std::nullopt) {
+    static constexpr char func_name[] = "qpp::compose_CTRL_circuit()";
 
     // EXCEPTION CHECKS
     // check non-empty qc_ctrl and qc_target
     if (qc_ctrl.get_nq() == 0) {
-        throw exception::ZeroSize("qpp::compose_CTRL_circuit()", "qc_ctrl");
+        throw exception::ZeroSize(func_name, "qc_ctrl");
     }
     if (qc_target.get_nq() == 0) {
-        throw exception::ZeroSize("qpp::compose_CTRL_circuit()", "qc_target");
+        throw exception::ZeroSize(func_name, "qc_target");
     }
 
     // check equal dimensions
     if (qc_ctrl.get_d() != qc_target.get_d()) {
-        throw exception::DimsNotEqual("qpp::compose_CTRL_circuit()",
-                                      "qc_ctrl/qc_target");
+        throw exception::DimsNotEqual(func_name, "qc_ctrl/qc_target");
     }
 
     // check classical dits
@@ -6373,8 +6279,7 @@ compose_CTRL_circuit(QCircuit qc_ctrl, const std::vector<idx>& ctrl,
     } else {
         if (internal::is_negative(pos_dit.value()) ||
             pos_dit.value() > qc_ctrl.get_nc()) {
-            throw exception::OutOfRange("qpp::compose_CTRL_circuit()",
-                                        "pos_dit");
+            throw exception::OutOfRange(func_name, "pos_dit");
         }
     }
 
@@ -6388,8 +6293,7 @@ compose_CTRL_circuit(QCircuit qc_ctrl, const std::vector<idx>& ctrl,
                           qc_ctrl.get_nq());
              ++i) {
             if (qc_ctrl.was_measured_d(i)) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::compose_CTRL_circuit()", "qc_ctrl");
+                throw exception::QuditAlreadyMeasured(func_name, "qc_ctrl");
             }
         }
     }
@@ -6399,29 +6303,27 @@ compose_CTRL_circuit(QCircuit qc_ctrl, const std::vector<idx>& ctrl,
                           qc_target.get_nq());
              ++i) {
             if (qc_ctrl.was_measured_d(pos_qudit + i)) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::compose_CTRL_circuit()", "qc_ctrl");
+                throw exception::QuditAlreadyMeasured(func_name, "qc_ctrl");
             }
         }
     }
 
     // check valid ctrl
     if (ctrl.empty()) {
-        throw exception::ZeroSize("qpp::compose_CTRL_circuit()", "ctrl");
+        throw exception::ZeroSize(func_name, "ctrl");
     }
     for (idx elem : ctrl) {
         if (elem >= qc_ctrl.get_nq()) {
-            throw exception::OutOfRange("qpp::compose_CTRL_circuit()", "ctrl");
+            throw exception::OutOfRange(func_name, "ctrl");
         }
         // check ctrl was not measured before
         if (qc_ctrl.was_measured_d(elem)) {
-            throw exception::QuditAlreadyMeasured("qpp::compose_CTRL_circuit()",
-                                                  "ctrl");
+            throw exception::QuditAlreadyMeasured(func_name, "ctrl");
         }
     }
     // check no duplicates ctrl
     if (!internal::check_no_duplicates(ctrl)) {
-        throw exception::Duplicates("qpp::compose_CTRL_circuit()", "ctrl");
+        throw exception::Duplicates(func_name, "ctrl");
     }
     // check that ctrl and target do not overlap
     idx target_begin = static_cast<idx>(pos_qudit); // including it
@@ -6429,21 +6331,18 @@ compose_CTRL_circuit(QCircuit qc_ctrl, const std::vector<idx>& ctrl,
         pos_qudit + static_cast<bigint>(qc_target.get_nq())); // excluding it
     for (idx elem : ctrl) {
         if (elem >= target_begin && elem < target_end) {
-            throw exception::OutOfRange("qpp::compose_CTRL_circuit()",
-                                        "ctrl/qc_target");
+            throw exception::OutOfRange(func_name, "ctrl/qc_target");
         }
     }
 
     // check shift
     if (shift.has_value() && (shift.value().size() != ctrl.size())) {
-        throw exception::SizeMismatch("qpp::compose_CTRL_circuit()",
-                                      "ctrl/shift");
+        throw exception::SizeMismatch(func_name, "ctrl/shift");
     }
     if (shift.has_value()) {
         for (idx elem : shift.value()) {
             if (elem >= qc_ctrl.get_d()) {
-                throw exception::OutOfRange("qpp::compose_CTRL_circuit()",
-                                            "shift");
+                throw exception::OutOfRange(func_name, "shift");
             }
         }
     }
@@ -6466,12 +6365,14 @@ compose_CTRL_circuit(QCircuit qc_ctrl, const std::vector<idx>& ctrl,
  */
 inline QCircuit adjoint(QCircuit qc,
                         std::optional<std::string> name = std::nullopt) {
+    static constexpr char func_name[] = "qpp::adjoint()";
+
     // EXCEPTION CHECKS
     if (qc.has_measurements()) {
-        throw exception::QuditAlreadyMeasured("qpp::adjoint()", "qc");
+        throw exception::QuditAlreadyMeasured(func_name, "qc");
     }
     if (qc.has_runtime_steps()) {
-        throw exception::CircuitContainsConditionals("qpp::adjoint()", "qc");
+        throw exception::CircuitContainsConditionals(func_name, "qc");
     }
     // END EXCEPTION CHECKS
 
@@ -6512,16 +6413,18 @@ inline QCircuit kron(QCircuit qc1, const QCircuit& qc2,
  */
 inline QCircuit replicate(QCircuit qc, idx n,
                           std::optional<std::string> name = std::nullopt) {
+    static constexpr char func_name[] = "qpp::replicate()";
+
     if (name.has_value()) {
         qc.set_name(name.value());
     }
 
     // EXCEPTION CHECKS
     if (n == 0) {
-        throw exception::OutOfRange("qpp::replicate()", "n");
+        throw exception::OutOfRange(func_name, "n");
     }
     if (qc.removes_qudits()) {
-        throw exception::QuditAlreadyMeasured("qpp::replicate()", "qc");
+        throw exception::QuditAlreadyMeasured(func_name, "qc");
     }
     if (n == 1) {
         return qc;
@@ -6560,19 +6463,21 @@ inline QCircuit random_circuit_count(
     std::optional<std::vector<std::string>> one_qudit_gate_names = std::nullopt,
     std::optional<std::vector<std::string>> two_qudit_gate_names =
         std::nullopt) {
+    static constexpr char func_name[] = "qpp::random_circuit_count()";
+
     // EXCEPTION CHECKS
     // check valid dimension
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::random_circuit_count()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // check valid probabilities
     if (p_two.has_value()) {
         if (!(p_two.value() > 0 && p_two.value() < 1)) {
-            throw exception::OutOfRange("qpp::random_circuit_count()", "p_two");
+            throw exception::OutOfRange(func_name, "p_two");
         }
     }
     if (nq < 1 || (p_two.has_value() && nq == 1)) {
-        throw exception::OutOfRange("qpp::random_circuit_count()", "nq/p_two");
+        throw exception::OutOfRange(func_name, "nq/p_two");
     }
     // pre-fill gate sets for qubits (in case they're empty)
     if (d == 2 && !one_qudit_gate_set.has_value()) {
@@ -6593,12 +6498,10 @@ inline QCircuit random_circuit_count(
     // check gate sets are not empty for d > 2
     if (d > 2) {
         if (!one_qudit_gate_set.has_value()) {
-            throw exception::ZeroSize("qpp::random_circuit_count()",
-                                      "one_qudit_gate_set");
+            throw exception::ZeroSize(func_name, "one_qudit_gate_set");
         }
         if (p_two.has_value() && !two_qudit_gate_set.has_value()) {
-            throw exception::ZeroSize("qpp::random_circuit_count()",
-                                      "two_qudit_gate_set");
+            throw exception::ZeroSize(func_name, "two_qudit_gate_set");
         }
     }
     // check one qudit gate name sizes
@@ -6606,8 +6509,7 @@ inline QCircuit random_circuit_count(
         if (!one_qudit_gate_set.has_value() ||
             one_qudit_gate_names.value().size() !=
                 one_qudit_gate_set.value().size()) {
-            throw exception::SizeMismatch("qpp::random_circuit_count()",
-                                          "one_qudit_gate_names");
+            throw exception::SizeMismatch(func_name, "one_qudit_gate_names");
         }
     }
     // check two qudit gate name sizes
@@ -6615,20 +6517,19 @@ inline QCircuit random_circuit_count(
         if (!two_qudit_gate_set.has_value() ||
             two_qudit_gate_names.value().size() !=
                 two_qudit_gate_set.value().size()) {
-            throw exception::SizeMismatch("qpp::random_circuit_count()",
-                                          "two_qudit_gate_names");
+            throw exception::SizeMismatch(func_name, "two_qudit_gate_names");
         }
     }
     // check one qudit gate sizes
     if (one_qudit_gate_set.has_value()) {
         for (auto&& gate : one_qudit_gate_set.value()) {
             if (!internal::check_square_mat(gate)) {
-                throw exception::MatrixNotSquare("qpp::random_circuit_count()",
+                throw exception::MatrixNotSquare(func_name,
                                                  "one_qudit_gate_set");
             }
             if (static_cast<idx>(gate.rows()) != d) {
-                throw exception::MatrixMismatchSubsys(
-                    "qpp::random_circuit_count()", "one_qudit_gate_set");
+                throw exception::MatrixMismatchSubsys(func_name,
+                                                      "one_qudit_gate_set");
             }
         }
     }
@@ -6636,12 +6537,12 @@ inline QCircuit random_circuit_count(
     if (two_qudit_gate_set.has_value()) {
         for (auto&& gate : two_qudit_gate_set.value()) {
             if (!internal::check_square_mat(gate)) {
-                throw exception::MatrixNotSquare("qpp::random_circuit_count()",
+                throw exception::MatrixNotSquare(func_name,
                                                  "two_qudit_gate_set");
             }
             if (static_cast<idx>(gate.rows()) != d * d) {
-                throw exception::MatrixMismatchSubsys(
-                    "qpp::random_circuit_count()", "two_qudit_gate_set");
+                throw exception::MatrixMismatchSubsys(func_name,
+                                                      "two_qudit_gate_set");
             }
         }
     }
@@ -6651,14 +6552,13 @@ inline QCircuit random_circuit_count(
         auto rows = static_cast<idx>(wrt_gate.rows());
         // check square matrix
         if (!internal::check_square_mat(wrt_gate)) {
-            throw exception::MatrixNotSquare("qpp::random_circuit_count()",
-                                             "with_respect_to_gate");
+            throw exception::MatrixNotSquare(func_name, "with_respect_to_gate");
         }
         // check size (either 1 qubit or 2 qubit gate)
         bool is_one_qubit_gate = (rows == d);
         bool is_two_qubit_gate = (rows == d * d);
         if (!(is_one_qubit_gate || is_two_qubit_gate)) {
-            throw exception::MatrixMismatchSubsys("qpp::random_circuit_count()",
+            throw exception::MatrixMismatchSubsys(func_name,
                                                   "with_respect_to_gate");
         }
         // check with_respect_to_gate is present in the gate sets
@@ -6669,8 +6569,7 @@ inline QCircuit random_circuit_count(
                           wrt_gate) != one_qudit_gate_set.value().end();
             if (!found) {
                 throw exception::NotFound(
-                    "qpp::random_circuit_count()",
-                    "with_respect_to_gate/one_qudit_gate_set");
+                    func_name, "with_respect_to_gate/one_qudit_gate_set");
             }
         }
         if (is_two_qubit_gate) {
@@ -6680,8 +6579,7 @@ inline QCircuit random_circuit_count(
                           wrt_gate) != two_qudit_gate_set.value().end();
             if (!found) {
                 throw exception::NotFound(
-                    "qpp::random_circuit_count()",
-                    "with_respect_to_gate/two_qudit_gate_set");
+                    func_name, "with_respect_to_gate/two_qudit_gate_set");
             }
         }
     } // end if (with_respect_to_gate.has_value())
@@ -6752,19 +6650,21 @@ inline QCircuit random_circuit_depth(
     std::optional<std::vector<std::string>> one_qudit_gate_names = std::nullopt,
     std::optional<std::vector<std::string>> two_qudit_gate_names =
         std::nullopt) {
+    static constexpr char func_name[] = "qpp::random_circuit_depth()";
+
     // EXCEPTION CHECKS
     // check valid dimension
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::random_circuit_depth()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // check valid probabilities
     if (p_two.has_value()) {
         if (!(p_two.value() > 0 && p_two.value() < 1)) {
-            throw exception::OutOfRange("qpp::random_circuit_depth()", "p_two");
+            throw exception::OutOfRange(func_name, "p_two");
         }
     }
     if (nq < 1 || (p_two.has_value() && nq == 1)) {
-        throw exception::OutOfRange("qpp::random_circuit_depth()", "nq/p_two");
+        throw exception::OutOfRange(func_name, "nq/p_two");
     }
     // pre-fill gate sets for qubits (in case they're empty)
     if (d == 2 && !one_qudit_gate_set.has_value()) {
@@ -6785,12 +6685,10 @@ inline QCircuit random_circuit_depth(
     // check gate sets are not empty for d > 2
     if (d > 2) {
         if (!one_qudit_gate_set.has_value()) {
-            throw exception::ZeroSize("qpp::random_circuit_depth()",
-                                      "one_qudit_gate_set");
+            throw exception::ZeroSize(func_name, "one_qudit_gate_set");
         }
         if (p_two.has_value() && !two_qudit_gate_set.has_value()) {
-            throw exception::ZeroSize("qpp::random_circuit_depth()",
-                                      "two_qudit_gate_set");
+            throw exception::ZeroSize(func_name, "two_qudit_gate_set");
         }
     }
     // check one qudit gate name sizes
@@ -6798,8 +6696,7 @@ inline QCircuit random_circuit_depth(
         if (!one_qudit_gate_set.has_value() ||
             one_qudit_gate_names.value().size() !=
                 one_qudit_gate_set.value().size()) {
-            throw exception::SizeMismatch("qpp::random_circuit_depth()",
-                                          "one_qudit_gate_names");
+            throw exception::SizeMismatch(func_name, "one_qudit_gate_names");
         }
     }
     // check two qudit gate name sizes
@@ -6807,20 +6704,19 @@ inline QCircuit random_circuit_depth(
         if (!two_qudit_gate_set.has_value() ||
             two_qudit_gate_names.value().size() !=
                 two_qudit_gate_set.value().size()) {
-            throw exception::SizeMismatch("qpp::random_circuit_depth()",
-                                          "two_qudit_gate_names");
+            throw exception::SizeMismatch(func_name, "two_qudit_gate_names");
         }
     }
     // check one qudit gate sizes
     if (one_qudit_gate_set.has_value()) {
         for (auto&& gate : one_qudit_gate_set.value()) {
             if (!internal::check_square_mat(gate)) {
-                throw exception::MatrixNotSquare("qpp::random_circuit_depth()",
+                throw exception::MatrixNotSquare(func_name,
                                                  "one_qudit_gate_set");
             }
             if (static_cast<idx>(gate.rows()) != d) {
-                throw exception::MatrixMismatchSubsys(
-                    "qpp::random_circuit_depth()", "one_qudit_gate_set");
+                throw exception::MatrixMismatchSubsys(func_name,
+                                                      "one_qudit_gate_set");
             }
         }
     }
@@ -6828,12 +6724,12 @@ inline QCircuit random_circuit_depth(
     if (two_qudit_gate_set.has_value()) {
         for (auto&& gate : two_qudit_gate_set.value()) {
             if (!internal::check_square_mat(gate)) {
-                throw exception::MatrixNotSquare("qpp::random_circuit_depth()",
+                throw exception::MatrixNotSquare(func_name,
                                                  "two_qudit_gate_set");
             }
             if (static_cast<idx>(gate.rows()) != d * d) {
-                throw exception::MatrixMismatchSubsys(
-                    "qpp::random_circuit_depth()", "two_qudit_gate_set");
+                throw exception::MatrixMismatchSubsys(func_name,
+                                                      "two_qudit_gate_set");
             }
         }
     }
@@ -6843,14 +6739,13 @@ inline QCircuit random_circuit_depth(
         auto rows = static_cast<idx>(wrt_gate.rows());
         // check square matrix
         if (!internal::check_square_mat(wrt_gate)) {
-            throw exception::MatrixNotSquare("qpp::random_circuit_depth()",
-                                             "with_respect_to_gate");
+            throw exception::MatrixNotSquare(func_name, "with_respect_to_gate");
         }
         // check size (either 1 qubit or 2 qubit gate)
         bool is_one_qubit_gate = (rows == d);
         bool is_two_qubit_gate = (rows == d * d);
         if (!(is_one_qubit_gate || is_two_qubit_gate)) {
-            throw exception::MatrixMismatchSubsys("qpp::random_circuit_depth()",
+            throw exception::MatrixMismatchSubsys(func_name,
                                                   "with_respect_to_gate");
         }
         // check with_respect_to_gate is present in the gate sets
@@ -6861,8 +6756,7 @@ inline QCircuit random_circuit_depth(
                           wrt_gate) != one_qudit_gate_set.value().end();
             if (!found) {
                 throw exception::NotFound(
-                    "qpp::random_circuit_depth()",
-                    "with_respect_to_gate/one_qudit_gate_set");
+                    func_name, "with_respect_to_gate/one_qudit_gate_set");
             }
         }
         if (is_two_qubit_gate) {
@@ -6872,8 +6766,7 @@ inline QCircuit random_circuit_depth(
                           wrt_gate) != two_qudit_gate_set.value().end();
             if (!found) {
                 throw exception::NotFound(
-                    "qpp::random_circuit_depth()",
-                    "with_respect_to_gate/two_qudit_gate_set");
+                    func_name, "with_respect_to_gate/two_qudit_gate_set");
             }
         }
     } // end if (with_respect_to_gate.has_value())
@@ -6933,16 +6826,18 @@ inline QCircuit random_circuit_depth(
 inline QCircuit qpe_circuit(cmat U, qpp::idx n, bool omit_measurements = true,
                             idx d = 2,
                             std::optional<std::string> name = "qpe") {
+    static constexpr char func_name[] = "qpp::qpe_circuit()";
+
     // EXCEPTION CHECKS
     // check square matrix for the gate
     if (!internal::check_square_mat(U)) {
-        throw exception::MatrixNotSquare("qpp::qpe_circuit()", "U");
+        throw exception::MatrixNotSquare(func_name, "U");
     }
 
     auto D = static_cast<idx>(U.rows());
     idx m = internal::get_num_subsys(D, d);
     if (static_cast<idx>(std::pow(d, m)) != D) {
-        throw exception::MatrixMismatchSubsys("qpp::qpe_circuit()", "U");
+        throw exception::MatrixMismatchSubsys(func_name, "U");
     }
     // END EXCEPTION CHECK
 
@@ -7167,26 +7062,26 @@ inline void append_ucr(QCircuit& qc, char axis, const std::vector<idx>& ctrl,
 inline QCircuit
 state_prep_circuit(const ket& psi, idx d = 2, bool decompose = true,
                    std::optional<std::string> name = "state_prep") {
+    static constexpr char func_name[] = "qpp::state_prep_circuit()";
+
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(psi)) {
-        throw exception::ZeroSize("qpp::state_prep_circuit()", "psi");
+        throw exception::ZeroSize(func_name, "psi");
     }
     // check valid dims
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::state_prep_circuit()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     auto D = static_cast<idx>(psi.rows());
     idx n = (D < d) ? 0 : internal::get_num_subsys(D, d);
     if (n == 0 || internal::ipow_rounded(d, n) != D) {
-        throw exception::DimsMismatchCvector("qpp::state_prep_circuit()",
-                                             "psi/d");
+        throw exception::DimsMismatchCvector(func_name, "psi/d");
     }
     // check normalization
     if (std::abs(psi.norm() - 1) >
         std::sqrt(std::numeric_limits<realT>::epsilon())) {
-        throw exception::CustomException("qpp::state_prep_circuit()",
-                                         "psi is not normalized");
+        throw exception::CustomException(func_name, "psi is not normalized");
     }
     // END EXCEPTION CHECKS
 

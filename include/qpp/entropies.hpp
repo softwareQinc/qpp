@@ -58,17 +58,19 @@ namespace qpp {
  */
 template <typename Derived>
 realT entropy(const Eigen::MatrixBase<Derived>& A) {
+    static constexpr char func_name[] = "qpp::entropy()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::entropy()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::entropy()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -90,10 +92,12 @@ realT entropy(const Eigen::MatrixBase<Derived>& A) {
  * @return Shannon entropy, with the logarithm in base 2
  */
 inline realT entropy(const std::vector<realT>& prob) {
+    static constexpr char func_name[] = "qpp::entropy()";
+
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(prob)) {
-        throw exception::ZeroSize("qpp::entropy()", "prob");
+        throw exception::ZeroSize(func_name, "prob");
     }
     // END EXCEPTION CHECKS
 
@@ -121,21 +125,23 @@ inline realT entropy(const std::vector<realT>& prob) {
  */
 template <typename Derived>
 realT renyi(const Eigen::MatrixBase<Derived>& A, realT alpha) {
+    static constexpr char func_name[] = "qpp::renyi()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::renyi()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::renyi()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
 
     if (alpha < 0) {
-        throw exception::OutOfRange("qpp::renyi()", "alpha");
+        throw exception::OutOfRange(func_name, "alpha");
     }
     // END EXCEPTION CHECKS
 
@@ -175,14 +181,16 @@ realT renyi(const Eigen::MatrixBase<Derived>& A, realT alpha) {
  * @return Renyi-\f$\alpha\f$ entropy, with the logarithm in base 2
  */
 inline realT renyi(const std::vector<realT>& prob, realT alpha) {
+    static constexpr char func_name[] = "qpp::renyi()";
+
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(prob)) {
-        throw exception::ZeroSize("qpp::renyi()", "prob");
+        throw exception::ZeroSize(func_name, "prob");
     }
 
     if (alpha < 0) {
-        throw exception::OutOfRange("qpp::renyi()", "alpha");
+        throw exception::OutOfRange(func_name, "alpha");
     }
 
     if (alpha == 0) { // H max
@@ -228,21 +236,23 @@ inline realT renyi(const std::vector<realT>& prob, realT alpha) {
  */
 template <typename Derived>
 realT tsallis(const Eigen::MatrixBase<Derived>& A, realT q) {
+    static constexpr char func_name[] = "qpp::tsallis()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::tsallis()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::tsallis()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
 
     if (q < 0) {
-        throw exception::OutOfRange("qpp::tsallis()", "q");
+        throw exception::OutOfRange(func_name, "q");
     }
     // END EXCEPTION CHECKS
 
@@ -273,14 +283,16 @@ realT tsallis(const Eigen::MatrixBase<Derived>& A, realT q) {
  * @return Tsallis-\f$q\f$ entropy
  */
 inline realT tsallis(const std::vector<realT>& prob, realT q) {
+    static constexpr char func_name[] = "qpp::tsallis()";
+
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(prob)) {
-        throw exception::ZeroSize("qpp::tsallis()", "prob");
+        throw exception::ZeroSize(func_name, "prob");
     }
 
     if (q < 0) {
-        throw exception::OutOfRange("qpp::tsallis()", "q");
+        throw exception::OutOfRange(func_name, "q");
     }
     // END EXCEPTION CHECKS
 
@@ -312,35 +324,37 @@ realT qmutualinfo(const Eigen::MatrixBase<Derived>& A,
                   const std::vector<idx>& subsysA,
                   const std::vector<idx>& subsysB,
                   const std::vector<idx>& dims) {
+    static constexpr char func_name[] = "qpp::qmutualinfo()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::qmutualinfo()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check that dims is a valid dimension vector
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::qmutualinfo()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
 
     // check square matrix
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::qmutualinfo()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
 
     // check that dims match the dimension of A
     if (!internal::check_dims_match_mat(dims, rA)) {
-        throw exception::DimsMismatchMatrix("qpp::qmutualinfo()", "A/dims");
+        throw exception::DimsMismatchMatrix(func_name, "A/dims");
     }
 
     // check that subsys are valid
     if (!internal::check_subsys_match_dims(subsysA, dims)) {
-        throw exception::SubsysMismatchDims("qpp::qmutualinfo()", "subsysA");
+        throw exception::SubsysMismatchDims(func_name, "subsysA");
     }
     if (!internal::check_subsys_match_dims(subsysB, dims)) {
-        throw exception::SubsysMismatchDims("qpp::qmutualinfo()", "subsysB");
+        throw exception::SubsysMismatchDims(func_name, "subsysB");
     }
     // END EXCEPTION CHECKS
 
@@ -387,17 +401,19 @@ template <typename Derived>
 realT qmutualinfo(const Eigen::MatrixBase<Derived>& A,
                   const std::vector<idx>& subsysA,
                   const std::vector<idx>& subsysB, idx d = 2) {
+    static constexpr char func_name[] = "qpp::qmutualinfo()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::qmutualinfo()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check valid dims
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::qmutualinfo()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // END EXCEPTION CHECKS
 

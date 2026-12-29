@@ -70,30 +70,34 @@ template <typename Derived> // complex
 typename std::enable_if_t<std::is_same_v<typename Derived::Scalar, cplx>,
                           dyn_mat<cplx>>
 load_MATLAB(const std::string& mat_file, const std::string& var_name) {
+    static constexpr char func_name[] = "qpp::load_MATLAB()";
+
     MATFile* pmat = matOpen(mat_file.c_str(), "r");
 
     // EXCEPTION CHECKS
     if (!pmat) {
         throw std::runtime_error(
-            "qpp::load_MATLAB(): Can not open MATLAB file " + mat_file + "!");
+            std::string{func_name} + ": Can not open MATLAB file " + mat_file +
+            "!");
     }
 
     mxArray* pa = matGetVariable(pmat, var_name.c_str());
     if (!pa) {
         throw std::runtime_error(
-            "qpp::load_MATLAB(): Can not load the variable " + var_name +
+            std::string{func_name} + ": Can not load the variable " + var_name +
             " from MATLAB file " + mat_file + "!");
     }
 
     if (mxGetNumberOfDimensions(pa) != 2) { // not a matrix
-        throw std::runtime_error("qpp::load_MATLAB(): Loaded variable " +
-                                 var_name + " is not 2-dimensional!");
+        throw std::runtime_error(
+            std::string{func_name} + ": Loaded variable " + var_name +
+            " is not 2-dimensional!");
     }
 
     if (!mxIsDouble(pa)) {
-        throw std::runtime_error("qpp::load_MATLAB(): Loaded variable " +
-                                 var_name +
-                                 " is not in double-precision format!");
+        throw std::runtime_error(
+            std::string{func_name} + ": Loaded variable " + var_name +
+            " is not in double-precision format!");
     }
     // END EXCEPTION CHECKS
 
@@ -101,7 +105,7 @@ load_MATLAB(const std::string& mat_file, const std::string& var_name) {
         mxDestroyArray(pa);
         matClose(pmat);
         throw std::runtime_error(
-            "qpp::load_MATLAB(): Sparse matrices are not supported!");
+            std::string{func_name} + ": Sparse matrices are not supported!");
     }
 
 // populate the result
@@ -171,30 +175,34 @@ template <typename Derived> // real
 typename std::enable_if_t<!std::is_same_v<typename Derived::Scalar, cplx>,
                           dyn_mat<typename Derived::Scalar>>
 load_MATLAB(const std::string& mat_file, const std::string& var_name) {
+    static constexpr char func_name[] = "qpp::load_MATLAB()";
+
     MATFile* pmat = matOpen(mat_file.c_str(), "r");
 
     // EXCEPTION CHECKS
     if (!pmat) {
         throw std::runtime_error(
-            "qpp::load_MATLAB(): Can not open MATLAB file " + mat_file + "!");
+            std::string{func_name} + ": Can not open MATLAB file " + mat_file +
+            "!");
     }
 
     mxArray* pa = matGetVariable(pmat, var_name.c_str());
     if (!pa) {
         throw std::runtime_error(
-            "qpp::load_MATLAB(): Can not load the variable " + var_name +
+            std::string{func_name} + ": Can not load the variable " + var_name +
             " from MATLAB file " + mat_file + "!");
     }
 
     if (mxGetNumberOfDimensions(pa) != 2) { // not a matrix
-        throw std::runtime_error("qpp::load_MATLAB(): Loaded variable " +
-                                 var_name + " is not 2-dimensional!");
+        throw std::runtime_error(
+            std::string{func_name} + ": Loaded variable " + var_name +
+            " is not 2-dimensional!");
     }
 
     if (!mxIsDouble(pa)) {
-        throw std::runtime_error("qpp::load_MATLAB(): Loaded variable " +
-                                 var_name +
-                                 " is not in double-precision format!");
+        throw std::runtime_error(
+            std::string{func_name} + ": Loaded variable " + var_name +
+            " is not in double-precision format!");
     }
     // END EXCEPTION CHECKS
 
@@ -202,13 +210,14 @@ load_MATLAB(const std::string& mat_file, const std::string& var_name) {
         mxDestroyArray(pa);
         matClose(pmat);
         throw std::runtime_error(
-            "qpp::load_MATLAB(): Sparse matrices are not supported!");
+            std::string{func_name} + ": Sparse matrices are not supported!");
     }
 
     if (mxIsComplex(pa)) {
         mxDestroyArray(pa);
         matClose(pmat);
-        throw std::runtime_error("qpp::load_MATLAB(): Expected a real matrix!");
+        throw std::runtime_error(
+            std::string{func_name} + ": Expected a real matrix!");
     }
 
     dyn_mat<double> result(mxGetM(pa), mxGetN(pa));
@@ -245,24 +254,26 @@ template <typename Derived> // complex
 typename std::enable_if_t<std::is_same_v<typename Derived::Scalar, cplx>>
 save_MATLAB(const Eigen::MatrixBase<Derived>& A, const std::string& mat_file,
             const std::string& var_name, const std::string& mode) {
+    static constexpr char func_name[] = "qpp::save_MATLAB()";
+
     const dyn_mat<cplx>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::save_MATLAB()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     MATFile* pmat = matOpen(mat_file.c_str(), mode.c_str());
     if (!pmat) {
         throw std::runtime_error(
-            "qpp::save_MATLAB(): Can not open/create MATLAB file " + mat_file +
-            "!");
+            std::string{func_name} + ": Can not open/create MATLAB file " +
+            mat_file + "!");
     }
     mxArray* pa = mxCreateDoubleMatrix(rA.rows(), rA.cols(), mxCOMPLEX);
     if (!pa) {
         throw std::runtime_error(
-            "qpp::save_MATLAB(): mxCreateDoubleMatrix failed!");
+            std::string{func_name} + ": mxCreateDoubleMatrix failed!");
     }
     // END EXCEPTION CHECKS
 
@@ -290,8 +301,8 @@ save_MATLAB(const Eigen::MatrixBase<Derived>& A, const std::string& mat_file,
     // write it as a MATLAB variable
     if (matPutVariable(pmat, var_name.c_str(), pa)) {
         throw std::runtime_error(
-            "qpp::save_MATLAB(): Can not write the variable " + var_name +
-            " to MATLAB file " + mat_file + "!");
+            std::string{func_name} + ": Can not write the variable " +
+            var_name + " to MATLAB file " + mat_file + "!");
     }
 
     mxDestroyArray(pa);
@@ -315,25 +326,27 @@ template <typename Derived> // real
 typename std::enable_if_t<!std::is_same_v<typename Derived::Scalar, cplx>>
 save_MATLAB(const Eigen::MatrixBase<Derived>& A, const std::string& mat_file,
             const std::string& var_name, const std::string& mode) {
+    static constexpr char func_name[] = "qpp::save_MATLAB()";
+
     // cast to double, since MATLAB does not work with other types
     const dyn_mat<double>& rA = A.template cast<double>();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::save_MATLAB()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     MATFile* pmat = matOpen(mat_file.c_str(), mode.c_str());
     if (!pmat) {
         throw std::runtime_error(
-            "qpp::save_MATLAB(): Can not open/create MATLAB file " + mat_file +
-            "!");
+            std::string{func_name} + ": Can not open/create MATLAB file " +
+            mat_file + "!");
     }
     mxArray* pa = mxCreateDoubleMatrix(rA.rows(), rA.cols(), mxREAL);
     if (!pa) {
         throw std::runtime_error(
-            "qpp::save_MATLAB(): mxCreateDoubleMatrix failed!");
+            std::string{func_name} + ": mxCreateDoubleMatrix failed!");
     }
     // END EXCEPTION CHECKS
 
@@ -349,8 +362,8 @@ save_MATLAB(const Eigen::MatrixBase<Derived>& A, const std::string& mat_file,
     // write it as a MATLAB variable
     if (matPutVariable(pmat, var_name.c_str(), pa)) {
         throw std::runtime_error(
-            "qpp::save_MATLAB(): Can not write the variable " + var_name +
-            " to MATLAB file " + mat_file + "!");
+            std::string{func_name} + ": Can not write the variable " +
+            var_name + " to MATLAB file " + mat_file + "!");
     }
 
     mxDestroyArray(pa);

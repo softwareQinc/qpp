@@ -101,9 +101,14 @@ constexpr realT infty = std::numeric_limits<realT>::infinity();
  * @return D-th root of unity \f$\exp(2\pi i/D)\f$
  */
 inline cplx omega(idx D) {
+    static constexpr char func_name[] = "qpp::omega()";
+
+    // EXCEPTION CHECKS
+    // check zero size
     if (D == 0) {
-        throw exception::OutOfRange("qpp::omega()", "D");
+        throw exception::OutOfRange(func_name, "D");
     }
+    // END EXCEPTION CHECKS
 
     return std::exp(static_cast<cplx::value_type>(2.0 * pi) * 1_i /
                     static_cast<cplx::value_type>(D));

@@ -56,9 +56,11 @@ namespace qpp {
  * vector with \a M components is returned.
  */
 inline std::vector<bigint> x2contfrac(realT x, idx N, idx cut = 10000) {
+    static constexpr char func_name[] = "qpp::x2contfrac()";
+
     // EXCEPTION CHECKS
     if (N == 0) {
-        throw exception::OutOfRange("qpp::x2contfrac()", "N");
+        throw exception::OutOfRange(func_name, "N");
     }
     // END EXCEPTION CHECKS
 
@@ -97,13 +99,15 @@ inline std::vector<bigint> x2contfrac(realT x, idx N, idx cut = 10000) {
  */
 inline realT contfrac2x(const std::vector<bigint>& cf,
                         idx N = std::numeric_limits<idx>::max()) {
+    static constexpr char func_name[] = "qpp::contfrac2x()";
+
     // EXCEPTION CHECKS
     if (cf.empty()) {
-        throw exception::ZeroSize("qpp::contfrac2x()", "cf");
+        throw exception::ZeroSize(func_name, "cf");
     }
 
     if (N == 0) {
-        throw exception::OutOfRange("qpp::contfrac2x()", "N");
+        throw exception::OutOfRange(func_name, "N");
     }
     // END EXCEPTION CHECKS
 
@@ -132,9 +136,11 @@ inline realT contfrac2x(const std::vector<bigint>& cf,
  * @return Greatest common divisor of \a a and \a b
  */
 inline bigint gcd(bigint a, bigint b) {
+    static constexpr char func_name[] = "qpp::gcd()";
+
     // EXCEPTION CHECKS
     if (a == 0 && b == 0) {
-        throw exception::OutOfRange("qpp::gcd()", "a/b");
+        throw exception::OutOfRange(func_name, "a/b");
     }
     // END EXCEPTION CHECKS
 
@@ -160,9 +166,11 @@ inline bigint gcd(bigint a, bigint b) {
  * @return Greatest common divisor of all numbers in \a as
  */
 inline bigint gcd(const std::vector<bigint>& as) {
+    static constexpr char func_name[] = "qpp::gcd()";
+
     // EXCEPTION CHECKS
     if (as.empty()) {
-        throw exception::ZeroSize("qpp::gcd()", "as");
+        throw exception::ZeroSize(func_name, "as");
     }
     // END EXCEPTION CHECKS
 
@@ -183,9 +191,11 @@ inline bigint gcd(const std::vector<bigint>& as) {
  * @return Least common multiple of \a a and \a b
  */
 inline bigint lcm(bigint a, bigint b) {
+    static constexpr char func_name[] = "qpp::lcm()";
+
     // EXCEPTION CHECKS
     if (a == 0 && b == 0) {
-        throw exception::OutOfRange("qpp::lcm()", "a/b");
+        throw exception::OutOfRange(func_name, "a/b");
     }
     // END EXCEPTION CHECKS
 
@@ -203,9 +213,11 @@ inline bigint lcm(bigint a, bigint b) {
  * @return Least common multiple of all numbers in \a as
  */
 inline bigint lcm(const std::vector<bigint>& as) {
+    static constexpr char func_name[] = "qpp::lcm()";
+
     // EXCEPTION CHECKS
     if (as.empty()) {
-        throw exception::ZeroSize("qpp::lcm()", "as");
+        throw exception::ZeroSize(func_name, "as");
     }
 
     if (as.size() == 1) { // convention: lcm({a}) = a
@@ -213,7 +225,7 @@ inline bigint lcm(const std::vector<bigint>& as) {
     }
 
     if (as == std::vector<bigint>(as.size(), 0)) {
-        throw exception::OutOfRange("qpp::lcm()", "as");
+        throw exception::OutOfRange(func_name, "as");
     }
     // END EXCEPTION CHECKS
 
@@ -233,9 +245,11 @@ inline bigint lcm(const std::vector<bigint>& as) {
  * @return Inverse of the permutation \a perm
  */
 inline std::vector<idx> invperm(const std::vector<idx>& perm) {
+    static constexpr char func_name[] = "qpp::invperm()";
+
     // EXCEPTION CHECKS
     if (!internal::check_perm(perm)) {
-        throw exception::PermInvalid("qpp::invperm()", "perm");
+        throw exception::PermInvalid(func_name, "perm");
     }
     // END EXCEPTION CHECKS
 
@@ -258,15 +272,17 @@ inline std::vector<idx> invperm(const std::vector<idx>& perm) {
  */
 inline std::vector<idx> compperm(const std::vector<idx>& perm,
                                  const std::vector<idx>& sigma) {
+    static constexpr char func_name[] = "qpp::compperm()";
+
     // EXCEPTION CHECKS
     if (!internal::check_perm(perm)) {
-        throw exception::PermInvalid("qpp::compperm()", "perm");
+        throw exception::PermInvalid(func_name, "perm");
     }
     if (!internal::check_perm(sigma)) {
-        throw exception::PermInvalid("qpp::compperm()", "sigma");
+        throw exception::PermInvalid(func_name, "sigma");
     }
     if (perm.size() != sigma.size()) {
-        throw exception::SizeMismatch("qpp::compperm()", "perm/sigma");
+        throw exception::SizeMismatch(func_name, "perm/sigma");
     }
     // END EXCEPTION CHECKS
 
@@ -288,12 +304,14 @@ inline std::vector<idx> compperm(const std::vector<idx>& perm,
  * @return Integer vector containing the factors
  */
 inline std::vector<bigint> factors(bigint a) {
+    static constexpr char func_name[] = "qpp::factors()";
+
     // flip the sign if necessary
     a = std::abs(a);
 
     // EXCEPTION CHECKS
     if (a == 0 || a == 1) {
-        throw exception::OutOfRange("qpp::factors()", "a");
+        throw exception::OutOfRange(func_name, "a");
     }
     // END EXCEPTION CHECKS
 
@@ -329,9 +347,11 @@ inline std::vector<bigint> factors(bigint a) {
  * @return \f$ab\f$ \f$\mathrm{ mod }\f$ \f$p\f$ avoiding overflow
  */
 inline bigint modmul(bigint a, bigint b, bigint p) {
+    static constexpr char func_name[] = "qpp::modmul()";
+
     // EXCEPTION CHECKS
     if (p < 1) {
-        throw exception::OutOfRange("qpp::modmul()", "p");
+        throw exception::OutOfRange(func_name, "p");
     }
     // END EXCEPTION CHECKS
 
@@ -416,13 +436,15 @@ inline bigint modmul(bigint a, bigint b, bigint p) {
  * @return \f$a^n\f$ \f$\mathrm{ mod }\f$ \f$p\f$
  */
 inline bigint modpow(bigint a, bigint n, bigint p) {
+    static constexpr char func_name[] = "qpp::modpow()";
+
     // EXCEPTION CHECKS
     if (a < 0 || n < 0 || p < 1) {
-        throw exception::OutOfRange("qpp::modpow()", "a/n/p");
+        throw exception::OutOfRange(func_name, "a/n/p");
     }
 
     if (a == 0 && n == 0) {
-        throw exception::OutOfRange("qpp::modpow()", "a/n");
+        throw exception::OutOfRange(func_name, "a/n");
     }
     // END EXCEPTION CHECKS
 
@@ -457,9 +479,11 @@ inline bigint modpow(bigint a, bigint n, bigint p) {
  * \f$ma + nb = gcd(a, b)\f$
  */
 inline std::tuple<bigint, bigint, bigint> egcd(bigint a, bigint b) {
+    static constexpr char func_name[] = "qpp::egcd()";
+
     // EXCEPTION CHECKS
     if (a == 0 && b == 0) {
-        throw exception::OutOfRange("qpp::egcd()", "a/b");
+        throw exception::OutOfRange(func_name, "a/b");
     }
     // END EXCEPTION CHECKS
 
@@ -495,9 +519,11 @@ inline std::tuple<bigint, bigint, bigint> egcd(bigint a, bigint b) {
  * @return Modular inverse \f$a^{-1}\f$ \f$\textrm{ mod }\f$ \f$p\f$
  */
 inline bigint modinv(bigint a, bigint p) {
+    static constexpr char func_name[] = "qpp::modinv()";
+
     // EXCEPTION CHECKS
     if (a <= 0 || p <= 0) {
-        throw exception::OutOfRange("qpp::modinv()", "a/p");
+        throw exception::OutOfRange(func_name, "a/p");
     }
 
     bigint x, y;
@@ -505,7 +531,7 @@ inline bigint modinv(bigint a, bigint p) {
     std::tie(x, y, gcd_ap) = egcd(p, a);
 
     if (gcd_ap != 1) {
-        throw exception::OutOfRange("qpp::modinv()", "gcd(a,p) != 1");
+        throw exception::OutOfRange(func_name, "gcd(a,p) != 1");
     }
     // END EXCEPTION CHECKS
 
@@ -521,11 +547,13 @@ inline bigint modinv(bigint a, bigint p) {
  * @return True if the number is (most-likely) prime, false otherwise
  */
 inline bool isprime(bigint p, idx k = 80) {
+    static constexpr char func_name[] = "qpp::isprime()";
+
     p = std::abs(p);
 
     // EXCEPTION CHECKS
     if (p < 2) {
-        throw exception::OutOfRange("qpp::isprime()", "p");
+        throw exception::OutOfRange(func_name, "p");
     }
     // END EXCEPTION CHECKS
 
@@ -594,9 +622,11 @@ inline bool isprime(bigint p, idx k = 80) {
  */
 // A std::optional<bigint> return type would have been awesome here!
 inline bigint randprime(bigint a, bigint b, idx N = 1000) {
+    static constexpr char func_name[] = "qpp::randprime()";
+
     // EXCEPTION CHECKS
     if (a > b) {
-        throw exception::OutOfRange("qpp::randprime()", "a/b");
+        throw exception::OutOfRange(func_name, "a/b");
     }
     // END EXCEPTION CHECKS
 
@@ -624,7 +654,7 @@ inline bigint randprime(bigint a, bigint b, idx N = 1000) {
     }
 
     if (i == N) {
-        throw exception::CustomException("qpp::randprime()", "Prime not found");
+        throw exception::CustomException(func_name, "Prime not found");
     }
 
     return 0; // so we don't get a warning
@@ -641,11 +671,12 @@ inline bigint randprime(bigint a, bigint b, idx N = 1000) {
  */
 inline std::vector<std::pair<bigint, bigint>>
 convergents(const std::vector<bigint>& cf) {
+    static constexpr char func_name[] = "qpp::convergents()";
 
     idx N = cf.size();
     // EXCEPTION CHECKS
     if (N == 0) {
-        throw exception::ZeroSize("qpp::convergents()", "cf");
+        throw exception::ZeroSize(func_name, "cf");
     }
 
     std::vector<std::pair<bigint, bigint>> result(N);
@@ -687,10 +718,11 @@ convergents(const std::vector<bigint>& cf) {
  * number \a x
  */
 inline std::vector<std::pair<bigint, bigint>> convergents(realT x, idx N) {
+    static constexpr char func_name[] = "qpp::convergents()";
 
     // EXCEPTION CHECKS
     if (N == 0) {
-        throw exception::OutOfRange("qpp::convergents()", "N");
+        throw exception::OutOfRange(func_name, "N");
     }
 
     auto cf = x2contfrac(x, N);

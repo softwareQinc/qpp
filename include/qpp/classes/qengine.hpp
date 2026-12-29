@@ -34,9 +34,11 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cstdint>
 #include <iterator>
 #include <limits>
 #include <map>
+#include <numeric>
 #include <optional>
 #include <ostream>
 #include <set>
@@ -88,16 +90,14 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
         const std::vector<QCircuit::iterator>& steps) const {
         // find the position of the first
         // measurement/reset/discard/runtime step
-        auto optimize_up_to_pos_it =
-            std::find_if(steps.begin(), steps.end(), [](auto&& elem) {
+        const auto it =
+            std::find_if(steps.begin(), steps.end(), [](const auto& elem) {
                 return internal::is_measurement(elem) ||
                        internal::is_discard(elem) || internal::is_reset(elem) ||
                        internal::is_runtime_step(elem);
             });
-        idx optimize_up_to_pos =
-            std::distance(steps.begin(), optimize_up_to_pos_it);
 
-        return optimize_up_to_pos;
+        return static_cast<idx>(std::distance(steps.begin(), it));
     }
 
     /**
@@ -108,8 +108,8 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      *
      * @note The circuit is expected to be in canonical form
      *
-     * @note A circuit can be sampled from if and only if it its canonical form
-     * have only projective measurements (including post-selection) after the
+     * @note A circuit can be sampled from if and only if its canonical form
+     * has only projective measurements (including post-selection) after the
      * first measurement/reset/discard/runtime step. In other words, it's of
      * the form [Gate step(s)] * [Projective measurements step(s)].
      *
@@ -127,29 +127,27 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
 
         // find the position of the first
         // measurement/reset/discard/runtime step
-        idx optimize_up_to_pos = compute_optimize_up_to_pos_(steps);
+        const idx optimize_up_to_pos = compute_optimize_up_to_pos_(steps);
 
         // decide if we can sample (every step after optimize_up_to_pos
-        // must be a projective measurement, including discarding)
-        for (idx i = optimize_up_to_pos; i < static_cast<idx>(steps.size());
-             ++i) {
-            if (!(internal::is_projective_measurement(steps[i])) ||
-                internal::is_discard(steps[i])) {
-                return {false, optimize_up_to_pos};
-            }
-        }
+        // must be a projective measurement, excluding discarding)
+        const bool can_sample = std::all_of(
+            std::next(steps.begin(), optimize_up_to_pos), steps.end(),
+            [](const auto& step) {
+                return internal::is_projective_measurement(step);
+            });
 
-        return {true, optimize_up_to_pos};
+        return {can_sample, optimize_up_to_pos};
     }
 
     /**
-     * @brief Builds internal maps used by qpp::QCircuit::execute_sample_()
+     * @brief Builds internal maps used for sampling projective measurements
      *
      * @param steps Vector of qpp::QCircuit::iterator
      * @param pos Index from where the execution starts; from this index
      * further, all steps are assumed to be projective measurements (including
      * post-selection)
-     * @param[out] c_q Records the c <- (q, [OPTIONAL ps_val]) map
+     * @param[out] c_q Records the c <- q map (last write to each classical dit)
      * @param[out] q_ps_val Records the q <- ps_val map
      * @param[out] q_m Qudits that were measured projectively, including
      * post-selected
@@ -160,49 +158,88 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      */
     std::pair<bool, bool>
     build_sampling_maps_(const std::vector<QCircuit::iterator>& steps, idx pos,
-                         std::map<idx, std::pair<idx, std::optional<idx>>>& c_q,
-                         std::map<idx, idx>& q_ps_val, std::set<idx>& q_m) {
-        bool measured = false;
-
+                         std::map<idx, idx>& c_q,
+                         std::map<idx, idx>& q_ps_val,
+                         std::set<idx>& q_m) const {
         for (idx i = pos; i < static_cast<idx>(steps.size()); ++i) {
-            // post-selection
-            if (internal::is_projective_post_selection(steps[i])) {
-                measured = true;
-                auto [_, target, ps_vals, c_regs] =
-                    internal::extract_ctrl_target_ps_vals_c_reg(steps[i]);
-                for (idx q = 0; q < static_cast<idx>(target.size()); ++q) {
-                    q_m.emplace(target[q]);
-                    c_q[c_regs[q]] = {target[q], ps_vals[q]};
-                    // build the q <- ps_val map
-                    // insert if not exists
-                    if (auto it = q_ps_val.find(target[q]);
-                        it == q_ps_val.end()) {
-                        q_ps_val[target[q]] = ps_vals[q];
-                    } else
-                    // element already exists, make sure that
-                    // post-selection is consistent
-                    {
-                        // post-selection is incompatible
-                        if (auto ps_val = it->second; ps_val != ps_vals[q]) {
-                            qeng_st_.post_select_ok_ = false;
-                            return {measured, false};
-                        }
-                    }
-                }
+            const auto step = steps[i]->get_step();
+            const auto* measurement =
+                std::get_if<internal::QCircuitMeasurementStep>(&step);
+            if (!measurement ||
+                !internal::is_projective_measurement(*measurement)) {
+                continue;
             }
-            // projective measurement
-            else if (internal::is_projective_measurement(steps[i])) {
-                measured = true;
-                auto [_, target, ps_vals_, c_regs] =
-                    internal::extract_ctrl_target_ps_vals_c_reg(steps[i]);
-                for (idx q = 0; q < static_cast<idx>(target.size()); ++q) {
-                    q_m.emplace(target[q]);
-                    c_q[c_regs[q]] = {target[q], {}};
+
+            const bool post_select =
+                internal::is_projective_post_selection(*measurement);
+
+            for (idx q = 0;
+                 q < static_cast<idx>(measurement->target_.size()); ++q) {
+                const idx target = measurement->target_[q];
+                q_m.emplace(target);
+                c_q[measurement->c_reg_ + q] = target;
+
+                // build the q <- ps_val map
+                if (post_select) {
+                    const idx ps_val = measurement->ps_vals_.value()[q];
+                    // insert if not exists; otherwise ensure compatibility
+                    const auto [it, inserted] =
+                        q_ps_val.emplace(target, ps_val);
+                    if (!inserted && it->second != ps_val) {
+                        // post-selection is incompatible
+                        return {true, false};
+                    }
                 }
             }
         }
 
-        return {measured, true};
+        return {!q_m.empty(), true};
+    }
+
+    /**
+     * @brief Temporarily overrides a value and restores it on scope exit
+     *
+     * @tparam U Type of the value
+     */
+    template <typename U>
+    struct ScopedOverride_ {
+        U& value_;
+        U original_;
+
+        ScopedOverride_(U& value, U replacement)
+            : value_{value},
+              original_{std::exchange(value, std::move(replacement))} {}
+
+        ScopedOverride_(const ScopedOverride_&) = delete;
+        ScopedOverride_& operator=(const ScopedOverride_&) = delete;
+
+        ~ScopedOverride_() { value_ = std::move(original_); }
+    };
+
+    // Nonempty only while reconstructing an accepted sample. Indexed by
+    // original qudit index, before any destructive measurements.
+    std::vector<idx> sampled_outcomes_{};
+
+    /**
+     * @brief Attempts post-selection according to the configured retry policy
+     *
+     * @tparam F Callable type returning whether post-selection succeeded
+     * @param attempt Callable performing one attempt
+     * @return True on success, false if no attempt succeeds
+     */
+    template <typename F>
+    bool try_post_selection_(F attempt) {
+        for (idx rep = 1;; ++rep) {
+            if (attempt()) {
+                return true;
+            }
+
+            if (!qeng_st_.ensure_post_selection_ ||
+                rep >= qeng_st_.max_post_selection_reps_) {
+                qeng_st_.post_select_ok_ = false;
+                return false;
+            }
+        }
     }
 
     /**
@@ -217,21 +254,8 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      */
     template <typename F>
     bool retry_measurement_(F attempt_measurement) {
-        for (idx attempt = 1;; ++attempt) {
-            if (attempt_measurement()) {
-                return true;
-            }
-
-            if (!qeng_st_.ensure_post_selection_) {
-                qeng_st_.post_select_ok_ = false;
-                return true;
-            }
-
-            if (attempt >= qeng_st_.max_post_selection_reps_) {
-                qeng_st_.post_select_ok_ = false;
-                return false;
-            }
-        }
+        return try_post_selection_(std::move(attempt_measurement)) ||
+               !qeng_st_.ensure_post_selection_;
     }
 
   protected:
@@ -268,35 +292,29 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      */
     void execute_steps_once_(std::vector<QCircuit::iterator>& steps, idx pos,
                              bool ensure_post_selection) {
-        // save the engine state
-        auto engine_state_copy = qeng_st_;
+        if (pos >= static_cast<idx>(steps.size())) {
+            return;
+        }
 
-        // lambda that restores qeng_st_.ensure_post_selection_ flag
-        auto restore_ensure_post_selection_flag = [&] {
-            if (ensure_post_selection) {
-                qeng_st_.ensure_post_selection_ =
-                    engine_state_copy.ensure_post_selection_;
-            }
-        };
-
-        // sets the state of the engine to the entry state
+        // temporarily enable post-selection enforcement, restoring it on exit
+        std::optional<ScopedOverride_<bool>> restore_flag;
         if (ensure_post_selection) {
-            qeng_st_.ensure_post_selection_ = true;
+            restore_flag.emplace(qeng_st_.ensure_post_selection_, true);
         }
 
         bool measured = false;
+        auto execute_step = [&](auto& it) {
+            measured |= internal::is_measurement(it);
+            this->execute(it);
+            // post-selection failed, stop executing
+            return qeng_st_.post_select_ok_;
+        };
+
         // execute with jumps (conditionals)
-        if (internal::has_runtime_steps(steps.front(), steps.back())) {
-            auto it = steps[0];
-            it.advance(pos);
-            for (; it.get_ip() < static_cast<idx>(steps.size()); ++it) {
-                if (internal::is_measurement(it)) {
-                    measured = true;
-                }
-                this->execute(it);
-                // post-selection failed, stop executing
-                if (!qeng_st_.post_select_ok_) {
-                    restore_ensure_post_selection_flag();
+        if (this->qc_ptr_->has_runtime_steps()) {
+            for (auto it = steps[pos];
+                 it.get_ip() < static_cast<idx>(steps.size()); ++it) {
+                if (!execute_step(it)) {
                     return;
                 }
             }
@@ -304,13 +322,7 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
         // execute serially
         else {
             for (idx i = pos; i < static_cast<idx>(steps.size()); ++i) {
-                if (internal::is_measurement(steps[i])) {
-                    measured = true;
-                }
-                this->execute(steps[i]);
-                // post-selection failed, stop executing
-                if (!qeng_st_.post_select_ok_) {
-                    restore_ensure_post_selection_flag();
+                if (!execute_step(steps[i])) {
                     return;
                 }
             }
@@ -318,10 +330,8 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
 
         // at least one qudit was measured
         if (measured) {
-            ++stats_.data()[get_dits()];
+            ++stats_.data()[qeng_st_.dits_];
         }
-
-        restore_ensure_post_selection_flag();
     }
 
     /**
@@ -344,21 +354,24 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      */
     void execute_steps_with_postselection_retries_(
         std::vector<QCircuit::iterator>& steps, idx pos, idx reps) {
+        if (pos >= static_cast<idx>(steps.size()) || reps == 0) {
+            return;
+        }
+        if (reps == 1) {
+            execute_steps_once_(steps, pos, qeng_st_.ensure_post_selection_);
+            return;
+        }
+
         // save the engine state
-        internal::QEngineState<T> engine_state_copy = qeng_st_;
+        const auto engine_state_copy = qeng_st_;
 
-        // this state will store the state of the engine for the first
-        // successful post-selection
-        internal::QEngineState<T> engine_state_ps_ok = qeng_st_;
-
-        bool found_successful_rep = false;
+        // save the first successful post-selection engine state, if any
+        std::optional<internal::QEngineState<T>> engine_state_ps_ok;
         for (idx rep = 0; rep < reps; ++rep) {
             execute_steps_once_(steps, pos, qeng_st_.ensure_post_selection_);
-            bool post_select_ok = this->post_select_ok();
             // save the first successful post-selection engine state
-            if (post_select_ok && !found_successful_rep) {
-                found_successful_rep = true;
-                engine_state_ps_ok = qeng_st_;
+            if (post_select_ok() && !engine_state_ps_ok) {
+                engine_state_ps_ok.emplace(qeng_st_);
             }
             // if not last rep, restore the engine state for the next run
             if (rep + 1 < reps) {
@@ -368,8 +381,8 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
 
         // restore the engine state to the first successful post-selection
         // engine state
-        if (found_successful_rep) {
-            qeng_st_ = engine_state_ps_ok;
+        if (engine_state_ps_ok) {
+            qeng_st_ = *engine_state_ps_ok;
         }
     }
 
@@ -385,11 +398,11 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      * according to the engine's configured retry limit.
      *
      * Upon the first successful sample, the measurement steps are executed
-     * once using full state-vector evolution to synchronize the engine state
-     * with a successful post-selection trajectory. Subsequent successful
-     * samples update only the measurement statistics. If at least one
-     * successful sample is found, the engine state is set to that first
-     * successful trajectory.
+     * once with the sampled outcomes prescribed, deterministically collapsing
+     * the quantum state along that trajectory. Subsequent successful samples
+     * update only the measurement statistics. If at least one successful
+     * sample is found, the engine state is set to that first successful
+     * trajectory.
      *
      * @note Post-selection success is not guaranteed. If no successful sample
      * is found, qpp::QEngineT::post_select_ok() will return false.
@@ -402,121 +415,100 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      */
     void execute_measurement_steps_with_sampling_and_postselection_retries_(
         std::vector<QCircuit::iterator>& steps, idx pos, idx reps) {
-        std::map<idx, std::pair<idx, std::optional<idx>>>
-            c_q; // records the c <- (q, [OPTIONAL ps_val]) map
+        std::map<idx, idx> c_q;      // records the c <- q map
         std::map<idx, idx> q_ps_val; // records the q <- ps_val map
-        std::set<idx> q_m;           // qudits that were measured projectively,
-                                     // including post-selected
+        std::set<idx> q_m;          // qudits that were measured projectively,
+                                    // including post-selected
 
-        auto [measured, post_select_compatible] =
+        const auto [measured, post_select_compatible] =
             build_sampling_maps_(steps, pos, c_q, q_ps_val, q_m);
 
         if (!post_select_compatible) {
             qeng_st_.post_select_ok_ = false;
             return;
         }
-
         if (!measured) {
             return;
         }
 
-        // at least one qudit was measured, add it to stats_
-
-        // build the vector of measured qudits that we must sample
-        // from
-        std::set<idx> sample_from_set;
-        for (auto [dit, qudit_ps_val] : c_q) {
-            sample_from_set.emplace(qudit_ps_val.first);
-        }
-
-        std::vector<idx> sample_from(sample_from_set.begin(),
-                                     sample_from_set.end());
-        std::vector<std::pair<idx, idx>> sample_to_dit;
-        sample_to_dit.reserve(c_q.size());
-        for (const auto& [dit, qudit_ps_val] : c_q) {
-            idx qudit = qudit_ps_val.first;
-            auto it =
+        // build the vector of measured qudits that we must sample from,
+        // including qudits whose measurement dits were subsequently overwritten
+        const std::vector<idx> sample_from(q_m.begin(), q_m.end());
+        auto sample_index = [&](idx qudit) {
+            const auto it =
                 std::lower_bound(sample_from.begin(), sample_from.end(), qudit);
             assert(it != sample_from.end() && *it == qudit);
-            sample_to_dit.emplace_back(dit,
-                                       std::distance(sample_from.begin(), it));
+            return static_cast<idx>(std::distance(sample_from.begin(), it));
+        };
+
+        std::vector<std::pair<idx, idx>> sample_to_dit;
+        sample_to_dit.reserve(c_q.size());
+        for (const auto& [dit, qudit] : c_q) {
+            sample_to_dit.emplace_back(dit, sample_index(qudit));
         }
 
-        // save the engine state
-        internal::QEngineState<T> engine_state_copy = qeng_st_;
+        // precompute the post-selection constraints in sample coordinates
+        std::vector<std::pair<idx, idx>> constraints;
+        constraints.reserve(q_ps_val.size());
+        for (const auto& [qudit, value] : q_ps_val) {
+            constraints.emplace_back(sample_index(qudit), value);
+        }
 
-        // this state will store the state of the engine for the first
-        // successful post-selection
-        internal::QEngineState<T> engine_state_ps_ok = qeng_st_;
+        // save the quantum state, as sampling always starts from the same state
+        const T initial_state = qeng_st_.qstate_;
+        const idx d = this->qc_ptr_->get_d();
 
         bool found_successful_rep = false;
         for (idx rep = 0; rep < reps; ++rep) {
-            idx max_post_select_idx = 0;
-        REPEAT_POST_SELECT_SAMPLE:
-            ++max_post_select_idx;
-            // sample from the quantum state
-            auto [sample_result_restricted_support, _] = sample(
-                engine_state_copy.qstate_, sample_from, this->qc_ptr_->get_d());
+            std::vector<idx> sample_result_restricted_support;
+            if (!try_post_selection_([&] {
+                    // sample from the quantum state
+                    std::tie(sample_result_restricted_support, std::ignore) =
+                        sample(initial_state, sample_from, d);
 
-            // make sure post-selected qudits agree on their values
-            bool post_selection_failed = false;
-            for (idx q = 0; q < static_cast<idx>(sample_from.size()); ++q) {
-                // qudit sample_from[i] is a post-selected qudit
-                if (auto it = q_ps_val.find(sample_from[q]);
-                    it != q_ps_val.end()) {
-                    if (sample_result_restricted_support[q] != it->second) {
-                        post_selection_failed = true;
-                        break;
-                    }
-                }
+                    // make sure post-selected qudits agree on their values
+                    return std::all_of(
+                        constraints.begin(), constraints.end(),
+                        [&](const auto& constraint) {
+                            return sample_result_restricted_support[
+                                       constraint.first] == constraint.second;
+                        });
+                })) {
+                continue;
             }
 
-            if (post_selection_failed) {
-                qeng_st_.post_select_ok_ = false;
-                if (qeng_st_.ensure_post_selection_) {
-                    if (max_post_select_idx <
-                        qeng_st_.max_post_selection_reps_) {
-                        goto REPEAT_POST_SELECT_SAMPLE;
-                    } else {
-                        continue;
-                    }
-                } else {
-                    continue;
-                }
-            } else {
-                qeng_st_.post_select_ok_ = true;
-            }
+            qeng_st_.post_select_ok_ = true;
 
-            // at this point we know for sure that the current rep succeeded
-            assert(qeng_st_.post_select_ok_ == true);
-
-            // save the first successful post-selection engine state and
-            // repeatedly re-execute the rep until post-selection succeeds, so
-            // we can compute the final quantum state
+            // reconstruct the first successful trajectory using the actual
+            // sampled outcomes, rather than independently re-measuring
             if (!found_successful_rep) {
-                found_successful_rep = true;
-                qeng_st_.max_post_selection_reps_ =
-                    std::numeric_limits<idx>::max();
+                std::vector<idx> outcomes(this->qc_ptr_->get_nq());
+                for (idx i = 0; i < static_cast<idx>(sample_from.size()); ++i) {
+                    outcomes[sample_from[i]] =
+                        sample_result_restricted_support[i];
+                }
+
+                const ScopedOverride_<std::vector<idx>> restore_outcomes(
+                    sampled_outcomes_, std::move(outcomes));
                 execute_steps_once_(steps, pos, true);
-                qeng_st_.max_post_selection_reps_ =
-                    engine_state_copy.max_post_selection_reps_;
-                engine_state_ps_ok = qeng_st_;
+                if (!post_select_ok()) {
+                    return;
+                }
+                found_successful_rep = true;
             } else {
                 // extend sample_result to full support
-                std::vector<idx> sample_result = this->get_dits();
-                for (auto [dit, sample_idx] : sample_to_dit) {
+                auto sample_result = get_dits();
+                for (const auto& [dit, sample_idx] : sample_to_dit) {
                     sample_result[dit] =
                         sample_result_restricted_support[sample_idx];
                 }
-                ++stats_.data()[sample_result];
+                ++stats_.data()[std::move(sample_result)];
             }
         }
 
-        // set the engine state to the first successful post-selection
-        // engine state
-        if (found_successful_rep) {
-            qeng_st_ = engine_state_ps_ok;
-        }
+        // the engine state already corresponds to the first successful
+        // trajectory; only the post-selection flag may have changed
+        qeng_st_.post_select_ok_ = found_successful_rep;
     }
 
     /**
@@ -526,10 +518,11 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      * @param i Qudit index
      */
     void set_measured_destructively_(idx i) {
+        static constexpr char func_name[] = "qpp::QEngineT::set_measured_()";
+
         // EXCEPTION CHECKS
         if (was_measured_d(i)) {
-            throw exception::QuditAlreadyMeasured(
-                "qpp::QEngineT::set_measured_()", "i");
+            throw exception::QuditAlreadyMeasured(func_name, "i");
         }
         // END EXCEPTION CHECKS
         qeng_st_.subsys_[i] = std::numeric_limits<idx>::max(); // set qudit i to
@@ -551,15 +544,17 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      * @return Vector of qudit indexes
      */
     std::vector<idx> get_relative_pos_(std::vector<idx> v) {
-        idx vsize = v.size();
-        for (idx i = 0; i < vsize; ++i) {
+        static constexpr char func_name[] =
+            "qpp::QEngineT::get_relative_pos_()";
+
+        for (idx& i : v) {
             // EXCEPTION CHECKS
-            if (was_measured_d(v[i])) {
-                throw exception::QuditAlreadyMeasured(
-                    "qpp::QEngineT::get_relative_pos_()", "v[i]");
+            if (was_measured_d(i)) {
+                throw exception::QuditAlreadyMeasured(func_name, "v[i]");
             }
             // END EXCEPTION CHECKS
-            v[i] = qeng_st_.subsys_[v[i]];
+
+            i = qeng_st_.subsys_[i];
         }
         return v;
     }
@@ -570,90 +565,85 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      * @param gate_step Instance of qpp::internal::QCircuitGateStep
      */
     virtual void visit_gate_step_(const internal::QCircuitGateStep& gate_step) {
-        std::vector<idx> ctrl_rel_pos;
-        std::vector<idx> target_rel_pos = get_relative_pos_(gate_step.target_);
-
-        const auto& h_tbl = this->qc_ptr_->get_cmat_hash_tbl();
-        idx d = this->qc_ptr_->get_d();
-
         using GType = internal::QCircuitGateStep::Type;
-        GType gstep_type_ = gate_step.gate_type_;
+        const auto type = gate_step.gate_type_;
+        if (type == GType::NONE) {
+            return;
+        }
 
-        // regular gate
-        switch (gstep_type_) {
-            case GType::NONE:
-                break;
+        const auto target = get_relative_pos_(gate_step.target_);
+        const idx d = this->qc_ptr_->get_d();
+        const auto& U =
+            this->qc_ptr_->get_cmat_hash_tbl().at(gate_step.gate_hash_);
+
+        auto apply_gate = [&](const cmat& A, bool fan) {
+            if (fan) {
+                for (idx qudit : target) {
+                    apply_inplace(qeng_st_.qstate_, A, {qudit}, d);
+                }
+            } else {
+                apply_inplace(qeng_st_.qstate_, A, target, d);
+            }
+        };
+
+        switch (type) {
+            // regular gate
             case GType::SINGLE:
             case GType::TWO:
             case GType::THREE:
             case GType::JOINT:
-                apply_inplace(qeng_st_.qstate_, h_tbl.at(gate_step.gate_hash_),
-                              target_rel_pos, d);
-                break;
             case GType::FAN:
-                for (idx m = 0; m < static_cast<idx>(gate_step.target_.size());
-                     ++m) {
-                    apply_inplace(qeng_st_.qstate_,
-                                  h_tbl.at(gate_step.gate_hash_),
-                                  {target_rel_pos[m]}, d);
+                apply_gate(U, type == GType::FAN);
+                break;
+
+            // controlled gate
+            case GType::CTRL:
+            case GType::CTRL_FAN: {
+                const auto ctrl =
+                    get_relative_pos_(gate_step.ctrl_.value());
+                if (type == GType::CTRL_FAN) {
+                    applyCTRL_fan_inplace(qeng_st_.qstate_, U, ctrl, target,
+                                          d, gate_step.shift_);
+                } else {
+                    applyCTRL_inplace(qeng_st_.qstate_, U, ctrl, target,
+                                      d, gate_step.shift_);
                 }
                 break;
-            default:
+            }
+
+            // classically-controlled gate
+            case GType::cCTRL:
+            case GType::cCTRL_FAN: {
+                const auto& ctrl = gate_step.ctrl_.value();
+                const auto& shift = gate_step.shift_;
+
+                auto effective_dit = [&](idx i) -> idx {
+                    const idx value = qeng_st_.dits_[ctrl[i]];
+                    return shift ? (value + (*shift)[i]) % d : value;
+                };
+
+                const idx exponent = effective_dit(0);
+                for (idx i = 1; i < static_cast<idx>(ctrl.size()); ++i) {
+                    if (effective_dit(i) != exponent) {
+                        return;
+                    }
+                }
+
+                apply_gate(powm(U, exponent), type == GType::cCTRL_FAN);
                 break;
-        }
-
-        // controlled gate
-        if (QCircuit::is_CTRL(gate_step)) {
-            ctrl_rel_pos = get_relative_pos_(gate_step.ctrl_.value());
-            bool is_fan = (gate_step.gate_type_ == GType::CTRL_FAN);
-            is_fan ? applyCTRL_fan_inplace(
-                         qeng_st_.qstate_, h_tbl.at(gate_step.gate_hash_),
-                         ctrl_rel_pos, target_rel_pos, d, gate_step.shift_)
-                   : applyCTRL_inplace(
-                         qeng_st_.qstate_, h_tbl.at(gate_step.gate_hash_),
-                         ctrl_rel_pos, target_rel_pos, d, gate_step.shift_);
-        }
-
-        // classically-controlled gate
-        if (QCircuit::is_cCTRL(gate_step)) {
-            const auto& ctrl = gate_step.ctrl_.value();
-            const auto& shift = gate_step.shift_;
-
-            auto effective_dit = [&](idx i) {
-                const idx value = qeng_st_.dits_[ctrl[i]];
-                return shift ? (value + (*shift)[i]) % d : value;
-            };
-
-            const idx exponent = effective_dit(0);
-
-            for (idx i = 1; i < static_cast<idx>(ctrl.size()); ++i) {
-                if (effective_dit(i) != exponent) {
-                    return;
-                }
             }
-
-            const cmat U = powm(h_tbl.at(gate_step.gate_hash_), exponent);
-
-            if (gate_step.gate_type_ == GType::cCTRL_FAN) {
-                for (idx qudit : target_rel_pos) {
-                    apply_inplace(qeng_st_.qstate_, U, {qudit}, d);
-                }
-            } else {
-                apply_inplace(qeng_st_.qstate_, U, target_rel_pos, d);
-            }
+            case GType::NONE:
+                break;
         }
     }
 
     /**
      * @brief Executes qpp::internal::QCircuitMeasurementStep
      *
-     * @param measurement_step Instance of
-     * qpp::internal::QCircuitMeasurementStep
+     * @param step Instance of qpp::internal::QCircuitMeasurementStep
      */
     virtual void
     visit_measurement_step_(const internal::QCircuitMeasurementStep& step) {
-        using MType = internal::QCircuitMeasurementStep::Type;
-
         const auto target = get_relative_pos_(step.target_);
         const idx d = this->qc_ptr_->get_d();
         const bool destructive = internal::is_destructive_measurement(step);
@@ -666,12 +656,28 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
             std::vector<realT> probs;
             T state;
 
-            if (!retry_measurement_([&] {
-                    std::tie(results, probs, state) =
-                        measure_seq(qeng_st_.qstate_, target, d, destructive);
+            if (!sampled_outcomes_.empty()) {
+                // Reconstruct an accepted sample without drawing new outcomes.
+                // Use the original qudit labels, even after destructive
+                // measurements have changed their relative positions.
+                results.reserve(step.target_.size());
+                for (idx t : step.target_) {
+                    results.emplace_back(sampled_outcomes_[t]);
+                }
+                const idx n = internal::get_num_subsys(
+                    static_cast<idx>(qeng_st_.qstate_.rows()), d);
+                std::tie(std::ignore, probs, state) =
+                    internal::measure_seq_impl(qeng_st_.qstate_, target,
+                                               std::vector<idx>(n, d),
+                                               destructive, &results);
+            } else if (!retry_measurement_([&] {
+                           std::tie(results, probs, state) =
+                               measure_seq(qeng_st_.qstate_, target, d,
+                                           destructive);
 
-                    return !post_select || results == step.ps_vals_.value();
-                })) {
+                           return !post_select ||
+                                  results == step.ps_vals_.value();
+                       })) {
                 return;
             }
 
@@ -707,15 +713,13 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
         }
 
         // Reset
-        else if (step.measurement_type_ == MType::RESET ||
-                 step.measurement_type_ == MType::RESET_MANY) {
+        else if (internal::is_reset(step)) {
             qeng_st_.qstate_ = qpp::reset(qeng_st_.qstate_, target, d);
             return;
         }
 
         // Discard
-        else if (step.measurement_type_ == MType::DISCARD ||
-                 step.measurement_type_ == MType::DISCARD_MANY) {
+        else if (internal::is_discard(step)) {
             std::tie(std::ignore, std::ignore, qeng_st_.qstate_) =
                 measure_seq(qeng_st_.qstate_, target, d);
         } else {
@@ -741,77 +745,54 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
     visit_runtime_step_(const internal::QCircuitRuntimeStep& runtime_step,
                         QCircuitTraits<QCircuit>::iterator_type& it) {
         using Type = internal::QCircuitRuntimeStep::Type;
-        auto start_expr = runtime_step.ctx_.start_expr;
-        auto else_expr = runtime_step.ctx_.else_expr;
-        auto end_expr = runtime_step.ctx_.end_expr;
-        bool is_true = true;
+        const auto& ctx = runtime_step.ctx_;
 
-        auto set_dit_func = runtime_step.ctx_.set_dits_func;
+        // build the dits arg for lambda
+        auto make_labels = [&] {
+            std::vector<idx> labels(qeng_st_.dits_.size());
+            std::iota(labels.begin(), labels.end(), idx{0});
+            return ctx.restore_dits_from_dit_ctx(std::move(labels));
+        };
+
+        // evaluate the conditional if/while runtime expression
+        auto evaluate_predicate = [&] {
+            if (!ctx.start_expr) {
+                return true;
+            }
+            return ctx.start_expr->second(
+                internal::const_proxy_to_engine_dits_t(qeng_st_.dits_,
+                                                         make_labels()));
+        };
 
         switch (runtime_step.runtime_type_) {
             case Type::WHILE:
             case Type::IF:
-                if (start_expr.has_value()) {
-                    auto predicate = start_expr.value().second;
-
-                    // build the dits arg for lambda
-                    std::vector<idx> labels(qeng_st_.dits_.size());
-                    std::iota(labels.begin(), labels.end(), 0);
-                    labels =
-                        runtime_step.ctx_.restore_dits_from_dit_ctx(labels);
-                    internal::const_proxy_to_engine_dits_t w(qeng_st_.dits_,
-                                                             labels);
-
-                    // evaluate the conditional if/while runtime expression
-                    is_true = predicate(w);
-                }
-                // jump on false
-                if (!is_true) {
-                    // jump immediately after ELSE/END on false
-                    it.jump_to(else_expr.has_value() ? else_expr.value()
-                                                     : end_expr.value());
+                // jump immediately after ELSE/END on false
+                if (!evaluate_predicate()) {
+                    it.jump_to(ctx.else_expr ? *ctx.else_expr
+                                             : ctx.end_expr.value());
                 }
                 break;
-            case Type::ELSE: {
-                it.jump_to(end_expr.value());
-                break;
-            }
-            case Type::ENDIF:
+            case Type::ELSE:
+                it.jump_to(ctx.end_expr.value());
                 break;
             case Type::ENDWHILE:
-                if (start_expr.has_value()) {
-                    auto predicate = start_expr.value().second;
-                    auto arg_predicate =
-                        runtime_step.ctx_.restore_dits_from_dit_ctx(
-                            qeng_st_.dits_);
-                    is_true = predicate(arg_predicate);
-                }
                 // jump back on true
-                if (is_true) {
-                    it.jump_to(start_expr.value().first);
-                    break;
+                if (evaluate_predicate()) {
+                    it.jump_to(ctx.start_expr.value().first);
                 }
                 break;
             case Type::SET_DITS_RUNTIME:
-                if (set_dit_func.has_value()) {
-                    auto functor = set_dit_func.value();
-
-                    // build the dits arg for lambda
-                    std::vector<idx> labels(qeng_st_.dits_.size());
-                    std::iota(labels.begin(), labels.end(), 0);
-                    labels =
-                        runtime_step.ctx_.restore_dits_from_dit_ctx(labels);
-                    internal::proxy_to_engine_dits_t w(qeng_st_.dits_, labels);
-
+                if (ctx.set_dits_func) {
                     // evaluate the statement
-                    functor(w);
+                    (*ctx.set_dits_func)(internal::proxy_to_engine_dits_t(
+                        qeng_st_.dits_, make_labels()));
                 }
                 break;
+            case Type::ENDIF:
             case Type::NONE:
                 break;
         }
-
-        return;
     }
 
     /**
@@ -856,13 +837,7 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      * @brief qpp::IQEngineTraits::traits_is_pure() override
      */
     virtual bool traits_is_pure() const override {
-        if constexpr (std::is_same_v<T, cmat>) {
-            return false;
-        } else if constexpr (std::is_same_v<T, ket>) {
-            return true;
-        }
-        // default, we assume pure states
-        return true;
+        return std::is_same_v<T, ket>;
     }
     // end traits
 
@@ -900,9 +875,11 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      * @return Value of the classical dit at position \a i
      */
     idx get_dit(idx i) const {
+        static constexpr char func_name[] = "qpp::QEngineT::get_dit()";
+
         // EXCEPTION CHECKS
-        if (i >= this->qc_ptr_->get_nc()) {
-            throw exception::OutOfRange("qpp::QEngineT::get_dit()", "i");
+        if (static_cast<std::uintmax_t>(i) >= qeng_st_.dits_.size()) {
+            throw exception::OutOfRange(func_name, "i");
         }
         // END EXCEPTION CHECKS
 
@@ -937,8 +914,17 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      *
      * @param i Qudit index
      * @return True if qudit \a i was already measured, false otherwise
+     * @throws qpp::exception::OutOfRange Qudit index is out of range
      */
     bool was_measured_d(idx i) const {
+        static constexpr char func_name[] = "qpp::QEngineT::was_measured_d()";
+
+        // EXCEPTION CHECKS
+        if (static_cast<std::uintmax_t>(i) >= qeng_st_.subsys_.size()) {
+            throw exception::OutOfRange(func_name, "i");
+        }
+        // END EXCEPTION CHECKS
+
         return qeng_st_.subsys_[i] == std::numeric_limits<idx>::max();
     }
 
@@ -1028,9 +1014,11 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      * @return Reference to the current instance
      */
     QEngineT& set_dit(idx i, idx value) {
+        static constexpr char func_name[] = "qpp::QEngineT::set_dit()";
+
         // EXCEPTION CHECKS
-        if (i >= this->qc_ptr_->get_nc()) {
-            throw exception::OutOfRange("qpp::QEngineT::set_dit()", "i");
+        if (static_cast<std::uintmax_t>(i) >= qeng_st_.dits_.size()) {
+            throw exception::OutOfRange(func_name, "i");
         }
         // END EXCEPTION CHECKS
         qeng_st_.dits_[i] = value;
@@ -1053,9 +1041,11 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      * @return Reference to the current instance
      */
     QEngineT& set_dits(std::vector<idx> dits) {
+        static constexpr char func_name[] = "qpp::QEngineT::set_dits()";
+
         // EXCEPTION CHECKS
         if (dits.size() != qeng_st_.dits_.size()) {
-            throw exception::SizeMismatch("qpp::QEngineT::set_dits()", "dits");
+            throw exception::SizeMismatch(func_name, "dits");
         }
         // END EXCEPTION CHECKS
         qeng_st_.dits_ = std::move(dits);
@@ -1089,22 +1079,18 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      * @return Reference to the current instance
      */
     QEngineT& set_state(const T& state) override {
+        static constexpr char func_name[] = "qpp::QEngineT::set_state()";
+
         // EXCEPTION CHECKS
-        idx n = get_non_measured_d().size();
-        idx D = internal::ipow_rounded(this->qc_ptr_->get_d(), n);
-        if constexpr (std::is_same_v<T, ket>) {
-            if (static_cast<idx>(state.rows()) != D) {
-                throw exception::DimsNotEqual("qpp::QEngineT::set_state()",
-                                              "state");
-            }
-        } else {
+        const idx n = static_cast<idx>(get_non_measured_d().size());
+        const idx D = internal::ipow_rounded(this->qc_ptr_->get_d(), n);
+        if constexpr (std::is_same_v<T, cmat>) {
             if (!internal::check_square_mat(state)) {
-                throw exception::MatrixNotSquare("qpp::QEngineT::set_state()");
+                throw exception::MatrixNotSquare(func_name);
             }
-            if (static_cast<idx>(state.rows()) != D) {
-                throw exception::DimsNotEqual("qpp::QEngineT::set_state()",
-                                              "state");
-            }
+        }
+        if (static_cast<idx>(state.rows()) != D) {
+            throw exception::DimsNotEqual(func_name, "state");
         }
         // END EXCEPTION CHECKS
 
@@ -1150,7 +1136,7 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      */
     virtual QEngineT& reset(std::optional<T> qstate = std::nullopt,
                             bool reset_stats = true) {
-        qeng_st_.reset(qstate);
+        qeng_st_.reset(std::move(qstate));
 
         if (reset_stats) {
             this->reset_stats();
@@ -1169,48 +1155,39 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      * @return Reference to the current instance
      */
     QEngineT& execute(QCircuitTraits<QCircuit>::iterator_type& it) override {
+        static constexpr char func_name[] = "qpp::QEngineT::execute()";
+
         // EXCEPTION CHECKS
         // iterator must point to the same quantum circuit description
-        if (it->get_qc_ptr() != this->qc_ptr_) {
+        const auto elem = *it;
+        if (elem.get_qc_ptr() != this->qc_ptr_) {
             throw exception::InvalidIterator(
-                "qpp::QEngineT::execute()",
+                func_name,
                 "Iterator does not point to the same circuit description");
         }
         if (!this->qc_ptr_->validate_conditionals()) {
             throw exception::InvalidConditional(
-                "qpp::QEngineT::execute())",
-                "Missing QCircuit::cond_end() delimiter");
+                func_name, "Missing QCircuit::cond_end() delimiter");
         }
         // the rest of exceptions are caught by the iterator::operator*()
         // END EXCEPTION CHECKS
 
-        auto gate_step_visitor =
-            [&](const internal::QCircuitGateStep& gate_step) {
-                return this->visit_gate_step_(gate_step);
-            };
-
-        auto measurement_step_visitor =
-            [&](const internal::QCircuitMeasurementStep& measurement_step) {
-                return this->visit_measurement_step_(measurement_step);
-            };
-
-        auto nop_step_visitor = [&](const internal::QCircuitNOPStep& nop_step) {
-            return this->visit_nop_step_(nop_step);
-        };
-
-        auto runtime_step_visitor =
-            [&](const internal::QCircuitRuntimeStep& runtime_step) {
-                return this->visit_runtime_step_(runtime_step, it);
-            };
-
         std::visit(
             overloaded{
-                runtime_step_visitor,
-                gate_step_visitor,
-                measurement_step_visitor,
-                nop_step_visitor,
+                [&](const internal::QCircuitRuntimeStep& step) {
+                    this->visit_runtime_step_(step, it);
+                },
+                [&](const internal::QCircuitGateStep& step) {
+                    this->visit_gate_step_(step);
+                },
+                [&](const internal::QCircuitMeasurementStep& step) {
+                    this->visit_measurement_step_(step);
+                },
+                [&](const internal::QCircuitNOPStep& step) {
+                    this->visit_nop_step_(step);
+                },
             },
-            it->get_step());
+            elem.get_step());
 
         return *this;
     }
@@ -1226,9 +1203,8 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      */
     QEngineT& execute(
         const typename QCircuitTraits<QCircuit>::value_type& elem) override {
-        auto qc_ptr = elem.get_qc_ptr();
-        auto ip = elem.get_ip();
-        QCircuitTraits<QCircuit>::iterator_type it(qc_ptr, ip);
+        QCircuitTraits<QCircuit>::iterator_type it(elem.get_qc_ptr(),
+                                                   elem.get_ip());
         return this->execute(it);
     }
 
@@ -1239,14 +1215,15 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      * @return Reference to the current instance
      */
     QEngineT& execute(idx reps = 1) override {
+        static constexpr char func_name[] = "qpp::QEngineT::execute()";
+
         // EXCEPTION CHECKS
-        if (reps == 0) {
-            throw exception::OutOfRange("qpp::QEngineT::execute()", "reps");
+        if (reps < 1) {
+            throw exception::OutOfRange(func_name, "reps");
         }
         if (!this->qc_ptr_->validate_conditionals()) {
             throw exception::InvalidConditional(
-                "qpp::QEngineT::execute()",
-                "Missing QCircuit::cond_end() delimiter");
+                func_name, "Missing QCircuit::cond_end() delimiter");
         }
         // END EXCEPTION CHECKS
 
@@ -1259,37 +1236,23 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
             return *this;
         }
 
-        // save the initial engine's state
-        auto engine_state_copy = qeng_st_;
+        // save the initial engine's post-selection settings
+        const bool ensure_post_selection = qeng_st_.ensure_post_selection_;
+        const idx max_post_selection_reps = qeng_st_.max_post_selection_reps_;
 
         this->reset(qeng_st_.qstate_, false); // keep the statistics
-        // this->reset(std::nullopt, false);     // keep the statistics
-        this->set_ensure_post_selection(
-            engine_state_copy.ensure_post_selection_);
-        this->set_max_post_selection_reps(
-            engine_state_copy.max_post_selection_reps_);
+        this->set_ensure_post_selection(ensure_post_selection);
+        this->set_max_post_selection_reps(max_post_selection_reps);
 
         auto [can_sample, optimize_up_to_pos] =
             can_sample_from_(steps_as_iterators);
         qeng_st_.can_sample_ = reps > 1 && can_sample;
 
         // execute everything ONCE in the interval [0, optimize_up_to_pos)
-        // execute with jumps (conditionals)
-        if (this->qc_ptr_->has_runtime_steps()) {
-            for (auto it = steps_as_iterators[0];
-                 it.get_ip() < optimize_up_to_pos; ++it) {
-                execute(it);
-            }
+        // this prefix contains no runtime steps, so execute sequentially
+        for (idx i = 0; i < optimize_up_to_pos; ++i) {
+            execute(steps_as_iterators[i]);
         }
-        // execute sequentially
-        else {
-            for (idx i = 0; i < optimize_up_to_pos; ++i) {
-                execute(steps_as_iterators[i]);
-            }
-        }
-
-        // NOTE: comment the line below in production
-        // qeng_st_.can_sample_ = false;
 
         // execute repeatedly everything in the remaining interval
         // can sample: every step from now on is a projective measurement
@@ -1317,54 +1280,32 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      * engine
      */
     std::string to_JSON(bool enclosed_in_curly_brackets = true) const override {
-        std::string result;
+        std::ostringstream ss;
+        const auto opts = IOManipContainerOpts{}.set_sep(", ");
 
         if (enclosed_in_curly_brackets) {
-            result += "{";
+            ss << '{';
         }
 
-        result += QBaseEngine<T, QCircuit>::to_JSON(false);
-
-        std::ostringstream ss;
-        ss << ", ";
-
-        ss << "\"sampling\": " << (qeng_st_.can_sample_ ? "true" : "false")
-           << ", ";
-        ss << "\"measured/discarded (destructively)\": ";
-        ss << disp(get_measured_d(), IOManipContainerOpts{}.set_sep(", "));
-        result += ss.str() + ", ";
-
-        ss.str("");
-        ss.clear();
-        ss << disp(get_non_measured_d(), IOManipContainerOpts{}.set_sep(", "));
-        result += "\"non-measured (destructively)/non-discarded\": " + ss.str();
-
-        ss.str("");
-        ss.clear();
-        result += ", \"last probs\": ";
-        ss << disp(get_probs(), IOManipContainerOpts{}.set_sep(", "));
-        result += ss.str();
-
-        ss.str("");
-        ss.clear();
-        result += ", \"last dits\": ";
-        ss << disp(get_dits(), IOManipContainerOpts{}.set_sep(", "));
-        result += ss.str();
-
-        ss.str("");
-        ss.clear();
+        ss << QBaseEngine<T, QCircuit>::to_JSON(false)
+           << ", \"sampling\": " << (qeng_st_.can_sample_ ? "true" : "false")
+           << ", \"measured/discarded (destructively)\": "
+           << disp(get_measured_d(), opts)
+           << ", \"non-measured (destructively)/non-discarded\": "
+           << disp(get_non_measured_d(), opts)
+           << ", \"last probs\": " << disp(qeng_st_.probs_, opts)
+           << ", \"last dits\": " << disp(qeng_st_.dits_, opts);
 
         // compute the statistics
         if (!stats_.data().empty()) {
-            result += ", \"stats\": ";
-            result += stats_.to_JSON();
+            ss << ", \"stats\": " << stats_.to_JSON();
         }
 
         if (enclosed_in_curly_brackets) {
-            result += "}";
+            ss << '}';
         }
 
-        return result;
+        return ss.str();
     }
 
   private:
@@ -1378,15 +1319,6 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
      * @return Reference to the output stream
      */
     std::ostream& display(std::ostream& os) const override {
-        /*
-        os << "measured/discarded (destructive): " << disp(was_measured(),
-        ", ")
-           << '\n';
-        os << "non-measured/non-discarded: " << disp(get_non_measured(), ",
-        ")
-           << '\n';
-        */
-
         os << '[' << traits_get_name() << ']';
         if (qeng_st_.can_sample_) {
             os << " (Sampling)";
@@ -1397,16 +1329,14 @@ class QEngineT : public QBaseEngine<T, QCircuit> {
            << ", nc: " << this->get_circuit().get_nc()
            << ", d: " << this->get_circuit().get_d();
 
-        if (this->get_circuit().get_name().has_value()) {
-            os << ", name: ";
-            os << "\"" << this->get_circuit().get_name().value() << "\"";
+        if (const auto name = this->get_circuit().get_name()) {
+            os << ", name: \"" << *name << '\"';
         }
         os << ">\n";
 
-        os << "last probs: "
-           << disp(get_probs(), IOManipContainerOpts{}.set_sep(", ")) << '\n';
-        os << "last dits: "
-           << disp(get_dits(), IOManipContainerOpts{}.set_sep(", "));
+        const auto opts = IOManipContainerOpts{}.set_sep(", ");
+        os << "last probs: " << disp(qeng_st_.probs_, opts) << '\n';
+        os << "last dits: " << disp(qeng_st_.dits_, opts);
 
         // compute the statistics
         if (!stats_.data().empty()) {

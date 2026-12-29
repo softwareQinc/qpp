@@ -29,11 +29,13 @@
  * @brief Noisy quantum engines
  */
 
-#ifndef QPP_CLASSES_ENGINES_HPP_
-#define QPP_CLASSES_ENGINES_HPP_
+#ifndef QPP_CLASSES_QNOISY_ENGINE_HPP_
+#define QPP_CLASSES_QNOISY_ENGINE_HPP_
 
+#include <limits>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "qpp/types.hpp"
@@ -49,8 +51,8 @@ namespace qpp {
  * @see qpp::QEngineT, qpp::NoiseBase, qpp::QCircuit
  *
  * Assumes an uncorrelated noise model that is applied to each non-measured
- * qubit before every non-measurement step in the logical circuit. To add
- * noise before a measurement, insert a no-op via qpp::QCircuit::nop().
+ * qudit before every step in the logical circuit, including measurements.
+ * To apply an additional noise round, insert a no-op via qpp::QCircuit::nop().
  *
  * @tparam T Engine's state underlying type, qpp::ket or qpp::cmat
  * @tparam NoiseModel Quantum noise model, should be derived from
@@ -60,6 +62,7 @@ template <typename T, typename NoiseModel>
 class QNoisyEngineT : public QEngineT<T> {
     NoiseModel noise_;                            ///< quantum noise model
     std::vector<std::vector<idx>> noise_results_; ///< noise results
+
   public:
     using QBaseEngine<T, QCircuit>::execute;
     /**
@@ -71,11 +74,13 @@ class QNoisyEngineT : public QEngineT<T> {
      */
     explicit QNoisyEngineT(const QCircuit& qc, const NoiseModel& noise)
         : QEngineT<T>{qc}, noise_{noise}, noise_results_(qc.get_step_count()) {
+        static constexpr char func_name[] =
+            "qpp::QNoisyEngineT::QNoisyEngineT()";
+
         // EXCEPTION CHECKS
         // check noise has the correct dimensionality
         if (qc.get_d() != noise.get_d()) {
-            throw exception::DimsNotEqual("qpp::QNoisyEngineT::QNoisyEngineT()",
-                                          "noise");
+            throw exception::DimsNotEqual(func_name, "noise");
         }
         // END EXCEPTION CHECKS
     }
@@ -103,19 +108,41 @@ class QNoisyEngineT : public QEngineT<T> {
      */
     QNoisyEngineT&
     execute(typename QCircuitTraits<QCircuit>::iterator_type& it) override {
-        // get the relative position of the target
-        std::vector<idx> target_rel_pos =
-            this->get_relative_pos_(this->get_non_measured_d());
+        static constexpr char func_name[] = "qpp::QNoisyEngineT::execute()";
 
-        // apply the noise
-        for (idx i : target_rel_pos) {
-            this->qeng_st_.qstate_ = noise_(this->qeng_st_.qstate_, i);
+        const idx ip = it.get_ip();
+        const idx step_count = this->qc_ptr_->get_step_count();
+
+        // EXCEPTION CHECKS
+        // validate the iterator before modifying the engine state
+        if (internal::is_negative(ip) || ip >= step_count ||
+            it != QCircuit::iterator{this->qc_ptr_, ip}) {
+            throw exception::InvalidIterator(func_name,
+                                             "Invalid circuit iterator");
+        }
+        if (!this->qc_ptr_->validate_conditionals()) {
+            throw exception::InvalidConditional(
+                func_name, "Missing QCircuit::cond_end() delimiter");
+        }
+        // END EXCEPTION CHECKS
+
+        // accommodate additional circuit steps, if any
+        noise_results_.resize(step_count);
+        auto& results = noise_results_[ip];
+        auto& state = this->qeng_st_.qstate_;
+
+        // apply the noise using the relative positions of non-measured qudits
+        for (idx i : this->qeng_st_.subsys_) {
+            if (i == std::numeric_limits<idx>::max()) {
+                continue;
+            }
+            state = noise_(state, i);
             // record the Kraus operator that occurred
-            noise_results_[it->get_ip()].emplace_back(noise_.get_last_idx());
+            results.emplace_back(noise_.get_last_idx());
         }
 
         // execute the circuit step
-        (void)QEngineT<T>::execute(it);
+        QEngineT<T>::execute(it);
 
         return *this;
     }
@@ -127,20 +154,19 @@ class QNoisyEngineT : public QEngineT<T> {
      * @return Reference to the current instance
      */
     QNoisyEngineT& execute(idx reps = 1) override {
+        static constexpr char func_name[] = "qpp::QNoisyEngineT::execute()";
+
         // EXCEPTION CHECKS
-        if (reps == 0) {
-            throw exception::OutOfRange("qpp::QNoisyEngineT::execute()",
-                                        "reps");
+        if (reps < 1) {
+            throw exception::OutOfRange(func_name, "reps");
         }
         // END EXCEPTION CHECKS
         auto steps = internal::circuit_as_iterators(*this->qc_ptr_);
 
         // nothing to execute for an empty circuit
-        if (steps.empty()) {
-            return *this;
+        if (!steps.empty()) {
+            this->execute_steps_with_postselection_retries_(steps, 0, reps);
         }
-
-        this->execute_steps_with_postselection_retries_(steps, 0, reps);
 
         return *this;
     }
@@ -157,10 +183,8 @@ class QNoisyEngineT : public QEngineT<T> {
      */
     QNoisyEngineT& reset(std::optional<T> qstate = std::nullopt,
                          bool reset_stats = true) override {
-        QEngineT<T>::reset(qstate, reset_stats);
-
-        noise_results_.clear();
-        noise_results_.resize(this->qc_ptr_->get_step_count());
+        QEngineT<T>::reset(std::move(qstate), reset_stats);
+        noise_results_.assign(this->qc_ptr_->get_step_count(), {});
 
         return *this;
     }
@@ -175,7 +199,8 @@ class QNoisyEngineT : public QEngineT<T> {
      * ordered by non-measured qudits. That is, the first element in the
      * vector corresponding to noise obtained before a given step in the
      * circuit represents the noise result obtained on the first
-     * non-measured qudit etc.
+     * non-measured qudit etc. Results accumulate across repetitions and
+     * repeated visits to the same circuit step until the engine is reset.
      *
      * @return Vector of noise results
      */
@@ -250,4 +275,4 @@ QDensityNoisyEngine(const qpp::QCircuit& qc, const NoiseModel& noise)
 
 } /* namespace qpp */
 
-#endif /* QPP_CLASSES_ENGINES_HPP_ */
+#endif /* QPP_CLASSES_QNOISY_ENGINE_HPP_ */

@@ -454,22 +454,24 @@ template <typename Derived1, typename Derived2>
 [[qpp::critical, qpp::parallel]] dyn_mat<typename Derived1::Scalar>
 kron2(const Eigen::MatrixBase<Derived1>& A,
       const Eigen::MatrixBase<Derived2>& B) {
+    static constexpr char func_name[] = "qpp::kron()";
+
     const dyn_mat<typename Derived1::Scalar>& rA = A.derived();
     const dyn_mat<typename Derived2::Scalar>& rB = B.derived();
 
     // EXCEPTION CHECKS
     // check types
     if (!std::is_same_v<typename Derived1::Scalar, typename Derived2::Scalar>) {
-        throw exception::TypeMismatch("qpp::kron()", "A/B");
+        throw exception::TypeMismatch(func_name, "A/B");
     }
 
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::kron()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // check zero-size
     if (!internal::check_nonzero_size(rB)) {
-        throw exception::ZeroSize("qpp::kron()", "B");
+        throw exception::ZeroSize(func_name, "B");
     }
     // END EXCEPTION CHECKS
 
@@ -509,22 +511,24 @@ template <typename Derived1, typename Derived2>
 dyn_mat<typename Derived1::Scalar>
 dirsum2(const Eigen::MatrixBase<Derived1>& A,
         const Eigen::MatrixBase<Derived2>& B) {
+    static constexpr char func_name[] = "qpp::dirsum()";
+
     const dyn_mat<typename Derived1::Scalar>& rA = A.derived();
     const dyn_mat<typename Derived2::Scalar>& rB = B.derived();
 
     // EXCEPTION CHECKS
     // check types
     if (!std::is_same_v<typename Derived1::Scalar, typename Derived2::Scalar>) {
-        throw exception::TypeMismatch("qpp::dirsum()", "A/B");
+        throw exception::TypeMismatch(func_name, "A/B");
     }
 
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::dirsum()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     // check zero-size
     if (!internal::check_nonzero_size(rB)) {
-        throw exception::ZeroSize("qpp::dirsum()", "B");
+        throw exception::ZeroSize(func_name, "B");
     }
     // END EXCEPTION CHECKS
 

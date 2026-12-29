@@ -106,10 +106,12 @@ class States final : public internal::Singleton<const States> // const Singleton
      * \f$\frac{1}{\sqrt{d}}\sum_{j=0}^{d-1}|jj\rangle\f$ of 2 qudits
      */
     ket mes(idx d = 2) const {
+        static constexpr char func_name[] = "qpp::States::mes()";
+
         // EXCEPTION CHECKS
         // check valid dims
         if (d == 0) {
-            throw exception::DimsInvalid("qpp::States::mes()", "d");
+            throw exception::DimsInvalid(func_name, "d");
         }
         // END EXCEPTION CHECKS
 
@@ -130,14 +132,16 @@ class States final : public internal::Singleton<const States> // const Singleton
      * @return Zero state \f$|0\rangle^{\otimes n}\f$ of \a n qudits
      */
     ket zero(idx n = 1, idx d = 2) const {
+        static constexpr char func_name[] = "qpp::States::zero()";
+
         // EXCEPTION CHECKS
         // check out of range
         if (n == 0) {
-            throw exception::OutOfRange("qpp::States::zero()", "n");
+            throw exception::OutOfRange(func_name, "n");
         }
         // check valid dims
         if (d == 0) {
-            throw exception::DimsInvalid("qpp::States::zero()", "d");
+            throw exception::DimsInvalid(func_name, "d");
         }
         // END EXCEPTION CHECKS
 
@@ -157,14 +161,16 @@ class States final : public internal::Singleton<const States> // const Singleton
      * @return One state \f$|1\rangle^{\otimes n}\f$ of \a n qudits
      */
     ket one(idx n = 1, idx d = 2) const {
+        static constexpr char func_name[] = "qpp::States::one()";
+
         // EXCEPTION CHECKS
         // check out of range
         if (n == 0) {
-            throw exception::OutOfRange("qpp::States::one()", "n");
+            throw exception::OutOfRange(func_name, "n");
         }
         // check valid dims
         if (d == 0) {
-            throw exception::DimsInvalid("qpp::States::one()", "d");
+            throw exception::DimsInvalid(func_name, "d");
         }
         // END EXCEPTION CHECKS
 
@@ -184,18 +190,20 @@ class States final : public internal::Singleton<const States> // const Singleton
      * @return \f$|j\rangle^{\otimes n}\f$ state of \a n qudits
      */
     ket jn(idx j, idx n = 1, idx d = 2) const {
+        static constexpr char func_name[] = "qpp::States::jn()";
+
         // EXCEPTION CHECKS
         // check out of range
         if (n == 0) {
-            throw exception::OutOfRange("qpp::States::jn()", "n");
+            throw exception::OutOfRange(func_name, "n");
         }
         // check valid subsystem
         if (j >= d) {
-            throw exception::SubsysMismatchDims("qpp::States::jn()", "d/j");
+            throw exception::SubsysMismatchDims(func_name, "d/j");
         }
         // check valid dims
         if (d == 0) {
-            throw exception::DimsInvalid("qpp::States::jn()", "d");
+            throw exception::DimsInvalid(func_name, "d");
         }
         // END EXCEPTION CHECKS
 
@@ -214,14 +222,16 @@ class States final : public internal::Singleton<const States> // const Singleton
      * @return \f$|j\rangle\f$ computational basis state of a single qudit
      */
     ket j(idx j, idx D = 2) const {
+        static constexpr char func_name[] = "qpp::States::j()";
+
         // EXCEPTION CHECKS
         // check valid subsystem
         if (j >= D) {
-            throw exception::SubsysMismatchDims("qpp::States::j()", "D/j");
+            throw exception::SubsysMismatchDims(func_name, "D/j");
         }
         // check valid dims
         if (D == 0) {
-            throw exception::DimsInvalid("qpp::States::j()", "D");
+            throw exception::DimsInvalid(func_name, "D");
         }
         // END EXCEPTION CHECKS
 
@@ -239,10 +249,12 @@ class States final : public internal::Singleton<const States> // const Singleton
      * @return Plus state \f$|+\rangle^{\otimes n}\f$ of \a n qubits
      */
     ket plus(idx n = 1) const {
+        static constexpr char func_name[] = "qpp::States::plus()";
+
         // EXCEPTION CHECKS
         // check out of range
         if (n == 0) {
-            throw exception::OutOfRange("qpp::States::plus()", "n");
+            throw exception::OutOfRange(func_name, "n");
         }
         // END EXCEPTION CHECKS
 
@@ -260,10 +272,12 @@ class States final : public internal::Singleton<const States> // const Singleton
      * @return Minus state \f$|-\rangle^{\otimes n}\f$ of \a n qubits
      */
     ket minus(idx n = 1) const {
+        static constexpr char func_name[] = "qpp::States::minus()";
+
         // EXCEPTION CHECKS
         // check out of range
         if (n == 0) {
-            throw exception::OutOfRange("qpp::States::minus()", "n");
+            throw exception::OutOfRange(func_name, "n");
         }
         // END EXCEPTION CHECKS
 

@@ -82,60 +82,58 @@ template <typename Derived1, typename Derived2>
 apply_inplace(Eigen::MatrixBase<Derived1>& state,
               const Eigen::MatrixBase<Derived2>& A,
               const std::vector<idx>& target, const std::vector<idx>& dims) {
+    static constexpr char func_name[] = "qpp::apply_inplace()";
+
     auto& rstate = state.derived();
     const dyn_mat<typename Derived2::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check types
     if (!std::is_same_v<typename Derived1::Scalar, typename Derived2::Scalar>) {
-        throw exception::TypeMismatch("qpp::apply_inplace()", "A/state");
+        throw exception::TypeMismatch(func_name, "A/state");
     }
 
     // check zero sizes
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::apply_inplace()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check zero sizes
     if (!internal::check_nonzero_size(rstate)) {
-        throw exception::ZeroSize("qpp::apply_inplace()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
 
     // check zero sizes
     if (!internal::check_nonzero_size(target)) {
-        throw exception::ZeroSize("qpp::apply_inplace()", "target");
+        throw exception::ZeroSize(func_name, "target");
     }
 
     // check square matrix for the gate
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::apply_inplace()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
 
     // check that dimension is valid
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::apply_inplace()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
 
     // check that target is valid w.r.t. dims
     if (!internal::check_subsys_match_dims(target, dims)) {
-        throw exception::SubsysMismatchDims("qpp::apply_inplace()",
-                                            "dims/target");
+        throw exception::SubsysMismatchDims(func_name, "dims/target");
     }
 
     // check valid state and matching dimensions
     if (internal::check_cvector(rstate)) {
         if (!internal::check_dims_match_cvect(dims, rstate)) {
-            throw exception::DimsMismatchCvector("qpp::apply_inplace()",
-                                                 "dims/state");
+            throw exception::DimsMismatchCvector(func_name, "dims/state");
         }
     } else if (internal::check_square_mat(rstate)) {
         if (!internal::check_dims_match_mat(dims, rstate)) {
-            throw exception::DimsMismatchMatrix("qpp::apply_inplace()",
-                                                "dims/state");
+            throw exception::DimsMismatchMatrix(func_name, "dims/state");
         }
     } else {
-        throw exception::MatrixNotSquareNorCvector("qpp::apply_inplace()",
-                                                   "state");
+        throw exception::MatrixNotSquareNorCvector(func_name, "state");
     }
 
     // check that gate matches the dimensions of the target
@@ -145,8 +143,7 @@ apply_inplace(Eigen::MatrixBase<Derived1>& state,
         subsys_dims[i] = dims[target[i]];
     }
     if (!internal::check_dims_match_mat(subsys_dims, rA)) {
-        throw exception::MatrixMismatchSubsys("qpp::apply_inplace()",
-                                              "A/dims/target");
+        throw exception::MatrixMismatchSubsys(func_name, "A/dims/target");
     }
     // END EXCEPTION CHECKS
 
@@ -223,17 +220,19 @@ template <typename Derived1, typename Derived2>
 void apply_inplace(Eigen::MatrixBase<Derived1>& state,
                    const Eigen::MatrixBase<Derived2>& A,
                    const std::vector<idx>& target, idx d = 2) {
+    static constexpr char func_name[] = "qpp::apply_inplace()";
+
     auto& rstate = state.derived();
 
     // EXCEPTION CHECKS
     // check zero size
     if (!internal::check_nonzero_size(rstate)) {
-        throw exception::ZeroSize("qpp::apply_inplace()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
 
     // check valid dims
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::apply_inplace()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // END EXCEPTION CHECKS
 
@@ -263,60 +262,58 @@ template <typename Derived1, typename Derived2>
 [[qpp::critical, qpp::parallel]] void apply_diag_inplace(
     Eigen::MatrixBase<Derived1>& state, const Eigen::MatrixBase<Derived2>& A,
     const std::vector<idx>& target, const std::vector<idx>& dims) {
+    static constexpr char func_name[] = "qpp::apply_diag_inplace()";
+
     auto& rstate = state.derived();
     const dyn_mat<typename Derived2::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check types
     if (!std::is_same_v<typename Derived1::Scalar, typename Derived2::Scalar>) {
-        throw exception::TypeMismatch("qpp::apply_diag_inplace()", "A/state");
+        throw exception::TypeMismatch(func_name, "A/state");
     }
 
     // check zero sizes
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::apply_diag_inplace()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check zero sizes
     if (!internal::check_nonzero_size(rstate)) {
-        throw exception::ZeroSize("qpp::apply_diag_inplace()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
 
     // check zero sizes
     if (!internal::check_nonzero_size(target)) {
-        throw exception::ZeroSize("qpp::apply_diag_inplace()", "target");
+        throw exception::ZeroSize(func_name, "target");
     }
 
     // check row or column vector for the gate
     if (!internal::check_vector(rA)) {
-        throw exception::MatrixNotVector("qpp::apply_diag_inplace()", "A");
+        throw exception::MatrixNotVector(func_name, "A");
     }
 
     // check that dimension is valid
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::apply_diag_inplace()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
 
     // check that target is valid w.r.t. dims
     if (!internal::check_subsys_match_dims(target, dims)) {
-        throw exception::SubsysMismatchDims("qpp::apply_diag_inplace()",
-                                            "dims/target");
+        throw exception::SubsysMismatchDims(func_name, "dims/target");
     }
 
     // check valid state and matching dimensions
     if (internal::check_cvector(rstate)) {
         if (!internal::check_dims_match_cvect(dims, rstate)) {
-            throw exception::DimsMismatchCvector("qpp::apply_diag_inplace()",
-                                                 "dims/state");
+            throw exception::DimsMismatchCvector(func_name, "dims/state");
         }
     } else if (internal::check_square_mat(rstate)) {
         if (!internal::check_dims_match_mat(dims, rstate)) {
-            throw exception::DimsMismatchMatrix("qpp::apply_diag_inplace()",
-                                                "dims/state");
+            throw exception::DimsMismatchMatrix(func_name, "dims/state");
         }
     } else {
-        throw exception::MatrixNotSquareNorCvector("qpp::apply_diag_inplace()",
-                                                   "state");
+        throw exception::MatrixNotSquareNorCvector(func_name, "state");
     }
 
     // check that gate matches the dimensions of the target
@@ -326,8 +323,7 @@ template <typename Derived1, typename Derived2>
         subsys_dims[i] = dims[target[i]];
     }
     if (!internal::check_dims_match_vect(subsys_dims, rA)) {
-        throw exception::DimsMismatchVector("qpp::apply_diag_inplace()",
-                                            "A/dims/target");
+        throw exception::DimsMismatchVector(func_name, "A/dims/target");
     }
     // END EXCEPTION CHECKS
 
@@ -406,17 +402,19 @@ template <typename Derived1, typename Derived2>
 void apply_diag_inplace(Eigen::MatrixBase<Derived1>& state,
                         const Eigen::MatrixBase<Derived2>& A,
                         const std::vector<idx>& target, idx d = 2) {
+    static constexpr char func_name[] = "qpp::apply_diag_inplace()";
+
     auto& rstate = state.derived();
 
     // EXCEPTION CHECKS
     // check zero size
     if (!internal::check_nonzero_size(rstate)) {
-        throw exception::ZeroSize("qpp::apply_diag_inplace()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
 
     // check valid dims
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::apply_diag_inplace()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // END EXCEPTION CHECKS
 
@@ -448,56 +446,58 @@ template <typename Derived1, typename Derived2>
 apply(const Eigen::MatrixBase<Derived1>& state,
       const Eigen::MatrixBase<Derived2>& A, const std::vector<idx>& target,
       const std::vector<idx>& dims) {
+    static constexpr char func_name[] = "qpp::apply()";
+
     auto cstate = state.derived();
     const dyn_mat<typename Derived2::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check types
     if (!std::is_same_v<typename Derived1::Scalar, typename Derived2::Scalar>) {
-        throw exception::TypeMismatch("qpp::apply()", "A/state");
+        throw exception::TypeMismatch(func_name, "A/state");
     }
 
     // check zero sizes
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::apply()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check zero sizes
     if (!internal::check_nonzero_size(cstate)) {
-        throw exception::ZeroSize("qpp::apply()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
 
     // check zero sizes
     if (!internal::check_nonzero_size(target)) {
-        throw exception::ZeroSize("qpp::apply()", "target");
+        throw exception::ZeroSize(func_name, "target");
     }
 
     // check square matrix for the gate
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::apply()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
 
     // check that dimension is valid
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::apply()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
 
     // check that target is valid w.r.t. dims
     if (!internal::check_subsys_match_dims(target, dims)) {
-        throw exception::SubsysMismatchDims("qpp::apply()", "dims/target");
+        throw exception::SubsysMismatchDims(func_name, "dims/target");
     }
 
     // check valid state and matching dimensions
     if (internal::check_cvector(cstate)) {
         if (!internal::check_dims_match_cvect(dims, cstate)) {
-            throw exception::DimsMismatchCvector("qpp::apply()", "dims/state");
+            throw exception::DimsMismatchCvector(func_name, "dims/state");
         }
     } else if (internal::check_square_mat(cstate)) {
         if (!internal::check_dims_match_mat(dims, cstate)) {
-            throw exception::DimsMismatchMatrix("qpp::apply()", "dims/state");
+            throw exception::DimsMismatchMatrix(func_name, "dims/state");
         }
     } else {
-        throw exception::MatrixNotSquareNorCvector("qpp::apply()", "state");
+        throw exception::MatrixNotSquareNorCvector(func_name, "state");
     }
 
     // check that gate matches the dimensions of the target
@@ -507,7 +507,7 @@ apply(const Eigen::MatrixBase<Derived1>& state,
         subsys_dims[i] = dims[target[i]];
     }
     if (!internal::check_dims_match_mat(subsys_dims, rA)) {
-        throw exception::MatrixMismatchSubsys("qpp::apply()", "A/dims/target");
+        throw exception::MatrixMismatchSubsys(func_name, "A/dims/target");
     }
     // END EXCEPTION CHECKS
 
@@ -533,17 +533,19 @@ template <typename Derived1, typename Derived2>
 expr_t<Derived1> apply(const Eigen::MatrixBase<Derived1>& state,
                        const Eigen::MatrixBase<Derived2>& A,
                        const std::vector<idx>& target, idx d = 2) {
+    static constexpr char func_name[] = "qpp::apply()";
+
     auto cstate = state.derived();
 
     // EXCEPTION CHECKS
     // check zero size
     if (!internal::check_nonzero_size(cstate)) {
-        throw exception::ZeroSize("qpp::apply()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
 
     // check valid dims
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::apply()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // END EXCEPTION CHECKS
 
@@ -572,59 +574,58 @@ template <typename Derived1, typename Derived2>
 apply_diag(const Eigen::MatrixBase<Derived1>& state,
            const Eigen::MatrixBase<Derived2>& A, const std::vector<idx>& target,
            const std::vector<idx>& dims) {
+    static constexpr char func_name[] = "qpp::apply_diag()";
+
     auto cstate = state.derived();
     const dyn_mat<typename Derived2::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check types
     if (!std::is_same_v<typename Derived1::Scalar, typename Derived2::Scalar>) {
-        throw exception::TypeMismatch("qpp::apply_diag()", "A/state");
+        throw exception::TypeMismatch(func_name, "A/state");
     }
 
     // check zero sizes
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::apply_diag()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check zero sizes
     if (!internal::check_nonzero_size(cstate)) {
-        throw exception::ZeroSize("qpp::apply_diag()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
 
     // check zero sizes
     if (!internal::check_nonzero_size(target)) {
-        throw exception::ZeroSize("qpp::apply_diag()", "target");
+        throw exception::ZeroSize(func_name, "target");
     }
 
     // check vector for the gate
     if (!internal::check_vector(rA)) {
-        throw exception::MatrixNotVector("qpp::apply_diag()", "A");
+        throw exception::MatrixNotVector(func_name, "A");
     }
 
     // check that dimension is valid
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::apply_diag()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
 
     // check that target is valid w.r.t. dims
     if (!internal::check_subsys_match_dims(target, dims)) {
-        throw exception::SubsysMismatchDims("qpp::apply_diag()", "dims/target");
+        throw exception::SubsysMismatchDims(func_name, "dims/target");
     }
 
     // check valid state and matching dimensions
     if (internal::check_cvector(cstate)) {
         if (!internal::check_dims_match_cvect(dims, cstate)) {
-            throw exception::DimsMismatchCvector("qpp::apply_diag()",
-                                                 "dims/state");
+            throw exception::DimsMismatchCvector(func_name, "dims/state");
         }
     } else if (internal::check_square_mat(cstate)) {
         if (!internal::check_dims_match_mat(dims, cstate)) {
-            throw exception::DimsMismatchMatrix("qpp::apply_diag()",
-                                                "dims/state");
+            throw exception::DimsMismatchMatrix(func_name, "dims/state");
         }
     } else {
-        throw exception::MatrixNotSquareNorCvector("qpp::apply_diag()",
-                                                   "state");
+        throw exception::MatrixNotSquareNorCvector(func_name, "state");
     }
 
     // check that gate matches the dimensions of the target
@@ -634,8 +635,7 @@ apply_diag(const Eigen::MatrixBase<Derived1>& state,
         subsys_dims[i] = dims[target[i]];
     }
     if (static_cast<idx>(rA.size()) != qpp::prod(subsys_dims)) {
-        throw exception::MatrixMismatchSubsys("qpp::apply_diag()",
-                                              "A/dims/target");
+        throw exception::MatrixMismatchSubsys(func_name, "A/dims/target");
     }
     // END EXCEPTION CHECKS
 
@@ -661,17 +661,19 @@ template <typename Derived1, typename Derived2>
 expr_t<Derived1> apply_diag(const Eigen::MatrixBase<Derived1>& state,
                             const Eigen::MatrixBase<Derived2>& A,
                             const std::vector<idx>& target, idx d = 2) {
+    static constexpr char func_name[] = "qpp::apply_diag()";
+
     auto cstate = state.derived();
 
     // EXCEPTION CHECKS
     // check zero size
     if (!internal::check_nonzero_size(cstate)) {
-        throw exception::ZeroSize("qpp::apply_diag()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
 
     // check valid dims
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::apply_diag()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // END EXCEPTION CHECKS
 
@@ -696,24 +698,26 @@ expr_t<Derived1> apply_diag(const Eigen::MatrixBase<Derived1>& state,
 template <typename Derived>
 [[qpp::parallel]] cmat apply(const Eigen::MatrixBase<Derived>& A,
                              const std::vector<cmat>& Ks) {
+    static constexpr char func_name[] = "qpp::apply()";
+
     const cmat& rA = A.derived();
 
     // EXCEPTION CHECKS
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::apply()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::apply()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     if (Ks.empty()) {
-        throw exception::ZeroSize("qpp::apply()", "Ks");
+        throw exception::ZeroSize(func_name, "Ks");
     }
     if (Ks[0].cols() != rA.rows()) {
-        throw exception::DimsMismatchMatrix("qpp::apply()", "Ks[0]");
+        throw exception::DimsMismatchMatrix(func_name, "Ks[0]");
     }
     for (auto&& elem : Ks) {
         if (elem.rows() != Ks[0].rows() || elem.cols() != Ks[0].cols()) {
-            throw exception::DimsNotEqual("qpp::apply()", "K");
+            throw exception::DimsNotEqual(func_name, "K");
         }
     }
     // END EXCEPTION CHECKS
@@ -750,45 +754,47 @@ template <typename Derived>
 [[qpp::parallel]] cmat
 apply(const Eigen::MatrixBase<Derived>& A, const std::vector<cmat>& Ks,
       const std::vector<idx>& target, const std::vector<idx>& dims) {
+    static constexpr char func_name[] = "qpp::apply()";
+
     const cmat& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero sizes
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::apply()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check zero sizes
     if (!internal::check_nonzero_size(target)) {
-        throw exception::ZeroSize("qpp::apply()", "target");
+        throw exception::ZeroSize(func_name, "target");
     }
 
     // check square matrix for the A
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::apply()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
 
     // check that dimension is valid
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::apply()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
 
     // check that target is valid w.r.t. dims
     if (!internal::check_subsys_match_dims(target, dims)) {
-        throw exception::SubsysMismatchDims("qpp::apply()", "dims/target");
+        throw exception::SubsysMismatchDims(func_name, "dims/target");
     }
 
     // check valid state and matching dimensions
     if (internal::check_cvector(rA)) {
         if (!internal::check_dims_match_cvect(dims, rA)) {
-            throw exception::DimsMismatchCvector("qpp::apply()", "A/dims");
+            throw exception::DimsMismatchCvector(func_name, "A/dims");
         }
     } else if (internal::check_square_mat(rA)) {
         if (!internal::check_dims_match_mat(dims, rA)) {
-            throw exception::DimsMismatchMatrix("qpp::apply()", "A/dims");
+            throw exception::DimsMismatchMatrix(func_name, "A/dims");
         }
     } else {
-        throw exception::MatrixNotSquareNorCvector("qpp::apply()", "A");
+        throw exception::MatrixNotSquareNorCvector(func_name, "A");
     }
 
     std::vector<idx> subsys_dims(target.size());
@@ -798,18 +804,17 @@ apply(const Eigen::MatrixBase<Derived>& A, const std::vector<cmat>& Ks,
 
     // check the Kraus operators
     if (Ks.empty()) {
-        throw exception::ZeroSize("qpp::apply()", "Ks");
+        throw exception::ZeroSize(func_name, "Ks");
     }
     if (!internal::check_square_mat(Ks[0])) {
-        throw exception::MatrixNotSquare("qpp::apply()", "Ks[0]");
+        throw exception::MatrixNotSquare(func_name, "Ks[0]");
     }
     if (!internal::check_dims_match_mat(subsys_dims, Ks[0])) {
-        throw exception::MatrixMismatchSubsys("qpp::apply()",
-                                              "dims/Ks[0]/target");
+        throw exception::MatrixMismatchSubsys(func_name, "dims/Ks[0]/target");
     }
     for (auto&& elem : Ks) {
         if (elem.rows() != Ks[0].rows() || elem.cols() != Ks[0].cols()) {
-            throw exception::DimsNotEqual("qpp::apply()", "K");
+            throw exception::DimsNotEqual(func_name, "K");
         }
     }
     // END EXCEPTION CHECKS
@@ -844,17 +849,19 @@ apply(const Eigen::MatrixBase<Derived>& A, const std::vector<cmat>& Ks,
 template <typename Derived>
 cmat apply(const Eigen::MatrixBase<Derived>& A, const std::vector<cmat>& Ks,
            const std::vector<idx>& target, idx d = 2) {
+    static constexpr char func_name[] = "qpp::apply()";
+
     const cmat& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero sizes
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::apply()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check valid dims
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::apply()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // END EXCEPTION CHECKS
 
@@ -887,84 +894,80 @@ applyCTRL_inplace(Eigen::MatrixBase<Derived1>& state,
                   const std::vector<idx>& ctrl, const std::vector<idx>& target,
                   const std::vector<idx>& dims,
                   std::optional<std::vector<idx>> shift = std::nullopt) {
+    static constexpr char func_name[] = "qpp::applyCTRL_inplace()";
+
     auto& rstate = state.derived();
     const dyn_mat<typename Derived2::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check types
     if (!std::is_same_v<typename Derived1::Scalar, typename Derived2::Scalar>) {
-        throw exception::TypeMismatch("qpp::applyCTRL_inplace()", "A/state");
+        throw exception::TypeMismatch(func_name, "A/state");
     }
 
     // check zero sizes
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::applyCTRL_inplace()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     if (!internal::check_nonzero_size(rstate)) {
-        throw exception::ZeroSize("qpp::applyCTRL_inplace()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
 
     if (!internal::check_nonzero_size(ctrl)) {
-        throw exception::ZeroSize("qpp::applyCTRL_inplace()", "ctrl");
+        throw exception::ZeroSize(func_name, "ctrl");
     }
 
     if (!internal::check_nonzero_size(target)) {
-        throw exception::ZeroSize("qpp::applyCTRL_inplace()", "target");
+        throw exception::ZeroSize(func_name, "target");
     }
 
     // check square matrix for the gate
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::applyCTRL_inplace()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
 
     // check valid state and matching dimensions
     if (internal::check_cvector(rstate)) {
         if (!internal::check_dims_match_cvect(dims, rstate)) {
-            throw exception::DimsMismatchCvector("qpp::applyCTRL_inplace()",
-                                                 "dims/state");
+            throw exception::DimsMismatchCvector(func_name, "dims/state");
         }
     } else if (internal::check_square_mat(rstate)) {
         if (!internal::check_dims_match_mat(dims, rstate)) {
-            throw exception::DimsMismatchMatrix("qpp::applyCTRL_inplace()",
-                                                "dims/state");
+            throw exception::DimsMismatchMatrix(func_name, "dims/state");
         }
     } else {
-        throw exception::MatrixNotSquareNorCvector("qpp::applyCTRL_inplace()",
-                                                   "state");
+        throw exception::MatrixNotSquareNorCvector(func_name, "state");
     }
 
     // check that ctrl subsystem is valid w.r.t. dims
     if (!internal::check_subsys_match_dims(ctrl, dims)) {
-        throw exception::SubsysMismatchDims("qpp::applyCTRL_inplace()",
-                                            "ctrl/dims");
+        throw exception::SubsysMismatchDims(func_name, "ctrl/dims");
     }
 
     // check that all control subsystems have the same dimension
     idx d = dims[ctrl[0]];
     for (idx i = 1; i < static_cast<idx>(ctrl.size()); ++i) {
         if (dims[ctrl[i]] != d) {
-            throw exception::DimsNotEqual("qpp::applyCTRL_inplace()", "ctrl");
+            throw exception::DimsNotEqual(func_name, "ctrl");
         }
     }
 
     // check that dimension is valid
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::applyCTRL_inplace()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
 
     // check that target is valid w.r.t. dims
     if (!internal::check_subsys_match_dims(target, dims)) {
-        throw exception::SubsysMismatchDims("qpp::applyCTRL_inplace()",
-                                            "dims/target");
+        throw exception::SubsysMismatchDims(func_name, "dims/target");
     }
 
     // check that ctrl and target don't share common elements
     for (idx elem_ctrl : ctrl) {
         for (idx elem_target : target) {
             if (elem_ctrl == elem_target) {
-                throw exception::OutOfRange("qpp::applyCTRL_inplace()",
-                                            "ctrl/target");
+                throw exception::OutOfRange(func_name, "ctrl/target");
             }
         }
     }
@@ -976,13 +979,12 @@ applyCTRL_inplace(Eigen::MatrixBase<Derived1>& state,
         target_dims[i] = dims[target[i]];
     }
     if (!internal::check_dims_match_mat(target_dims, rA)) {
-        throw exception::MatrixMismatchSubsys("qpp::applyCTRL_inplace()",
-                                              "A/target");
+        throw exception::MatrixMismatchSubsys(func_name, "A/target");
     }
 
     // check shift
     if (shift.has_value() && (shift.value().size() != ctrl.size())) {
-        throw exception::SizeMismatch("qpp::applyCTRL_inplace()", "ctrl/shift");
+        throw exception::SizeMismatch(func_name, "ctrl/shift");
     }
 
     std::vector<idx> internal_shift =
@@ -991,8 +993,7 @@ applyCTRL_inplace(Eigen::MatrixBase<Derived1>& state,
     if (shift.has_value()) {
         for (idx& elem : internal_shift) {
             if (elem >= d) {
-                throw exception::OutOfRange("qpp::applyCTRL_inplace()",
-                                            "shift");
+                throw exception::OutOfRange(func_name, "shift");
             }
             elem = (d - elem) % d; // invert shift mod D
         }
@@ -1074,17 +1075,19 @@ void applyCTRL_inplace(Eigen::MatrixBase<Derived1>& state,
                        const std::vector<idx>& ctrl,
                        const std::vector<idx>& target, idx d = 2,
                        std::optional<std::vector<idx>> shift = std::nullopt) {
+    static constexpr char func_name[] = "qpp::applyCTRL_inplace()";
+
     auto& rstate = state.derived();
 
     // EXCEPTION CHECKS
     // check zero size
     if (!internal::check_nonzero_size(rstate)) {
-        throw exception::ZeroSize("qpp::applyCTRL_inplace()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
 
     // check valid dims
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::applyCTRL_inplace()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // END EXCEPTION CHECKS
 
@@ -1120,86 +1123,80 @@ template <typename Derived1, typename Derived2>
     const std::vector<idx>& ctrl, const std::vector<idx>& target,
     const std::vector<idx>& dims,
     std::optional<std::vector<idx>> shift = std::nullopt) {
+    static constexpr char func_name[] = "qpp::applyCTRL_diag_inplace()";
+
     auto& rstate = state.derived();
     const dyn_mat<typename Derived2::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check types
     if (!std::is_same_v<typename Derived1::Scalar, typename Derived2::Scalar>) {
-        throw exception::TypeMismatch("qpp::applyCTRL_diag_inplace()",
-                                      "A/state");
+        throw exception::TypeMismatch(func_name, "A/state");
     }
 
     // check zero sizes
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::applyCTRL_diag_inplace()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     if (!internal::check_nonzero_size(rstate)) {
-        throw exception::ZeroSize("qpp::applyCTRL_diag_inplace()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
 
     if (!internal::check_nonzero_size(ctrl)) {
-        throw exception::ZeroSize("qpp::applyCTRL_diag_inplace()", "ctrl");
+        throw exception::ZeroSize(func_name, "ctrl");
     }
 
     if (!internal::check_nonzero_size(target)) {
-        throw exception::ZeroSize("qpp::applyCTRL_diag_inplace()", "target");
+        throw exception::ZeroSize(func_name, "target");
     }
 
     // check row or column vector for the gate
     if (!internal::check_vector(rA)) {
-        throw exception::MatrixNotVector("qpp::applyCTRL_diag_inplace()", "A");
+        throw exception::MatrixNotVector(func_name, "A");
     }
 
     // check valid state and matching dimensions
     if (internal::check_cvector(rstate)) {
         if (!internal::check_dims_match_cvect(dims, rstate)) {
-            throw exception::DimsMismatchCvector(
-                "qpp::applyCTRL_diag_inplace()", "dims/state");
+            throw exception::DimsMismatchCvector(func_name, "dims/state");
         }
     } else if (internal::check_square_mat(rstate)) {
         if (!internal::check_dims_match_mat(dims, rstate)) {
-            throw exception::DimsMismatchMatrix("qpp::applyCTRL_diag_inplace()",
-                                                "dims/state");
+            throw exception::DimsMismatchMatrix(func_name, "dims/state");
         }
     } else {
-        throw exception::MatrixNotSquareNorCvector(
-            "qpp::applyCTRL_diag_inplace()", "state");
+        throw exception::MatrixNotSquareNorCvector(func_name, "state");
     }
 
     // check that ctrl subsystem is valid w.r.t. dims
     if (!internal::check_subsys_match_dims(ctrl, dims)) {
-        throw exception::SubsysMismatchDims("qpp::applyCTRL_diag_inplace()",
-                                            "ctrl/dims");
+        throw exception::SubsysMismatchDims(func_name, "ctrl/dims");
     }
 
     // check that all control subsystems have the same dimension
     idx d = dims[ctrl[0]];
     for (idx i = 1; i < static_cast<idx>(ctrl.size()); ++i) {
         if (dims[ctrl[i]] != d) {
-            throw exception::DimsNotEqual("qpp::applyCTRL_diag_inplace()",
-                                          "ctrl");
+            throw exception::DimsNotEqual(func_name, "ctrl");
         }
     }
 
     // check that dimension is valid
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::applyCTRL_diag_inplace()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
 
     // check that target is valid w.r.t. dims
     if (!internal::check_subsys_match_dims(target, dims)) {
-        throw exception::SubsysMismatchDims("qpp::applyCTRL_diag_inplace()",
-                                            "dims/target");
+        throw exception::SubsysMismatchDims(func_name, "dims/target");
     }
 
     // check that ctrl and target don't share common elements
     for (idx elem_ctrl : ctrl) {
         for (idx elem_target : target) {
             if (elem_ctrl == elem_target) {
-                throw exception::OutOfRange("qpp::applyCTRL_diag_inplace()",
-                                            "ctrl/target");
+                throw exception::OutOfRange(func_name, "ctrl/target");
             }
         }
     }
@@ -1211,14 +1208,12 @@ template <typename Derived1, typename Derived2>
         target_dims[i] = dims[target[i]];
     }
     if (!internal::check_dims_match_vect(target_dims, rA)) {
-        throw exception::MatrixMismatchSubsys("qpp::applyCTRL_diag_inplace()",
-                                              "A/target");
+        throw exception::MatrixMismatchSubsys(func_name, "A/target");
     }
 
     // check shift
     if (shift.has_value() && (shift.value().size() != ctrl.size())) {
-        throw exception::SizeMismatch("qpp::applyCTRL_diag_inplace()",
-                                      "ctrl/shift");
+        throw exception::SizeMismatch(func_name, "ctrl/shift");
     }
 
     const std::vector<idx> internal_shift =
@@ -1227,8 +1222,7 @@ template <typename Derived1, typename Derived2>
     if (shift.has_value()) {
         for (idx elem : internal_shift) {
             if (elem >= d) {
-                throw exception::OutOfRange("qpp::applyCTRL_diag_inplace()",
-                                            "shift");
+                throw exception::OutOfRange(func_name, "shift");
             }
         }
     }
@@ -1335,17 +1329,19 @@ void applyCTRL_diag_inplace(
     Eigen::MatrixBase<Derived1>& state, const Eigen::MatrixBase<Derived2>& A,
     const std::vector<idx>& ctrl, const std::vector<idx>& target, idx d = 2,
     std::optional<std::vector<idx>> shift = std::nullopt) {
+    static constexpr char func_name[] = "qpp::applyCTRL_diag_inplace()";
+
     auto& rstate = state.derived();
 
     // EXCEPTION CHECKS
     // check zero size
     if (!internal::check_nonzero_size(rstate)) {
-        throw exception::ZeroSize("qpp::applyCTRL_diag_inplace()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
 
     // check valid dims
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::applyCTRL_diag_inplace()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // END EXCEPTION CHECKS
 
@@ -1383,17 +1379,19 @@ applyCTRL(const Eigen::MatrixBase<Derived1>& state,
           const Eigen::MatrixBase<Derived2>& A, const std::vector<idx>& ctrl,
           const std::vector<idx>& target, const std::vector<idx>& dims,
           std::optional<std::vector<idx>> shift = std::nullopt) {
+    static constexpr char func_name[] = "qpp::applyCTRL()";
+
     auto cstate = state.derived();
 
     // EXCEPTION CHECKS
     // Note: We perform checks here to throw before making a potentially
     // large copy
     if (!internal::check_nonzero_size(cstate)) {
-        throw exception::ZeroSize("qpp::applyCTRL()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
 
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::applyCTRL()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
 
     applyCTRL_inplace(cstate, A, ctrl, target, dims, shift);
@@ -1429,18 +1427,20 @@ applyCTRL(const Eigen::MatrixBase<Derived1>& state,
           const Eigen::MatrixBase<Derived2>& A, const std::vector<idx>& ctrl,
           const std::vector<idx>& target, idx d = 2,
           std::optional<std::vector<idx>> shift = std::nullopt) {
+    static constexpr char func_name[] = "qpp::applyCTRL()";
+
     auto cstate = state.derived();
     const dyn_mat<typename Derived1::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero size
     if (!internal::check_nonzero_size(cstate)) {
-        throw exception::ZeroSize("qpp::applyCTRL()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
 
     // check valid dims
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::applyCTRL()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // END EXCEPTION CHECKS
 
@@ -1477,17 +1477,19 @@ applyCTRL_diag(const Eigen::MatrixBase<Derived1>& state,
                const std::vector<idx>& ctrl, const std::vector<idx>& target,
                const std::vector<idx>& dims,
                std::optional<std::vector<idx>> shift = std::nullopt) {
+    static constexpr char func_name[] = "qpp::applyCTRL_diag()";
+
     auto cstate = state.derived();
 
     // EXCEPTION CHECKS
     // Note: We perform checks here to throw before making a potentially
     // large copy
     if (!internal::check_nonzero_size(cstate)) {
-        throw exception::ZeroSize("qpp::applyCTRL_diag()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
 
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::applyCTRL_diag()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
 
     applyCTRL_diag_inplace(cstate, A, ctrl, target, dims, shift);
@@ -1524,18 +1526,20 @@ applyCTRL_diag(const Eigen::MatrixBase<Derived1>& state,
                const std::vector<idx>& ctrl, const std::vector<idx>& target,
                idx d = 2,
                std::optional<std::vector<idx>> shift = std::nullopt) {
+    static constexpr char func_name[] = "qpp::applyCTRL_diag()";
+
     auto cstate = state.derived();
     const dyn_mat<typename Derived1::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero size
     if (!internal::check_nonzero_size(cstate)) {
-        throw exception::ZeroSize("qpp::applyCTRL_diag()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
 
     // check valid dims
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::applyCTRL_diag()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // END EXCEPTION CHECKS
 
@@ -1574,88 +1578,82 @@ template <typename Derived1, typename Derived2>
     const std::vector<idx>& ctrl, const std::vector<idx>& target,
     const std::vector<idx>& dims,
     std::optional<std::vector<idx>> shift = std::nullopt) {
+    static constexpr char func_name[] = "qpp::applyCTRL_fan_inplace()";
+
     auto& rstate = state.derived();
     const dyn_mat<typename Derived2::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check types
     if (!std::is_same_v<typename Derived1::Scalar, typename Derived2::Scalar>) {
-        throw exception::TypeMismatch("qpp::applyCTRL_fan_inplace()",
-                                      "A/state");
+        throw exception::TypeMismatch(func_name, "A/state");
     }
 
     // check zero sizes
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::applyCTRL_fan_inplace()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check zero sizes
     if (!internal::check_nonzero_size(rstate)) {
-        throw exception::ZeroSize("qpp::applyCTRL_fan_inplace()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
 
     // check zero sizes
     if (!internal::check_nonzero_size(ctrl)) {
-        throw exception::ZeroSize("qpp::applyCTRL_fan_inplace()", "ctrl");
+        throw exception::ZeroSize(func_name, "ctrl");
     }
 
     // check zero sizes
     if (!internal::check_nonzero_size(target)) {
-        throw exception::ZeroSize("qpp::applyCTRL_fan_inplace()", "target");
+        throw exception::ZeroSize(func_name, "target");
     }
 
     // check square matrix for the gate
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::applyCTRL_fan_inplace()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
 
     // check valid state and matching dimensions
     if (internal::check_cvector(rstate)) {
         if (!internal::check_dims_match_cvect(dims, rstate)) {
-            throw exception::DimsMismatchCvector("qpp::applyCTRL_fan_inplace()",
-                                                 "dims/state");
+            throw exception::DimsMismatchCvector(func_name, "dims/state");
         }
     } else if (internal::check_square_mat(rstate)) {
         if (!internal::check_dims_match_mat(dims, rstate)) {
-            throw exception::DimsMismatchMatrix("qpp::applyCTRL_fan_inplace()",
-                                                "dims/state");
+            throw exception::DimsMismatchMatrix(func_name, "dims/state");
         }
     } else {
-        throw exception::MatrixNotSquareNorCvector(
-            "qpp::applyCTRL_fan_inplace()", "state");
+        throw exception::MatrixNotSquareNorCvector(func_name, "state");
     }
 
     // check that ctrl subsystem is valid w.r.t. dims
     if (!internal::check_subsys_match_dims(ctrl, dims)) {
-        throw exception::SubsysMismatchDims("qpp::applyCTRL_fan_inplace()",
-                                            "ctrl/dims");
+        throw exception::SubsysMismatchDims(func_name, "ctrl/dims");
     }
 
     // check that all control subsystems have the same dimension
     idx d = dims[ctrl[0]];
     for (idx i = 1; i < static_cast<idx>(ctrl.size()); ++i) {
         if (dims[ctrl[i]] != d) {
-            throw exception::DimsNotEqual("qpp::applyCTRL_fan_inplace()",
-                                          "ctrl");
+            throw exception::DimsNotEqual(func_name, "ctrl");
         }
     }
 
     // check that dimension is valid
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::applyCTRL_fan_inplace()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
 
     // check that target is valid w.r.t. dims
     if (!internal::check_subsys_match_dims(target, dims)) {
-        throw exception::SubsysMismatchDims("qpp::applyCTRL_fan_inplace()",
-                                            "dims/target");
+        throw exception::SubsysMismatchDims(func_name, "dims/target");
     }
 
     // check that all target subsystems have the same dimension
     for (idx i = 1; i < static_cast<idx>(target.size()); ++i) {
         if (dims[target[i]] != d) {
-            throw exception::DimsNotEqual("qpp::applyCTRL_fan_inplace()",
-                                          "target");
+            throw exception::DimsNotEqual(func_name, "target");
         }
     }
 
@@ -1663,16 +1661,14 @@ template <typename Derived1, typename Derived2>
     for (idx elem_ctrl : ctrl) {
         for (idx elem_target : target) {
             if (elem_ctrl == elem_target) {
-                throw exception::OutOfRange("qpp::applyCTRL_fan_inplace()",
-                                            "ctrl/target");
+                throw exception::OutOfRange(func_name, "ctrl/target");
             }
         }
     }
 
     // check that gate matches the dimensions of the target's qudits
     if (rA.rows() != static_cast<Eigen::Index>(d)) {
-        throw exception::MatrixMismatchSubsys("qpp::applyCTRL_fan_inplace()",
-                                              "A/target");
+        throw exception::MatrixMismatchSubsys(func_name, "A/target");
     }
 
     std::vector<idx> ctrlgate = ctrl; // ctrl + gate subsystem vector
@@ -1682,20 +1678,17 @@ template <typename Derived1, typename Derived2>
     // check that ctrl + gate subsystem is valid
     // with respect to local dimensions
     if (!internal::check_subsys_match_dims(ctrlgate, dims)) {
-        throw exception::SubsysMismatchDims("qpp::applyCTRL_fan_inplace()",
-                                            "dims/ctrl/target");
+        throw exception::SubsysMismatchDims(func_name, "dims/ctrl/target");
     }
 
     // check shift
     if (shift.has_value() && (shift.value().size() != ctrl.size())) {
-        throw exception::SizeMismatch("qpp::applyCTRL_fan_inplace()",
-                                      "ctrl/shift");
+        throw exception::SizeMismatch(func_name, "ctrl/shift");
     }
     if (shift.has_value()) {
         for (idx& elem : shift.value()) {
             if (elem >= d) {
-                throw exception::OutOfRange("qpp::applyCTRL_fan_inplace()",
-                                            "shift");
+                throw exception::OutOfRange(func_name, "shift");
             }
             // invert shift mod D
             elem = (d - elem) % d;
@@ -1714,8 +1707,7 @@ template <typename Derived1, typename Derived2>
         if (internal::check_cvector(rstate)) {
             // check that dims match state vector
             if (!internal::check_dims_match_cvect(dims, rstate)) {
-                throw exception::DimsMismatchCvector(
-                    "qpp::applyCTRL_fan_inplace()", "dims/state");
+                throw exception::DimsMismatchCvector(func_name, "dims/state");
             }
             internal::kernels::qubit::apply_ctrl_fan_psi_inplace(
                 state, A, ctrl, target, shift.value(), n);
@@ -1725,8 +1717,7 @@ template <typename Derived1, typename Derived2>
         else {
             // check that dims match density matrix
             if (!internal::check_dims_match_mat(dims, rstate)) {
-                throw exception::DimsMismatchCvector(
-                    "qpp::applyCTRL_fan_inplace()", "dims/state");
+                throw exception::DimsMismatchCvector(func_name, "dims/state");
             }
             internal::kernels::qubit::apply_ctrl_fan_rho_inplace(
                 state, A, ctrl, target, shift.value(), n);
@@ -1765,11 +1756,13 @@ void applyCTRL_fan_inplace(
     Eigen::MatrixBase<Derived1>& state, const Eigen::MatrixBase<Derived2>& A,
     const std::vector<idx>& ctrl, const std::vector<idx>& target, idx d = 2,
     std::optional<std::vector<idx>> shift = std::nullopt) {
+    static constexpr char func_name[] = "qpp::applyCTRL_fan_inplace()";
+
     if (!internal::check_nonzero_size(state)) {
-        throw exception::ZeroSize("qpp::applyCTRL_fan_inplace()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::applyCTRL_fan_inplace()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
 
     idx n = internal::get_num_subsys(static_cast<idx>(state.rows()), d);
@@ -1804,71 +1797,68 @@ applyCTRL_fan(const Eigen::MatrixBase<Derived1>& state,
               const std::vector<idx>& ctrl, const std::vector<idx>& target,
               const std::vector<idx>& dims,
               std::optional<std::vector<idx>> shift = std::nullopt) {
+    static constexpr char func_name[] = "qpp::applyCTRL_fan()";
+
     auto cstate = state.derived();
     const dyn_mat<typename Derived2::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     if (!std::is_same_v<typename Derived1::Scalar, typename Derived2::Scalar>) {
-        throw exception::TypeMismatch("qpp::applyCTRL_fan()", "A/state");
+        throw exception::TypeMismatch(func_name, "A/state");
     }
     if (!internal::check_nonzero_size(cstate)) {
-        throw exception::ZeroSize("qpp::applyCTRL_fan()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::applyCTRL_fan()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     if (!internal::check_nonzero_size(ctrl)) {
-        throw exception::ZeroSize("qpp::applyCTRL_fan()", "ctrl");
+        throw exception::ZeroSize(func_name, "ctrl");
     }
     if (!internal::check_nonzero_size(target)) {
-        throw exception::ZeroSize("qpp::applyCTRL_fan()", "target");
+        throw exception::ZeroSize(func_name, "target");
     }
     if (!internal::check_square_mat(rA)) {
-        throw exception::MatrixNotSquare("qpp::applyCTRL_fan()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
 
     if (internal::check_cvector(cstate)) {
         if (!internal::check_dims_match_cvect(dims, cstate)) {
-            throw exception::DimsMismatchCvector("qpp::applyCTRL_fan()",
-                                                 "dims/state");
+            throw exception::DimsMismatchCvector(func_name, "dims/state");
         }
     } else if (internal::check_square_mat(cstate)) {
         if (!internal::check_dims_match_mat(dims, cstate)) {
-            throw exception::DimsMismatchMatrix("qpp::applyCTRL_fan()",
-                                                "dims/state");
+            throw exception::DimsMismatchMatrix(func_name, "dims/state");
         }
     }
 
     if (!internal::check_subsys_match_dims(ctrl, dims)) {
-        throw exception::SubsysMismatchDims("qpp::applyCTRL_fan()",
-                                            "ctrl/dims");
+        throw exception::SubsysMismatchDims(func_name, "ctrl/dims");
     }
 
     idx d = dims[ctrl[0]];
     for (idx i = 1; i < static_cast<idx>(ctrl.size()); ++i) {
         if (dims[ctrl[i]] != d) {
-            throw exception::DimsNotEqual("qpp::applyCTRL_fan()", "ctrl");
+            throw exception::DimsNotEqual(func_name, "ctrl");
         }
     }
 
     if (!internal::check_subsys_match_dims(target, dims)) {
-        throw exception::SubsysMismatchDims("qpp::applyCTRL_fan()",
-                                            "dims/target");
+        throw exception::SubsysMismatchDims(func_name, "dims/target");
     }
 
     for (idx t_idx : target) {
         if (dims[t_idx] != d) {
-            throw exception::DimsNotEqual("qpp::applyCTRL_fan()", "target");
+            throw exception::DimsNotEqual(func_name, "target");
         }
     }
 
     if (rA.rows() != static_cast<Eigen::Index>(d)) {
-        throw exception::MatrixMismatchSubsys("qpp::applyCTRL_fan()",
-                                              "A/target");
+        throw exception::MatrixMismatchSubsys(func_name, "A/target");
     }
 
     if (shift.has_value() && (shift.value().size() != ctrl.size())) {
-        throw exception::SizeMismatch("qpp::applyCTRL_fan()", "ctrl/shift");
+        throw exception::SizeMismatch(func_name, "ctrl/shift");
     }
     // END EXCEPTION CHECKS
 
@@ -1899,18 +1889,20 @@ applyCTRL_fan(const Eigen::MatrixBase<Derived1>& state,
               const Eigen::MatrixBase<Derived2>& A,
               const std::vector<idx>& ctrl, const std::vector<idx>& target,
               idx d = 2, std::optional<std::vector<idx>> shift = std::nullopt) {
+    static constexpr char func_name[] = "qpp::applyCTRL_fan()";
+
     auto cstate = state.derived();
     const dyn_mat<typename Derived1::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero size
     if (!internal::check_nonzero_size(cstate)) {
-        throw exception::ZeroSize("qpp::applyCTRL_fan()", "state");
+        throw exception::ZeroSize(func_name, "state");
     }
 
     // check valid dims
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::applyCTRL_fan()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // END EXCEPTION CHECKS
 
@@ -1940,16 +1932,18 @@ applyCTRL_fan(const Eigen::MatrixBase<Derived1>& state,
  * @return Choi matrix
  */
 [[qpp::parallel]] inline cmat kraus2choi(const std::vector<cmat>& Ks) {
+    static constexpr char func_name[] = "qpp::kraus2choi()";
+
     // EXCEPTION CHECKS
     if (Ks.empty()) {
-        throw exception::ZeroSize("qpp::kraus2choi()", "Ks");
+        throw exception::ZeroSize(func_name, "Ks");
     }
     if (!internal::check_nonzero_size(Ks[0])) {
-        throw exception::ZeroSize("qpp::kraus2choi()", "Ks[0]");
+        throw exception::ZeroSize(func_name, "Ks[0]");
     }
     for (auto&& elem : Ks) {
         if (elem.rows() != Ks[0].rows() || elem.cols() != Ks[0].cols()) {
-            throw exception::DimsNotEqual("qpp::kraus2choi()", "K");
+            throw exception::DimsNotEqual(func_name, "K");
         }
     }
     // END EXCEPTION CHECKS
@@ -2006,16 +2000,18 @@ applyCTRL_fan(const Eigen::MatrixBase<Derived1>& state,
  * @return Set of orthogonal Kraus operators
  */
 inline std::vector<cmat> choi2kraus(const cmat& A, idx Din, idx Dout) {
+    static constexpr char func_name[] = "qpp::choi2kraus()";
+
     // EXCEPTION CHECKS
     if (!internal::check_nonzero_size(A)) {
-        throw exception::ZeroSize("qpp::choi2kraus()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     if (!internal::check_square_mat(A)) {
-        throw exception::MatrixNotSquare("qpp::choi2kraus()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // check equal dimensions
     if (Din * Dout != static_cast<idx>(A.rows())) {
-        throw exception::DimsInvalid("qpp::choi2kraus()", "A/Din/Dout");
+        throw exception::DimsInvalid(func_name, "A/Din/Dout");
     }
     // END EXCEPTION CHECKS
 
@@ -2048,17 +2044,19 @@ inline std::vector<cmat> choi2kraus(const cmat& A, idx Din, idx Dout) {
  * @return Set of orthogonal Kraus operators
  */
 inline std::vector<cmat> choi2kraus(const cmat& A) {
+    static constexpr char func_name[] = "qpp::choi2kraus()";
+
     // EXCEPTION CHECKS
     if (!internal::check_nonzero_size(A)) {
-        throw exception::ZeroSize("qpp::choi2kraus()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     if (!internal::check_square_mat(A)) {
-        throw exception::MatrixNotSquare("qpp::choi2kraus()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // check equal dimensions
     idx D = internal::get_dim_subsys(static_cast<idx>(A.rows()), 2);
     if (D * D != static_cast<idx>(A.rows())) {
-        throw exception::DimsInvalid("qpp::choi2kraus()", "A");
+        throw exception::DimsInvalid(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -2078,16 +2076,18 @@ inline std::vector<cmat> choi2kraus(const cmat& A) {
  * @return Superoperator matrix
  */
 [[qpp::parallel]] inline cmat choi2super(const cmat& A, idx Din, idx Dout) {
+    static constexpr char func_name[] = "qpp::choi2super()";
+
     // EXCEPTION CHECKS
     if (!internal::check_nonzero_size(A)) {
-        throw exception::ZeroSize("qpp::choi2super()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     if (!internal::check_square_mat(A)) {
-        throw exception::MatrixNotSquare("qpp::choi2super()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // check equal dimensions
     if (Din * Dout != static_cast<idx>(A.rows())) {
-        throw exception::DimsInvalid("qpp::choi2super()", "A/Din/Dout");
+        throw exception::DimsInvalid(func_name, "A/Din/Dout");
     }
     // END EXCEPTION CHECKS
 
@@ -2121,17 +2121,19 @@ inline std::vector<cmat> choi2kraus(const cmat& A) {
  * @return Superoperator matrix
  */
 inline cmat choi2super(const cmat& A) {
+    static constexpr char func_name[] = "qpp::choi2super()";
+
     // EXCEPTION CHECKS
     if (!internal::check_nonzero_size(A)) {
-        throw exception::ZeroSize("qpp::choi2super()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     if (!internal::check_square_mat(A)) {
-        throw exception::MatrixNotSquare("qpp::choi2super()", "A");
+        throw exception::MatrixNotSquare(func_name, "A");
     }
     // check equal dimensions
     idx D = internal::get_dim_subsys(static_cast<idx>(A.rows()), 2);
     if (D * D != static_cast<idx>(A.rows())) {
-        throw exception::DimsInvalid("qpp::choi2super()", "A");
+        throw exception::DimsInvalid(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -2149,18 +2151,20 @@ inline cmat choi2super(const cmat& A) {
  * @return Choi matrix
  */
 [[qpp::parallel]] inline cmat super2choi(const cmat& A) {
+    static constexpr char func_name[] = "qpp::super2choi()";
+
     // EXCEPTION CHECKS
     if (!internal::check_nonzero_size(A)) {
-        throw exception::ZeroSize("qpp::super2choi()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     idx Din = internal::get_dim_subsys(static_cast<idx>(A.cols()), 2);
     idx Dout = internal::get_dim_subsys(static_cast<idx>(A.rows()), 2);
     // check equal dimensions
     if (Din * Din != static_cast<idx>(A.cols())) {
-        throw exception::DimsInvalid("qpp::super2choi()", "A");
+        throw exception::DimsInvalid(func_name, "A");
     }
     if (Dout * Dout != static_cast<idx>(A.rows())) {
-        throw exception::DimsInvalid("qpp::super2choi()", "A");
+        throw exception::DimsInvalid(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -2199,16 +2203,18 @@ inline cmat choi2super(const cmat& A) {
  * @return Superoperator matrix
  */
 [[qpp::parallel]] inline cmat kraus2super(const std::vector<cmat>& Ks) {
+    static constexpr char func_name[] = "qpp::kraus2super()";
+
     // EXCEPTION CHECKS
     if (Ks.empty()) {
-        throw exception::ZeroSize("qpp::kraus2super()", "Ks");
+        throw exception::ZeroSize(func_name, "Ks");
     }
     if (!internal::check_nonzero_size(Ks[0])) {
-        throw exception::ZeroSize("qpp::kraus2super()", "Ks[0]");
+        throw exception::ZeroSize(func_name, "Ks[0]");
     }
     for (auto&& elem : Ks) {
         if (elem.rows() != Ks[0].rows() || elem.cols() != Ks[0].cols()) {
-            throw exception::DimsNotEqual("qpp::kraus2super()", "K");
+            throw exception::DimsNotEqual(func_name, "K");
         }
     }
     // END EXCEPTION CHECKS
@@ -2272,18 +2278,20 @@ inline cmat choi2super(const cmat& A) {
  * @return Set of orthogonal Kraus operators
  */
 inline std::vector<cmat> super2kraus(const cmat& A) {
+    static constexpr char func_name[] = "qpp::super2kraus()";
+
     // EXCEPTION CHECKS
     if (!internal::check_nonzero_size(A)) {
-        throw exception::ZeroSize("qpp::super2kraus()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
     idx Din = internal::get_dim_subsys(static_cast<idx>(A.cols()), 2);
     idx Dout = internal::get_dim_subsys(static_cast<idx>(A.rows()), 2);
     // check equal dimensions
     if (Din * Din != static_cast<idx>(A.cols())) {
-        throw exception::DimsInvalid("qpp::super2kraus()", "A");
+        throw exception::DimsInvalid(func_name, "A");
     }
     if (Dout * Dout != static_cast<idx>(A.rows())) {
-        throw exception::DimsInvalid("qpp::super2kraus()", "A");
+        throw exception::DimsInvalid(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -2306,22 +2314,24 @@ inline std::vector<cmat> super2kraus(const cmat& A) {
 template <typename Derived>
 [[qpp::critical, qpp::parallel]] dyn_mat<typename Derived::Scalar>
 ptrace1(const Eigen::MatrixBase<Derived>& A, const std::vector<idx>& dims) {
+    static constexpr char func_name[] = "qpp::ptrace1()";
+
     const typename Eigen::MatrixBase<Derived>::EvalReturnType& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::ptrace1()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check that dims is a valid dimension vector
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::ptrace1()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
 
     // check dims has only 2 elements
     if (dims.size() != 2) {
-        throw exception::NotBipartite("qpp::ptrace1()", "dims");
+        throw exception::NotBipartite(func_name, "dims");
     }
     // END EXCEPTION CHECKS
 
@@ -2336,7 +2346,7 @@ ptrace1(const Eigen::MatrixBase<Derived>& A, const std::vector<idx>& dims) {
     {
         // check that dims match the dimension of A
         if (!internal::check_dims_match_cvect(dims, rA)) {
-            throw exception::DimsMismatchCvector("qpp::ptrace1()", "A/dims");
+            throw exception::DimsMismatchCvector(func_name, "A/dims");
         }
         const Eigen::Map<const dyn_mat<typename Derived::Scalar>> M(rA.data(),
                                                                     DB, DA);
@@ -2347,7 +2357,7 @@ ptrace1(const Eigen::MatrixBase<Derived>& A, const std::vector<idx>& dims) {
     {
         // check that dims match the dimension of A
         if (!internal::check_dims_match_mat(dims, rA)) {
-            throw exception::DimsMismatchMatrix("qpp::ptrace1()", "A/dims");
+            throw exception::DimsMismatchMatrix(func_name, "A/dims");
         }
 
         auto worker = [&](idx i, idx j) noexcept -> typename Derived::Scalar {
@@ -2371,7 +2381,7 @@ ptrace1(const Eigen::MatrixBase<Derived>& A, const std::vector<idx>& dims) {
     }
     //************ Exception: not ket nor density matrix ************//
     else {
-        throw exception::MatrixNotSquareNorCvector("qpp::ptrace1()", "A");
+        throw exception::MatrixNotSquareNorCvector(func_name, "A");
     }
 
     return result;
@@ -2393,17 +2403,19 @@ ptrace1(const Eigen::MatrixBase<Derived>& A, const std::vector<idx>& dims) {
 template <typename Derived>
 dyn_mat<typename Derived::Scalar> ptrace1(const Eigen::MatrixBase<Derived>& A,
                                           idx d = 2) {
+    static constexpr char func_name[] = "qpp::ptrace1()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::ptrace1()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check valid dims
     if (d == 0) {
-        throw exception::DimsInvalid("qpp::ptrace1()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // END EXCEPTION CHECKS
 
@@ -2428,22 +2440,24 @@ dyn_mat<typename Derived::Scalar> ptrace1(const Eigen::MatrixBase<Derived>& A,
 template <typename Derived>
 [[qpp::critical, qpp::parallel]] dyn_mat<typename Derived::Scalar>
 ptrace2(const Eigen::MatrixBase<Derived>& A, const std::vector<idx>& dims) {
+    static constexpr char func_name[] = "qpp::ptrace2()";
+
     const typename Eigen::MatrixBase<Derived>::EvalReturnType& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::ptrace2()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check that dims is a valid dimension vector
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::ptrace2()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
 
     // check dims has only 2 elements
     if (dims.size() != 2) {
-        throw exception::NotBipartite("qpp::ptrace2()", "dims");
+        throw exception::NotBipartite(func_name, "dims");
     }
     // END EXCEPTION CHECKS
 
@@ -2458,7 +2472,7 @@ ptrace2(const Eigen::MatrixBase<Derived>& A, const std::vector<idx>& dims) {
     {
         // check that dims match the dimension of A
         if (!internal::check_dims_match_cvect(dims, rA)) {
-            throw exception::DimsMismatchCvector("qpp::ptrace2()", "A/dims");
+            throw exception::DimsMismatchCvector(func_name, "A/dims");
         }
         const Eigen::Map<const dyn_mat<typename Derived::Scalar>> M(rA.data(),
                                                                     DA, DB);
@@ -2469,7 +2483,7 @@ ptrace2(const Eigen::MatrixBase<Derived>& A, const std::vector<idx>& dims) {
     {
         // check that dims match the dimension of A
         if (!internal::check_dims_match_mat(dims, rA)) {
-            throw exception::DimsMismatchMatrix("qpp::ptrace2()", "A/dims");
+            throw exception::DimsMismatchMatrix(func_name, "A/dims");
         }
 
 #ifdef QPP_ENABLE_OPENMP
@@ -2484,7 +2498,7 @@ ptrace2(const Eigen::MatrixBase<Derived>& A, const std::vector<idx>& dims) {
     }
     //************ Exception: not ket nor density matrix ************//
     else {
-        throw exception::MatrixNotSquareNorCvector("qpp::ptrace2()", "A");
+        throw exception::MatrixNotSquareNorCvector(func_name, "A");
     }
 
     return result;
@@ -2506,17 +2520,19 @@ ptrace2(const Eigen::MatrixBase<Derived>& A, const std::vector<idx>& dims) {
 template <typename Derived>
 dyn_mat<typename Derived::Scalar> ptrace2(const Eigen::MatrixBase<Derived>& A,
                                           idx d = 2) {
+    static constexpr char func_name[] = "qpp::ptrace2()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::ptrace2()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check valid dims
     if (d == 0) {
-        throw exception::DimsInvalid("qpp::ptrace2()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // END EXCEPTION CHECKS
 
@@ -2543,35 +2559,37 @@ template <typename Derived>
 [[qpp::critical, qpp::parallel]] dyn_mat<typename Derived::Scalar>
 ptrace(const Eigen::MatrixBase<Derived>& A, const std::vector<idx>& target,
        const std::vector<idx>& dims) {
+    static constexpr char func_name[] = "qpp::ptrace()";
+
     const typename Eigen::MatrixBase<Derived>::EvalReturnType& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::ptrace()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check that dims is a valid dimension vector
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::ptrace()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
 
     // check that target is valid w.r.t. dims
     if (!internal::check_subsys_match_dims(target, dims)) {
-        throw exception::SubsysMismatchDims("qpp::ptrace()", "dims/target");
+        throw exception::SubsysMismatchDims(func_name, "dims/target");
     }
 
     // check valid state and matching dimensions
     if (internal::check_cvector(rA)) {
         if (!internal::check_dims_match_cvect(dims, rA)) {
-            throw exception::DimsMismatchCvector("qpp::ptrace()", "A/dims");
+            throw exception::DimsMismatchCvector(func_name, "A/dims");
         }
     } else if (internal::check_square_mat(rA)) {
         if (!internal::check_dims_match_mat(dims, rA)) {
-            throw exception::DimsMismatchMatrix("qpp::ptrace()", "A/dims");
+            throw exception::DimsMismatchMatrix(func_name, "A/dims");
         }
     } else {
-        throw exception::MatrixNotSquareNorCvector("qpp::ptrace()", "A");
+        throw exception::MatrixNotSquareNorCvector(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -2614,17 +2632,19 @@ template <typename Derived>
 dyn_mat<typename Derived::Scalar> ptrace(const Eigen::MatrixBase<Derived>& A,
                                          const std::vector<idx>& target,
                                          idx d = 2) {
+    static constexpr char func_name[] = "qpp::ptrace()";
+
     const typename Eigen::MatrixBase<Derived>::EvalReturnType& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::ptrace()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check valid dims
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::ptrace()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // END EXCEPTION CHECKS
 
@@ -2651,35 +2671,37 @@ template <typename Derived>
 dyn_mat<typename Derived::Scalar> [[qpp::critical, qpp::parallel]] ptranspose(
     const Eigen::MatrixBase<Derived>& A, const std::vector<idx>& target,
     const std::vector<idx>& dims) {
+    static constexpr char func_name[] = "qpp::ptranspose()";
+
     const typename Eigen::MatrixBase<Derived>::EvalReturnType& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::ptranspose()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check that dims is a valid dimension vector
     if (!internal::check_dims(dims)) {
-        throw exception::DimsInvalid("qpp::ptranspose()", "dims");
+        throw exception::DimsInvalid(func_name, "dims");
     }
 
     // check that target is valid w.r.t. dims
     if (!internal::check_subsys_match_dims(target, dims)) {
-        throw exception::SubsysMismatchDims("qpp::ptranspose()", "dims/target");
+        throw exception::SubsysMismatchDims(func_name, "dims/target");
     }
 
     // check valid state and matching dimensions
     if (internal::check_cvector(rA)) {
         if (!internal::check_dims_match_cvect(dims, rA)) {
-            throw exception::DimsMismatchCvector("qpp::ptranspose()", "A/dims");
+            throw exception::DimsMismatchCvector(func_name, "A/dims");
         }
     } else if (internal::check_square_mat(rA)) {
         if (!internal::check_dims_match_mat(dims, rA)) {
-            throw exception::DimsMismatchMatrix("qpp::ptranspose()", "A/dims");
+            throw exception::DimsMismatchMatrix(func_name, "A/dims");
         }
     } else {
-        throw exception::MatrixNotSquareNorCvector("qpp::ptranspose()", "A");
+        throw exception::MatrixNotSquareNorCvector(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -2721,17 +2743,19 @@ template <typename Derived>
 dyn_mat<typename Derived::Scalar>
 ptranspose(const Eigen::MatrixBase<Derived>& A, const std::vector<idx>& target,
            idx d = 2) {
+    static constexpr char func_name[] = "qpp::ptranspose()";
+
     const typename Eigen::MatrixBase<Derived>::EvalReturnType& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::ptranspose()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check valid dims
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::ptranspose()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // END EXCEPTION CHECKS
 
@@ -2757,10 +2781,9 @@ template <typename Derived>
 [[qpp::critical, qpp::parallel]] dyn_mat<typename Derived::Scalar>
 syspermute(const Eigen::MatrixBase<Derived>& A, const std::vector<idx>& perm,
            const std::vector<idx>& dims) {
-    const typename Eigen::MatrixBase<Derived>::EvalReturnType& rA = A.derived();
+    static constexpr char func_name[] = "qpp::syspermute()";
 
-    // Constant for function name in exception messages
-    constexpr char func_name[] = "qpp::syspermute()";
+    const typename Eigen::MatrixBase<Derived>::EvalReturnType& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
@@ -2834,17 +2857,19 @@ template <typename Derived>
 dyn_mat<typename Derived::Scalar>
 syspermute(const Eigen::MatrixBase<Derived>& A, const std::vector<idx>& perm,
            idx d = 2) {
+    static constexpr char func_name[] = "qpp::syspermute()";
+
     const typename Eigen::MatrixBase<Derived>::EvalReturnType& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::syspermute()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check valid dims
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::syspermute()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
     // END EXCEPTION CHECKS
 
@@ -2870,17 +2895,19 @@ template <typename Derived>
 [[qpp::critical]] void applyQFT_inplace(Eigen::MatrixBase<Derived>& A,
                                         const std::vector<idx>& target,
                                         idx d = 2, bool swap = true) {
+    static constexpr char func_name[] = "qpp::applyQFT_inplace()";
+
     auto& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero sizes
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::applyQFT_inplace()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check valid subsystem dimension
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::applyQFT_inplace()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
 
     // total number of qubits/qudits in the state
@@ -2890,24 +2917,20 @@ template <typename Derived>
 
     // check that target is valid w.r.t. dims
     if (!internal::check_subsys_match_dims(target, dims)) {
-        throw exception::SubsysMismatchDims("qpp::applyQFT_inplace()",
-                                            "dims/target");
+        throw exception::SubsysMismatchDims(func_name, "dims/target");
     }
 
     // check valid state and matching dimensions
     if (internal::check_cvector(rA)) {
         if (!internal::check_dims_match_cvect(dims, rA)) {
-            throw exception::DimsMismatchCvector("qpp::applyQFT_inplace()",
-                                                 "A/dims");
+            throw exception::DimsMismatchCvector(func_name, "A/dims");
         }
     } else if (internal::check_square_mat(rA)) {
         if (!internal::check_dims_match_mat(dims, rA)) {
-            throw exception::DimsMismatchMatrix("qpp::applyQFT_inplace()",
-                                                "A/dims");
+            throw exception::DimsMismatchMatrix(func_name, "A/dims");
         }
     } else {
-        throw exception::MatrixNotSquareNorCvector("qpp::applyQFT_inplace()",
-                                                   "A");
+        throw exception::MatrixNotSquareNorCvector(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -2982,17 +3005,19 @@ template <typename Derived>
 [[qpp::critical]] void applyTFQ_inplace(Eigen::MatrixBase<Derived>& A,
                                         const std::vector<idx>& target,
                                         idx d = 2, bool swap = true) {
+    static constexpr char func_name[] = "qpp::applyTFQ_inplace()";
+
     auto& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero sizes
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::applyTFQ_inplace()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check valid subsystem dimension
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::applyTFQ_inplace()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
 
     // total number of qubits/qudits in the state
@@ -3002,24 +3027,20 @@ template <typename Derived>
 
     // check that target is valid w.r.t. dims
     if (!internal::check_subsys_match_dims(target, dims)) {
-        throw exception::SubsysMismatchDims("qpp::applyTFQ_inplace()",
-                                            "dims/target");
+        throw exception::SubsysMismatchDims(func_name, "dims/target");
     }
 
     // check valid state and matching dimensions
     if (internal::check_cvector(rA)) {
         if (!internal::check_dims_match_cvect(dims, rA)) {
-            throw exception::DimsMismatchCvector("qpp::applyTFQ_inplace()",
-                                                 "A/dims");
+            throw exception::DimsMismatchCvector(func_name, "A/dims");
         }
     } else if (internal::check_square_mat(rA)) {
         if (!internal::check_dims_match_mat(dims, rA)) {
-            throw exception::DimsMismatchMatrix("qpp::applyTFQ_inplace()",
-                                                "A/dims");
+            throw exception::DimsMismatchMatrix(func_name, "A/dims");
         }
     } else {
-        throw exception::MatrixNotSquareNorCvector("qpp::applyTFQ_inplace()",
-                                                   "A");
+        throw exception::MatrixNotSquareNorCvector(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -3088,17 +3109,19 @@ template <typename Derived>
  */
 template <typename Derived>
 void QFT_inplace(Eigen::MatrixBase<Derived>& A, idx d = 2, bool swap = true) {
+    static constexpr char func_name[] = "qpp::QFT_inplace()";
+
     auto& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::QFT_inplace()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check valid subsystem dimension
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::QFT_inplace()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
 
     // total number of qubits/qudits in the state
@@ -3109,15 +3132,14 @@ void QFT_inplace(Eigen::MatrixBase<Derived>& A, idx d = 2, bool swap = true) {
     // check valid state and matching dimensions
     if (internal::check_cvector(rA)) {
         if (!internal::check_dims_match_cvect(dims, rA)) {
-            throw exception::DimsMismatchCvector("qpp::QFT_inplace()",
-                                                 "A/dims");
+            throw exception::DimsMismatchCvector(func_name, "A/dims");
         }
     } else if (internal::check_square_mat(rA)) {
         if (!internal::check_dims_match_mat(dims, rA)) {
-            throw exception::DimsMismatchMatrix("qpp::QFT_inplace()", "A/dims");
+            throw exception::DimsMismatchMatrix(func_name, "A/dims");
         }
     } else {
-        throw exception::MatrixNotSquareNorCvector("qpp::QFT_inplace()", "A");
+        throw exception::MatrixNotSquareNorCvector(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -3137,17 +3159,19 @@ void QFT_inplace(Eigen::MatrixBase<Derived>& A, idx d = 2, bool swap = true) {
  */
 template <typename Derived>
 void TFQ_inplace(Eigen::MatrixBase<Derived>& A, idx d = 2, bool swap = true) {
+    static constexpr char func_name[] = "qpp::TFQ_inplace()";
+
     auto& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::TFQ_inplace()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check valid subsystem dimension
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::TFQ_inplace()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
 
     // total number of qubits/qudits in the state
@@ -3158,15 +3182,14 @@ void TFQ_inplace(Eigen::MatrixBase<Derived>& A, idx d = 2, bool swap = true) {
     // check valid state and matching dimensions
     if (internal::check_cvector(rA)) {
         if (!internal::check_dims_match_cvect(dims, rA)) {
-            throw exception::DimsMismatchCvector("qpp::TFQ_inplace()",
-                                                 "A/dims");
+            throw exception::DimsMismatchCvector(func_name, "A/dims");
         }
     } else if (internal::check_square_mat(rA)) {
         if (!internal::check_dims_match_mat(dims, rA)) {
-            throw exception::DimsMismatchMatrix("qpp::TFQ_inplace()", "A/dims");
+            throw exception::DimsMismatchMatrix(func_name, "A/dims");
         }
     } else {
-        throw exception::MatrixNotSquareNorCvector("qpp::TFQ_inplace()", "A");
+        throw exception::MatrixNotSquareNorCvector(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -3192,17 +3215,19 @@ template <typename Derived>
 [[qpp::critical]] auto applyQFT(const Eigen::MatrixBase<Derived>& A,
                                 const std::vector<idx>& target, idx d = 2,
                                 bool swap = true) {
+    static constexpr char func_name[] = "qpp::applyQFT()";
+
     auto cstate = A.derived();
 
     // EXCEPTION CHECKS
     // check zero sizes
     if (!internal::check_nonzero_size(cstate)) {
-        throw exception::ZeroSize("qpp::applyQFT()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check valid subsystem dimension
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::applyQFT()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
 
     // total number of qubits/qudits in the state
@@ -3212,20 +3237,20 @@ template <typename Derived>
 
     // check that target is valid w.r.t. dims
     if (!internal::check_subsys_match_dims(target, dims)) {
-        throw exception::SubsysMismatchDims("qpp::applyQFT()", "dims/target");
+        throw exception::SubsysMismatchDims(func_name, "dims/target");
     }
 
     // check valid state and matching dimensions
     if (internal::check_cvector(cstate)) {
         if (!internal::check_dims_match_cvect(dims, cstate)) {
-            throw exception::DimsMismatchCvector("qpp::applyQFT()", "A/dims");
+            throw exception::DimsMismatchCvector(func_name, "A/dims");
         }
     } else if (internal::check_square_mat(cstate)) {
         if (!internal::check_dims_match_mat(dims, cstate)) {
-            throw exception::DimsMismatchMatrix("qpp::applyQFT()", "A/dims");
+            throw exception::DimsMismatchMatrix(func_name, "A/dims");
         }
     } else {
-        throw exception::MatrixNotSquareNorCvector("qpp::applyQFT()", "A");
+        throw exception::MatrixNotSquareNorCvector(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -3252,17 +3277,19 @@ template <typename Derived>
 [[qpp::critical]] auto applyTFQ(const Eigen::MatrixBase<Derived>& A,
                                 const std::vector<idx>& target, idx d = 2,
                                 bool swap = true) {
+    static constexpr char func_name[] = "qpp::applyTFQ()";
+
     auto cstate = A.derived();
 
     // EXCEPTION CHECKS
     // check zero sizes
     if (!internal::check_nonzero_size(cstate)) {
-        throw exception::ZeroSize("qpp::applyTFQ()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check valid subsystem dimension
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::applyTFQ()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
 
     // total number of qubits/qudits in the state
@@ -3272,20 +3299,20 @@ template <typename Derived>
 
     // check that target is valid w.r.t. dims
     if (!internal::check_subsys_match_dims(target, dims)) {
-        throw exception::SubsysMismatchDims("qpp::applyTFQ()", "dims/target");
+        throw exception::SubsysMismatchDims(func_name, "dims/target");
     }
 
     // check valid state and matching dimensions
     if (internal::check_cvector(cstate)) {
         if (!internal::check_dims_match_cvect(dims, cstate)) {
-            throw exception::DimsMismatchCvector("qpp::applyTFQ()", "A/dims");
+            throw exception::DimsMismatchCvector(func_name, "A/dims");
         }
     } else if (internal::check_square_mat(cstate)) {
         if (!internal::check_dims_match_mat(dims, cstate)) {
-            throw exception::DimsMismatchMatrix("qpp::applyTFQ()", "A/dims");
+            throw exception::DimsMismatchMatrix(func_name, "A/dims");
         }
     } else {
-        throw exception::MatrixNotSquareNorCvector("qpp::applyTFQ()", "A");
+        throw exception::MatrixNotSquareNorCvector(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -3306,17 +3333,19 @@ template <typename Derived>
  */
 template <typename Derived>
 auto QFT(const Eigen::MatrixBase<Derived>& A, idx d = 2, bool swap = true) {
+    static constexpr char func_name[] = "qpp::QFT()";
+
     auto cstate = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(cstate)) {
-        throw exception::ZeroSize("qpp::QFT()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check valid subsystem dimension
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::QFT()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
 
     // total number of qubits/qudits in the state
@@ -3327,14 +3356,14 @@ auto QFT(const Eigen::MatrixBase<Derived>& A, idx d = 2, bool swap = true) {
     // check valid state and matching dimensions
     if (internal::check_cvector(cstate)) {
         if (!internal::check_dims_match_cvect(dims, cstate)) {
-            throw exception::DimsMismatchCvector("qpp::QFT()", "A/dims");
+            throw exception::DimsMismatchCvector(func_name, "A/dims");
         }
     } else if (internal::check_square_mat(cstate)) {
         if (!internal::check_dims_match_mat(dims, cstate)) {
-            throw exception::DimsMismatchMatrix("qpp::QFT()", "A/dims");
+            throw exception::DimsMismatchMatrix(func_name, "A/dims");
         }
     } else {
-        throw exception::MatrixNotSquareNorCvector("qpp::QFT()", "A");
+        throw exception::MatrixNotSquareNorCvector(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -3355,17 +3384,19 @@ auto QFT(const Eigen::MatrixBase<Derived>& A, idx d = 2, bool swap = true) {
  */
 template <typename Derived>
 auto TFQ(const Eigen::MatrixBase<Derived>& A, idx d = 2, bool swap = true) {
+    static constexpr char func_name[] = "qpp::TFQ()";
+
     auto cstate = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(cstate)) {
-        throw exception::ZeroSize("qpp::TFQ()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     // check valid subsystem dimension
     if (d < 2) {
-        throw exception::DimsInvalid("qpp::TFQ()", "d");
+        throw exception::DimsInvalid(func_name, "d");
     }
 
     // total number of qubits/qudits in the state
@@ -3376,14 +3407,14 @@ auto TFQ(const Eigen::MatrixBase<Derived>& A, idx d = 2, bool swap = true) {
     // check valid state and matching dimensions
     if (internal::check_cvector(cstate)) {
         if (!internal::check_dims_match_cvect(dims, cstate)) {
-            throw exception::DimsMismatchCvector("qpp::TFQ()", "A/dims");
+            throw exception::DimsMismatchCvector(func_name, "A/dims");
         }
     } else if (internal::check_square_mat(cstate)) {
         if (!internal::check_dims_match_mat(dims, cstate)) {
-            throw exception::DimsMismatchMatrix("qpp::TFQ()", "A/dims");
+            throw exception::DimsMismatchMatrix(func_name, "A/dims");
         }
     } else {
-        throw exception::MatrixNotSquareNorCvector("qpp::TFQ()", "A");
+        throw exception::MatrixNotSquareNorCvector(func_name, "A");
     }
     // END EXCEPTION CHECKS
 
@@ -3412,31 +3443,33 @@ auto TFQ(const Eigen::MatrixBase<Derived>& A, idx d = 2, bool swap = true) {
 template <typename Derived>
 [[qpp::parallel]] dyn_col_vect<typename Derived::Scalar>
 qRAM(const Eigen::MatrixBase<Derived>& psi, const qram& data, idx DqRAM) {
+    static constexpr char func_name[] = "qpp::qRAM()";
+
     const dyn_mat<typename Derived::Scalar>& rpsi = psi.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rpsi)) {
-        throw exception::ZeroSize("qpp::qRAM()", "psi");
+        throw exception::ZeroSize(func_name, "psi");
     }
     if (!internal::check_nonzero_size(data)) {
-        throw exception::ZeroSize("qpp::qRAM()", "data");
+        throw exception::ZeroSize(func_name, "data");
     }
 
     // check column vector
     if (!internal::check_cvector(rpsi)) {
-        throw exception::MatrixNotCvector("qpp::qRAM()", "psi");
+        throw exception::MatrixNotCvector(func_name, "psi");
     }
 
     // check equal dimensions
     idx Din = static_cast<idx>(rpsi.rows());
     if (static_cast<idx>(data.size()) < Din) {
-        throw exception::DimsInvalid("qpp::qRAM()", "data/psi");
+        throw exception::DimsInvalid(func_name, "data/psi");
     }
 
     idx max_val_qRAM = *std::max_element(data.begin(), data.end());
     if (DqRAM <= max_val_qRAM) {
-        throw exception::OutOfRange("qpp::qRAM()", "data/DqRAM");
+        throw exception::OutOfRange(func_name, "data/DqRAM");
     }
     // END EXCEPTION CHECKS
 
@@ -3478,10 +3511,12 @@ qRAM(const Eigen::MatrixBase<Derived>& psi, const qram& data, idx DqRAM) {
 template <typename Derived>
 dyn_col_vect<typename Derived::Scalar>
 qRAM(const Eigen::MatrixBase<Derived>& psi, const qram& data) {
+    static constexpr char func_name[] = "qpp::qRAM()";
+
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(data)) {
-        throw exception::ZeroSize("qpp::qRAM()", "data");
+        throw exception::ZeroSize(func_name, "data");
     }
     // END EXCEPTION CHECKS
 

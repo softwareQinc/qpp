@@ -77,15 +77,19 @@ class LabelledVectorProxy {
     // mutable operator[], enabled only if is_const == false
     template <bool B = is_const, typename = std::enable_if_t<!B>>
     T& operator[](idx i) {
-        idx mapped = validate_index(
-            i, "qpp::internal::LabelledVectorProxy::operator[]()");
+        static constexpr char func_name[] =
+            "qpp::internal::LabelledVectorProxy::operator[]()";
+
+        idx mapped = validate_index(i, func_name);
         return data_[mapped];
     }
 
     // const version
     const T& operator[](idx i) const {
-        idx mapped = validate_index(
-            i, "qpp::internal::LabelledVectorProxy::operator[]() const");
+        static constexpr char func_name[] =
+            "qpp::internal::LabelledVectorProxy::operator[]() const";
+
+        idx mapped = validate_index(i, func_name);
         return data_[mapped];
     }
 

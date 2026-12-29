@@ -99,9 +99,11 @@ class Lattice : public ILayout {
      * @param dims Vector of lattice dimensions
      */
     explicit Lattice(const std::vector<idx>& dims) : dims_{dims} {
+        static constexpr char func_name[] = "qpp::Lattice::Lattice()";
+
         // EXCEPTION CHECKS
         if (dims.empty()) {
-            throw exception::ZeroSize("qpp::Lattice::Lattice()", "dims");
+            throw exception::ZeroSize(func_name, "dims");
         }
         // END EXCEPTION CHECKS
     }
@@ -125,13 +127,15 @@ class Lattice : public ILayout {
      * system
      */
     idx operator()(const std::vector<idx>& xs) const override {
+        static constexpr char func_name[] = "qpp::Lattice::operator()";
+
         // EXCEPTION CHECKS
         if (xs.size() != dims_.size()) {
-            throw exception::SizeMismatch("qpp::Lattice::operator()", "xs");
+            throw exception::SizeMismatch(func_name, "xs");
         }
         for (idx i = 0; i < static_cast<idx>(dims_.size()); ++i) {
             if (xs[i] >= dims_[i]) {
-                throw exception::OutOfRange("qpp::Lattice::operator()", "xs");
+                throw exception::OutOfRange(func_name, "xs");
             }
         }
         // END EXCEPTION CHECKS
@@ -160,9 +164,11 @@ class Lattice : public ILayout {
      * @return Lattice coordinates of the point with index \a i
      */
     std::vector<idx> to_coordinates(idx i) const override {
+        static constexpr char func_name[] = "qpp::Lattice::to_coordinates()";
+
         // EXCEPTION CHECKS
         if (i >= prod(dims_)) {
-            throw exception::OutOfRange("qpp::Lattice::to_coordinates()", "i");
+            throw exception::OutOfRange(func_name, "i");
         }
         // END EXCEPTION CHECKS
 
@@ -200,9 +206,12 @@ class PeriodicBoundaryLattice : public Lattice {
      * system
      */
     idx operator()(const std::vector<idx>& xs) const override {
+        static constexpr char func_name[] =
+            "qpp::PeriodicBoundaryLattice::operator()";
+
         // EXCEPTION CHECKS
         if (xs.size() != dims_.size()) {
-            throw exception::SizeMismatch("qpp::Lattice::operator()", "xs");
+            throw exception::SizeMismatch(func_name, "xs");
         }
         // END EXCEPTION CHECKS
 

@@ -53,19 +53,21 @@ namespace qpp {
 template <typename T,
           typename std::enable_if_t<std::is_arithmetic_v<T>>* = nullptr>
 T rand(T a, T b) {
+    static constexpr char func_name[] = "qpp::rand()";
+
     static_assert(std::is_integral_v<T> || std::is_floating_point_v<T>,
                   "Not defined for this type");
 
     auto& gen = RandomDevices::get_instance().get_prng();
     if constexpr (std::is_integral_v<T>) {
         if (a > b) {
-            throw exception::OutOfRange("qpp::rand()", "a/b");
+            throw exception::OutOfRange(func_name, "a/b");
         }
         std::uniform_int_distribution<T> uid(a, b);
         return uid(gen);
     } else if constexpr (std::is_floating_point_v<T>) {
         if (a >= b) {
-            throw exception::OutOfRange("qpp::rand()", "a/b");
+            throw exception::OutOfRange(func_name, "a/b");
         }
         std::uniform_real_distribution<realT> ud(a, b);
         return ud(gen);
@@ -105,18 +107,22 @@ template <typename Derived,
           typename std::enable_if_t<!std::is_arithmetic_v<Derived>>* = nullptr>
 Derived rand([[maybe_unused]] idx rows, [[maybe_unused]] idx cols,
              [[maybe_unused]] realT a = 0, [[maybe_unused]] realT b = 1) {
-    throw exception::UndefinedType("qpp::rand()");
+    static constexpr char func_name[] = "qpp::rand()";
+
+    throw exception::UndefinedType(func_name);
 }
 
 /// \cond DO_NOT_DOCUMENT
 template <>
 inline rmat rand(idx rows, idx cols, realT a, realT b) {
+    static constexpr char func_name[] = "qpp::rand()";
+
     // EXCEPTION CHECKS
     if (rows == 0 || cols == 0) {
-        throw exception::ZeroSize("qpp::rand()", "rows/cols");
+        throw exception::ZeroSize(func_name, "rows/cols");
     }
     if (a >= b) {
-        throw exception::OutOfRange("qpp::rand()", "a/b");
+        throw exception::OutOfRange(func_name, "a/b");
     }
     // END EXCEPTION CHECKS
 
@@ -127,12 +133,14 @@ inline rmat rand(idx rows, idx cols, realT a, realT b) {
 
 template <>
 inline cmat rand(idx rows, idx cols, realT a, realT b) {
+    static constexpr char func_name[] = "qpp::rand()";
+
     // EXCEPTION CHECKS
     if (rows == 0 || cols == 0) {
-        throw exception::ZeroSize("qpp::rand()", "rows/cols");
+        throw exception::ZeroSize(func_name, "rows/cols");
     }
     if (a >= b) {
-        throw exception::OutOfRange("qpp::rand()", "a/b");
+        throw exception::OutOfRange(func_name, "a/b");
     }
     // END EXCEPTION CHECKS
 
@@ -193,15 +201,19 @@ template <typename Derived,
 Derived randn([[maybe_unused]] idx rows, [[maybe_unused]] idx cols,
               [[maybe_unused]] realT mean = 0,
               [[maybe_unused]] realT sigma = 1) {
-    throw exception::UndefinedType("qpp::randn()");
+    static constexpr char func_name[] = "qpp::randn()";
+
+    throw exception::UndefinedType(func_name);
 }
 
 /// \cond DO_NOT_DOCUMENT
 template <>
 inline rmat randn(idx rows, idx cols, realT mean, realT sigma) {
+    static constexpr char func_name[] = "qpp::randn()";
+
     // EXCEPTION CHECKS
     if (rows == 0 || cols == 0) {
-        throw exception::ZeroSize("qpp::randn()", "rows/cols");
+        throw exception::ZeroSize(func_name, "rows/cols");
     }
     // END EXCEPTION CHECKS
 
@@ -215,9 +227,11 @@ inline rmat randn(idx rows, idx cols, realT mean, realT sigma) {
 
 template <>
 inline cmat randn(idx rows, idx cols, realT mean, realT sigma) {
+    static constexpr char func_name[] = "qpp::randn()";
+
     // EXCEPTION CHECKS
     if (rows == 0 || cols == 0) {
-        throw exception::ZeroSize("qpp::randn()", "rows/cols");
+        throw exception::ZeroSize(func_name, "rows/cols");
     }
     // END EXCEPTION CHECKS
 
@@ -236,9 +250,11 @@ inline cmat randn(idx rows, idx cols, realT mean, realT sigma) {
  */
 inline idx randidx(idx a = std::numeric_limits<idx>::min(),
                    idx b = std::numeric_limits<idx>::max()) {
+    static constexpr char func_name[] = "qpp::randidx()";
+
     // EXCEPTION CHECKS
     if (a > b) {
-        throw exception::OutOfRange("qpp::randidx()", "a/b");
+        throw exception::OutOfRange(func_name, "a/b");
     }
     // END EXCEPTION CHECKS
 
@@ -258,9 +274,11 @@ inline cmat randU(idx D = 2)
 // ~3 times slower than Toby Cubitt's MATLAB corresponding routine,
 // because Eigen's QR algorithm is not parallelized
 {
+    static constexpr char func_name[] = "qpp::randU()";
+
     // EXCEPTION CHECKS
     if (D == 0) {
-        throw exception::DimsInvalid("qpp::randU()", "D");
+        throw exception::DimsInvalid(func_name, "D");
     }
     // END EXCEPTION CHECKS
 
@@ -290,9 +308,11 @@ inline cmat randU(idx D = 2)
  * @return Random isometry matrix
  */
 inline cmat randV(idx Din, idx Dout) {
+    static constexpr char func_name[] = "qpp::randV()";
+
     // EXCEPTION CHECKS
     if (Din == 0 || Dout == 0 || Din > Dout) {
-        throw exception::DimsInvalid("qpp::randV()", "Din/Dout");
+        throw exception::DimsInvalid(func_name, "Din/Dout");
     }
     // END EXCEPTION CHECKS
 
@@ -315,16 +335,18 @@ inline cmat randV(idx Din, idx Dout) {
  * @return Set of \a N Kraus operators satisfying the closure condition
  */
 [[qpp::parallel]] inline std::vector<cmat> randkraus(idx N, idx Din, idx Dout) {
+    static constexpr char func_name[] = "qpp::randkraus()";
+
     // EXCEPTION CHECKS
     if (N == 0) {
-        throw exception::OutOfRange("qpp::randkraus()", "N");
+        throw exception::OutOfRange(func_name, "N");
     }
     if (Din == 0 || Dout == 0) {
-        throw exception::DimsInvalid("qpp::randkraus()", "Din/Dout");
+        throw exception::DimsInvalid(func_name, "Din/Dout");
     }
     idx Din_env = (N * Dout) / Din; // dimension of the input environment
     if (Din_env * Din != Dout * N) {
-        throw exception::DimsInvalid("qpp::randkraus()", "Din/Dout");
+        throw exception::DimsInvalid(func_name, "Din/Dout");
     }
     // END EXCEPTION CHECKS
 
@@ -373,9 +395,11 @@ inline std::vector<cmat> randkraus(idx N, idx D = 2) {
  * @return Random Hermitian matrix
  */
 inline cmat randH(idx D = 2) {
+    static constexpr char func_name[] = "qpp::randH()";
+
     // EXCEPTION CHECKS
     if (D == 0) {
-        throw exception::DimsInvalid("qpp::randH()", "D");
+        throw exception::DimsInvalid(func_name, "D");
     }
     // END EXCEPTION CHECKS
 
@@ -391,9 +415,11 @@ inline cmat randH(idx D = 2) {
  * @return Random normalized ket
  */
 inline ket randket(idx D = 2) {
+    static constexpr char func_name[] = "qpp::randket()";
+
     // EXCEPTION CHECKS
     if (D == 0) {
-        throw exception::DimsInvalid("qpp::randket()", "D");
+        throw exception::DimsInvalid(func_name, "D");
     }
     // END EXCEPTION CHECKS
 
@@ -416,9 +442,11 @@ inline ket randket(idx D = 2) {
  * @return Random density matrix
  */
 inline cmat randrho(idx D = 2) {
+    static constexpr char func_name[] = "qpp::randrho()";
+
     // EXCEPTION CHECKS
     if (D == 0) {
-        throw exception::DimsInvalid("qpp::randrho()", "D");
+        throw exception::DimsInvalid(func_name, "D");
     }
     // END EXCEPTION CHECKS
 
@@ -438,9 +466,11 @@ inline cmat randrho(idx D = 2) {
  * @return A random permutation of the integers [0, 1, ..., N - 1]
  */
 inline std::vector<idx> randperm(idx N) {
+    static constexpr char func_name[] = "qpp::randperm()";
+
     // EXCEPTION CHECKS
     if (N == 0) {
-        throw exception::ZeroSize("qpp::randperm()", "N");
+        throw exception::ZeroSize(func_name, "N");
     }
     // END EXCEPTION CHECKS
 
@@ -464,9 +494,11 @@ inline std::vector<idx> randperm(idx N) {
  * @return Random probability vector
  */
 inline std::vector<realT> randprob(idx N) {
+    static constexpr char func_name[] = "qpp::randprob()";
+
     // EXCEPTION CHECKS
     if (N == 0) {
-        throw exception::ZeroSize("qpp::randprob()");
+        throw exception::ZeroSize(func_name);
     }
     // END EXCEPTION CHECKS
 

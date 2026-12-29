@@ -176,16 +176,19 @@ internal::IOManipDirac<Scalar> disp(const dirac_t<Scalar>& A,
  */
 template <typename Derived>
 void save(const Eigen::MatrixBase<Derived>& A, std::ostream& os) {
+    static constexpr char func_name[] = "qpp::save()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::save()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     if (!os.good()) {
-        throw std::runtime_error("qpp::save(): Error writing output stream!");
+        throw std::runtime_error(std::string{func_name} +
+                                 ": Error writing output stream!");
     }
     // END EXCEPTION CHECKS
 
@@ -231,9 +234,12 @@ template <typename Derived>
 dyn_mat<typename Derived::Scalar>
 load(std::istream& is,
      std::enable_if_t<is_complex_v<typename Derived::Scalar>>* = nullptr) {
+    static constexpr char func_name[] = "qpp::load()";
+
     // EXCEPTION CHECKS
     if (!is.good()) {
-        throw std::runtime_error("qpp::load(): Error opening input stream!");
+        throw std::runtime_error(std::string{func_name} +
+                                 ": Error opening input stream!");
     }
     // END EXCEPTION CHECKS
 
@@ -276,9 +282,12 @@ template <typename Derived>
 dyn_mat<typename Derived::Scalar>
 load(std::istream& is,
      std::enable_if_t<!is_complex_v<typename Derived::Scalar>>* = nullptr) {
+    static constexpr char func_name[] = "qpp::load()";
+
     // EXCEPTION CHECKS
     if (!is.good()) {
-        throw std::runtime_error("qpp::load(): Error opening input stream!");
+        throw std::runtime_error(std::string{func_name} +
+                                 ": Error opening input stream!");
     }
     // END EXCEPTION CHECKS
 
@@ -317,17 +326,19 @@ namespace obsolete {
  */
 template <typename Derived>
 void save(const Eigen::MatrixBase<Derived>& A, std::ostream& os) {
+    static constexpr char func_name[] = "qpp::obsolete::save()";
+
     const dyn_mat<typename Derived::Scalar>& rA = A.derived();
 
     // EXCEPTION CHECKS
     // check zero-size
     if (!internal::check_nonzero_size(rA)) {
-        throw exception::ZeroSize("qpp::obsolete::save()", "A");
+        throw exception::ZeroSize(func_name, "A");
     }
 
     if (!os.good()) {
-        throw std::runtime_error(
-            "qpp::obsolete::save(): Error writing output stream!");
+        throw std::runtime_error(std::string{func_name} +
+                                 ": Error writing output stream!");
     }
     // END EXCEPTION CHECKS
 
@@ -363,10 +374,12 @@ void save(const Eigen::MatrixBase<Derived>& A, std::ostream& os) {
  */
 template <typename Derived>
 dyn_mat<typename Derived::Scalar> load(std::istream& is) {
+    static constexpr char func_name[] = "qpp::obsolete::load()";
+
     // EXCEPTION CHECKS
     if (!is.good()) {
-        throw std::runtime_error(
-            "qpp::obsolete::load(): Error opening input stream!");
+        throw std::runtime_error(std::string{func_name} +
+                                 ": Error opening input stream!");
     }
 
     const std::string header_ = "TYPE::Eigen::Matrix";
@@ -375,8 +388,8 @@ dyn_mat<typename Derived::Scalar> load(std::istream& is) {
     // read the header from file
     is.read(fheader_.get(), static_cast<std::ptrdiff_t>(header_.length()));
     if (std::string(fheader_.get(), header_.length()) != header_) {
-        throw std::runtime_error(
-            "qpp::obsolete::load(): Input stream is corrupted!");
+        throw std::runtime_error(std::string{func_name} +
+                                 ": Input stream is corrupted!");
     }
     // END EXCEPTION CHECKS
 

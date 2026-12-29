@@ -83,10 +83,12 @@ struct QEngineState {
      * description
      */
     explicit QEngineState(const QCircuit* qc_ptr) : qc_ptr_{qc_ptr} {
+        static constexpr char func_name[] =
+            "qpp::internal::QEngineState::QEngineState()";
+
         // EXCEPTION CHECKS
         if (qc_ptr->get_nq() == 0) {
-            throw exception::ZeroSize(
-                "qpp::internal::QEngineState::QEngineState()", "nq");
+            throw exception::ZeroSize(func_name, "nq");
         }
         // END EXCEPTION CHECKS
 
@@ -113,22 +115,23 @@ struct QEngineState {
      * @param qstate Optional engine's initial quantum state
      */
     void reset(std::optional<T> qstate) {
+        static constexpr char func_name[] =
+            "qpp::internal::QEngineState::reset()";
+
         if (qstate.has_value()) {
             idx D = internal::ipow_rounded(qc_ptr_->get_d(), qc_ptr_->get_nq());
             // EXCEPTION CHECKS
             if constexpr (std::is_same_v<T, ket>) {
+
                 if (static_cast<idx>(qstate.value().rows()) != D) {
-                    throw exception::DimsNotEqual(
-                        "qpp::internal::QEngineState::reset()", "state");
+                    throw exception::DimsNotEqual(func_name, "state");
                 }
             } else {
                 if (!internal::check_square_mat(qstate.value())) {
-                    throw exception::MatrixNotSquare("qpp::QEngineState::reset",
-                                                     "state");
+                    throw exception::MatrixNotSquare(func_name, "state");
                 }
                 if (static_cast<idx>(qstate.value().rows()) != D) {
-                    throw exception::DimsNotEqual("qpp::QEngineState::reset()",
-                                                  "state");
+                    throw exception::DimsNotEqual(func_name, "state");
                 }
             }
             // END EXCEPTION CHECKS

@@ -5,6 +5,7 @@
 - Simplified [GoogleTest](https://github.com/google/googletest) and
   [Catch2](https://github.com/catchorg/Catch2) integration to fetch them only
   if they are not already installed
+- Code refactoring and simplification throughout the codebase
 
 ## Version 8.0.1 - 18 December 2026
 

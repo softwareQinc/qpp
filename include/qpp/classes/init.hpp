@@ -54,7 +54,6 @@ class Init final : public internal::Singleton<const Init> // const Singleton
      * @brief Cleanups
      */
     ~Init() override = default;
-    // {}
 }; /* class Init */
 
 } /* namespace qpp */

@@ -82,6 +82,8 @@ class Codes final : public internal::Singleton<const Codes> // const Singleton
      * @return \a i-th codeword  of the code \a type
      */
     static ket codeword(Type type, idx i) {
+        static constexpr char func_name[] = "qpp::Codes::codeword()";
+
         ket result;
         switch (type) {
             // [[5,1,3]] Five qubit code, as described in Nielsen and Chuang
@@ -112,8 +114,7 @@ class Codes final : public internal::Singleton<const Codes> // const Singleton
                             4.;
                         break;
                     default:
-                        throw exception::NoCodeword("qpp::Codes::codeword()",
-                                                    "FIVE_QUBIT");
+                        throw exception::NoCodeword(func_name, "FIVE_QUBIT");
                 }
                 break;
             // [[7,1,3]] Steane code, as described in Nielsen and Chuang
@@ -143,7 +144,7 @@ class Codes final : public internal::Singleton<const Codes> // const Singleton
                                  std::sqrt(8.);
                         break;
                     default:
-                        throw exception::NoCodeword("qpp::Codes::codeword()",
+                        throw exception::NoCodeword(func_name,
                                                     "STEANE_SEVEN_QUBIT");
                 }
                 break;
@@ -161,7 +162,7 @@ class Codes final : public internal::Singleton<const Codes> // const Singleton
                             kron(shorb, kron(shorb, shorb)) / std::sqrt(8.);
                         break;
                     default:
-                        throw exception::NoCodeword("qpp::Codes::codeword()",
+                        throw exception::NoCodeword(func_name,
                                                     "SHOR_NINE_QUBIT");
                 }
         }
