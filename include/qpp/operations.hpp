@@ -2890,7 +2890,6 @@ syspermute(const Eigen::MatrixBase<Derived>& A, const std::vector<idx>& perm,
  * @param d Subsystem dimensions
  * @param swap Swaps the qubits/qudits at the end (true by default)
  */
-// TODO: use _diag
 template <typename Derived>
 [[qpp::critical]] void applyQFT_inplace(Eigen::MatrixBase<Derived>& A,
                                         const std::vector<idx>& target,
@@ -2945,11 +2944,11 @@ template <typename Derived>
             // apply controlled rotations
             for (idx j = 2; j <= n_subsys - i; ++j) {
                 // construct Rj
-                cmat Rj(2, 2);
-                Rj << 1, 0, 0,
+                dyn_col_vect<cplx> Rj(4);
+                Rj << 1, 1, 1,
                     std::exp(static_cast<cplx::value_type>(2.0 * pi) * 1_i /
                              static_cast<cplx::value_type>(idx{1} << j));
-                applyCTRL_inplace(rA, Rj, {target[i + j - 1]}, {target[i]});
+                apply_diag_inplace(rA, Rj, {target[i + j - 1], target[i]});
             }
         }
         if (swap) {
@@ -2968,13 +2967,15 @@ template <typename Derived>
             // apply controlled rotations
             for (idx j = 2; j <= n_subsys - i; ++j) {
                 // construct Rj
-                cmat Rj = cmat::Zero(d, d);
+                dyn_col_vect<cplx> Rj = dyn_col_vect<cplx>::Ones(d * d);
                 for (idx m = 0; m < d; ++m) {
-                    Rj(m, m) = std::exp(
-                        static_cast<cplx::value_type>(2.0 * pi * m) * 1_i /
-                        static_cast<cplx::value_type>(std::pow(d, j)));
+                    for (idx c = 1; c < d; ++c) {
+                        Rj(c * d + m) = std::exp(
+                            static_cast<cplx::value_type>(2.0 * pi * c * m) * 1_i /
+                            static_cast<cplx::value_type>(std::pow(d, j)));
+                    }
                 }
-                applyCTRL_inplace(rA, Rj, {target[i + j - 1]}, {target[i]}, d);
+                apply_diag_inplace(rA, Rj, {target[i + j - 1], target[i]}, d);
             }
         }
         if (swap) {
@@ -3000,7 +3001,6 @@ template <typename Derived>
  * @param d Subsystem dimensions
  * @param swap Swaps the qubits/qudits at the end (true by default)
  */
-// TODO: use _diag
 template <typename Derived>
 [[qpp::critical]] void applyTFQ_inplace(Eigen::MatrixBase<Derived>& A,
                                         const std::vector<idx>& target,
@@ -3059,11 +3059,11 @@ template <typename Derived>
             // apply controlled rotations
             for (idx j = n_subsys - i + 1; j-- > 2;) {
                 // construct Rj
-                cmat Rj(2, 2);
-                Rj << 1, 0, 0,
+                dyn_col_vect<cplx> Rj(4);
+                Rj << 1, 1, 1,
                     std::exp(static_cast<cplx::value_type>(-2.0 * pi) * 1_i /
                              static_cast<cplx::value_type>(idx{1} << j));
-                applyCTRL_inplace(rA, Rj, {target[i + j - 1]}, {target[i]});
+                apply_diag_inplace(rA, Rj, {target[i + j - 1], target[i]});
             }
             // apply Hadamard on qubit i
             apply_inplace(rA, Gates::get_no_thread_local_instance().H,
@@ -3082,13 +3082,15 @@ template <typename Derived>
             // apply controlled rotations
             for (idx j = n_subsys - i + 1; j-- > 2;) {
                 // construct Rj
-                cmat Rj = cmat::Zero(d, d);
+                dyn_col_vect<cplx> Rj = dyn_col_vect<cplx>::Ones(d * d);
                 for (idx m = 0; m < d; ++m) {
-                    Rj(m, m) = std::exp(
-                        static_cast<cplx::value_type>(-2.0 * pi * m) * 1_i /
-                        static_cast<cplx::value_type>(std::pow(d, j)));
+                    for (idx c = 1; c < d; ++c) {
+                        Rj(c * d + m) = std::exp(
+                            static_cast<cplx::value_type>(-2.0 * pi * c * m) * 1_i /
+                            static_cast<cplx::value_type>(std::pow(d, j)));
+                    }
                 }
-                applyCTRL_inplace(rA, Rj, {target[i + j - 1]}, {target[i]}, d);
+                apply_diag_inplace(rA, Rj, {target[i + j - 1], target[i]}, d);
             }
             // apply qudit Fourier on qudit i
             apply_inplace(rA,
